@@ -48,6 +48,8 @@ export const esquemas = {
     descripcion: texto(2000),
     secciones: z.array(texto(120)).max(10),
     franjas: z.array(franja).min(1, 'Añade al menos un horario'),
+    /** Lista de música del AutoDJ durante su horario (RAD-56); sin lista, suena la de por defecto */
+    listaId: z.number().int().positive().nullable().default(null),
     orden,
     imagen,
     publicado,
@@ -111,6 +113,8 @@ export const ahoraSchema = z.object({
   emitiendo: z.boolean(),
   /** Hay un locutor conectado en directo */
   directo: z.boolean(),
+  /** Nombre de quien está en directo (su cuenta del panel), si lo hay */
+  locutor: z.string().nullable(),
   titulo: z.string().nullable(),
   artista: z.string().nullable(),
 });

@@ -61,7 +61,7 @@ export type EntradaLista = z.input<typeof listaSchema>;
 export type UsoLista = 'autodj' | 'cunas' | 'reserva';
 
 /** Una lista en el listado de /api/admin/listas */
-export type ResumenLista = { id: number; nombre: string; modo: ModoLista; canciones: number; duracion: number; usos: UsoLista[] };
+export type ResumenLista = { id: number; nombre: string; modo: ModoLista; canciones: number; duracion: number; usos: UsoLista[]; /** Programas que la usan en su horario */ programas: string[] };
 
 /** Una lista con sus canciones (ids en orden), en /api/admin/listas/{id} */
 export type Lista = z.output<typeof listaSchema> & { id: number };
