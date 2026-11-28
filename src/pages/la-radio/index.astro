@@ -84,7 +84,7 @@ const tel = (n: string) => n.replace(/\s/g, '');
             <span>
               {p.programas.map((pr, i) => (
                 <>
-                  <a href={`${base}programs/${pr.id}/`}>{pr.nombre}</a>
+                  <a href={`${base}programas/${pr.id}/`}>{pr.nombre}</a>
                   {i < p.programas.length - 1 ? ' y ' : ''}
                 </>
               ))}

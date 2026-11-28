@@ -14,7 +14,7 @@ interface Props {
 
 const { programa } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const ficha = `${base}programs/${programa.id}/`;
+const ficha = `${base}programas/${programa.id}/`;
 ---
 
 <dgonmej-ui-card class="feature" id={programa.id} layout="horizontal" data-program={programa.id}>
