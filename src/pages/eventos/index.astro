@@ -68,7 +68,7 @@ const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
             <ol class="rows">
               {g.eventos.map((e) => (
                 <li>
-                  <a class:list={['row', { 'con-foto': e.data.imagen }]} href={`${base}events/${e.id}/`}>
+                  <a class:list={['row', { 'con-foto': e.data.imagen }]} href={`${base}eventos/${e.id}/`}>
                     <time class="date" datetime={iso(e.data.fecha)} aria-label={formatoFechaLarga(e.data.fecha)}>
                       <span class="weekday">{diaSemana.format(e.data.fecha).replace('.', '')}</span>
                       <span class="day">{diaMes.format(e.data.fecha)}</span>
@@ -103,7 +103,7 @@ const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
           <ul>
             {pasados.map((e) => (
               <li>
-                <a href={`${base}events/${e.id}/`}>{e.data.titulo}</a>
+                <a href={`${base}eventos/${e.id}/`}>{e.data.titulo}</a>
                 <time datetime={iso(e.data.fecha)}>{formatoFecha(e.data.fecha)}</time>
               </li>
             ))}
