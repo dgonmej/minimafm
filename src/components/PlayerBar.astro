@@ -18,6 +18,8 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
     id="player"
     variant="compact"
     live
+    sleep
+    volume-key="minimafm-volumen"
     heading={`${radio.nombre} ${radio.frecuencia}`}
     subheading={radio.zona}
     src={radio.stream}
@@ -26,17 +28,34 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
 </div>
 
 <script>
-  import { enAntena, parrilla } from '../lib/schedule';
+  import { ahoraEnCanarias, enAntena, parrilla } from '../lib/schedule';
   import type { Ahora } from '../contract/types';
 
+  type OpcionApagado = { label: string; minutes?: number; until?: number };
   // Debajo del nombre: el directo, la canción que suena o, si la emisión no responde, el programa de la parrilla
-  const player = document.getElementById('player') as HTMLElement & { subheading: string };
+  const player = document.getElementById('player') as HTMLElement & { subheading: string; sleepOptions: OpcionApagado[] };
   let ahora: Ahora | null = null;
+
+  const minutos = (hora: string) => {
+    const [h, m] = hora.split(':').map(Number);
+    return h * 60 + m;
+  };
+
+  // Temporizador de apagado (RAD-13): 15, 30 o 60 minutos y, si hay un programa en antena, al acabar
+  const opcionesApagado = (actual: ReturnType<typeof enAntena>['actual']): OpcionApagado[] => {
+    const fijas = [15, 30, 60].map((n) => ({ label: `En ${n} minutos`, minutes: n }));
+    if (!actual) return fijas;
+    const faltan = minutos(actual.fin) - ahoraEnCanarias().minuto;
+    if (faltan <= 0) return fijas;
+    const hasta = Math.floor(Date.now() / 60_000) * 60_000 + faltan * 60_000;
+    return [...fijas, { label: `Al acabar ${actual.programa.nombre} (${actual.fin})`, until: hasta }];
+  };
 
   const pintar = () => {
     const { actual, continuidad } = enAntena(parrilla());
     const programa = actual ? actual.programa.nombre : continuidad.nombre;
-    if (ahora?.emitiendo && ahora.directo) player.subheading = `En directo: ${ahora.titulo ?? programa}`;
+    player.sleepOptions = opcionesApagado(actual);
+    if (ahora?.emitiendo && ahora.directo) player.subheading = `En directo: ${ahora.locutor ?? programa}`;
     else if (ahora?.emitiendo && ahora.titulo) player.subheading = ahora.artista ? `Suena: ${ahora.titulo}, de ${ahora.artista}` : `Suena: ${ahora.titulo}`;
     else player.subheading = `Ahora: ${programa}`;
   };
