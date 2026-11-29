@@ -5,12 +5,17 @@ import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import Foto from '../../components/Photo.astro';
 import { formatoFechaLarga, iconoEvento, iso } from '../../lib/format';
+import { enlaceGoogle, pasado } from '../../lib/calendar';
 
 const evento = await getEvento(Astro.params.id!);
 if (!evento) return Astro.rewrite('/404/');
 const { html } = renderMarkdown(evento.cuerpo);
 const { titulo, fecha, hora, lugar, categoria, resumen, imagen } = evento.data;
 const base = import.meta.env.BASE_URL;
+// Añadir al calendario y compartir (RAD-14); un evento que ya pasó no se ofrece para el calendario
+const url = new URL(`/eventos/${evento.id}/`, Astro.site).href;
+const cita = { id: evento.id, titulo, dia: iso(fecha), hora, lugar, resumen, url };
+const terminado = pasado(cita);
 ---
 
 <Layout title={titulo} description={resumen} imagen={imagen}>
@@ -31,6 +36,22 @@ const base = import.meta.env.BASE_URL;
       <li><Icon name="map-pin" />{lugar}</li>
     </ul>
 
+    <div class="acciones" data-titulo={titulo} data-resumen={resumen} data-url={url} data-google={enlaceGoogle(cita)} data-ics={`${base}eventos/${evento.id}/calendario.ics`}>
+      {
+        !terminado && (
+          <dgonmej-ui-menu placement="bottom-start" label="Añadir al calendario" id="menu-calendario">
+            <dgonmej-ui-button slot="trigger" variant="secondary">
+              <dgonmej-ui-icon name="calendar" size="18"></dgonmej-ui-icon>Añadir al calendario
+            </dgonmej-ui-button>
+          </dgonmej-ui-menu>
+        )
+      }
+      <dgonmej-ui-button variant="ghost" id="compartir">
+        <dgonmej-ui-icon name="share" size="18"></dgonmej-ui-icon><span>Compartir</span>
+      </dgonmej-ui-button>
+      <span class="aviso" role="status"></span>
+    </div>
+
     {imagen && <Foto class="cartel" imagen={imagen} proporcion="4 / 5" prioritaria sizes="(min-width: 640px) 360px, 100vw" />}
 
     <div class="prose">
@@ -39,7 +60,69 @@ const base = import.meta.env.BASE_URL;
   </article>
 </Layout>
 
+<script>
+  // Calendario: Apple y Outlook descargan el .ics; Google abre su página con el evento ya rellenado.
+  // Compartir: el menú del sistema (móvil) o, si no lo hay, copiar el enlace.
+  const montar = () => {
+    const caja = document.querySelector<HTMLElement>('.acciones');
+    if (!caja) return;
+    const { titulo, resumen, url, google, ics } = caja.dataset;
+    const aviso = caja.querySelector<HTMLElement>('.aviso')!;
+    const menu = caja.querySelector<HTMLElement & { items: unknown[] }>('#menu-calendario');
+    if (menu) {
+      menu.items = [
+        { value: 'ics', label: 'Apple, Outlook y otros (.ics)', icon: 'calendar' },
+        { value: 'google', label: 'Google Calendar', icon: 'external-link' },
+      ];
+      menu.addEventListener('ui-select', (e) => {
+        const { value } = (e as CustomEvent<{ value: string }>).detail;
+        if (value === 'ics') location.href = ics!;
+        else window.open(google, '_blank', 'noopener');
+      });
+    }
+    caja.querySelector('#compartir')?.addEventListener('ui-click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: titulo, text: resumen, url });
+        } catch {
+          /* cancelado: no pasa nada */
+        }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url!);
+        aviso.textContent = 'Enlace copiado';
+      } catch {
+        aviso.textContent = 'No se ha podido copiar el enlace';
+      }
+      setTimeout(() => (aviso.textContent = ''), 3000);
+    });
+  };
+  // Con las transiciones de página, astro:page-load llega al cargar y tras cada navegación
+  document.addEventListener('astro:page-load', montar);
+</script>
+
 <style>
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-3);
+    margin: calc(var(--ui-space-2) * -1) 0 var(--ui-space-6);
+  }
+
+  /* El menú se abre sobre el texto del evento: opaco, para que se lea bien */
+  .acciones :global(dgonmej-ui-menu)::part(menu) {
+    background: var(--ui-color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .aviso {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+
   /* Cartel del evento: estrecho y centrado, que no ocupe toda la pantalla al ser vertical */
   .article :global(.cartel) {
     max-width: 360px;
