@@ -1,34 +1,34 @@
 ---
-import type { Noticia } from '../lib/api';
-import { formatoFecha, iso } from '../lib/format';
-import Foto from './Photo.astro';
+import type { NewsEntry } from '../lib/api';
+import { formatDate, iso } from '../lib/format';
+import Photo from './Photo.astro';
 
 interface Props {
-  noticia: Noticia;
-  destacada?: boolean;
+  item: NewsEntry;
+  featured?: boolean;
   /** Es la primera foto que se ve en la página: se carga sin esperar */
-  prioritaria?: boolean;
+  priority?: boolean;
 }
 
-const { noticia, destacada = false, prioritaria = false } = Astro.props;
-const { titulo, fecha, categoria, resumen, autor, imagen } = noticia.data;
-const href = `${import.meta.env.BASE_URL}noticias/${noticia.id}/`;
+const { item, featured = false, priority = false } = Astro.props;
+const { titulo, fecha, categoria, resumen, autor, imagen } = item.data;
+const href = `${import.meta.env.BASE_URL}noticias/${item.id}/`;
 ---
 
-<dgonmej-ui-card class:list={['news', { destacada }]} href={href} interactive padding={destacada ? 'spacious' : 'regular'}>
+<dgonmej-ui-card class:list={['news', { featured }]} href={href} interactive padding={featured ? 'spacious' : 'regular'}>
   {
     imagen && (
-      <Foto
+      <Photo
         slot="media"
-        imagen={imagen}
-        prioritaria={prioritaria}
-        sizes={destacada ? '(min-width: 1100px) 640px, (min-width: 760px) 60vw, 100vw' : '(min-width: 1100px) 360px, (min-width: 760px) 45vw, 100vw'}
+        image={imagen}
+        priority={priority}
+        sizes={featured ? '(min-width: 1100px) 640px, (min-width: 760px) 60vw, 100vw' : '(min-width: 1100px) 360px, (min-width: 760px) 45vw, 100vw'}
       />
     )
   }
   <div slot="header" class="head">
     <dgonmej-ui-badge variant="accent" size="small">{categoria}</dgonmej-ui-badge>
-    <time datetime={iso(fecha)}>{formatoFecha(fecha)}</time>
+    <time datetime={iso(fecha)}>{formatDate(fecha)}</time>
   </div>
   <h3>{titulo}</h3>
   <p class="text">{resumen}</p>
@@ -58,7 +58,7 @@ const href = `${import.meta.env.BASE_URL}noticias/${noticia.id}/`;
     line-height: 1.25;
   }
 
-  .destacada h3 {
+  .featured h3 {
     font-family: var(--ui-font-family-display);
     font-size: var(--ui-font-size-title1);
     letter-spacing: var(--ui-letter-spacing-tight);
@@ -69,7 +69,7 @@ const href = `${import.meta.env.BASE_URL}noticias/${noticia.id}/`;
     color: var(--ui-color-text-muted);
   }
 
-  .destacada .text {
+  .featured .text {
     font-size: var(--ui-font-size-title3);
     line-height: 1.4;
   }

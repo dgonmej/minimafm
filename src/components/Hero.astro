@@ -50,10 +50,10 @@ const base = import.meta.env.BASE_URL;
 </section>
 
 <script>
-  import { enAntena, parrilla } from '../lib/schedule';
-  import { dias } from '../data/radio';
+  import { onAirNow, scheduleFromPage } from '../lib/schedule';
+  import { DAY_NAMES } from '../data/radio';
 
-  const minutos = (h: string) => {
+  const minutesOf = (h: string) => {
     const [hh, mm] = h.split(':').map(Number);
     return hh * 60 + mm;
   };
@@ -68,23 +68,23 @@ const base = import.meta.env.BASE_URL;
     const next = document.querySelector('[data-next]')!;
 
     const update = () => {
-      const { actual, siguiente, dia, continuidad } = enAntena(parrilla());
-      if (actual) {
-        name.textContent = actual.programa.nombre;
-        host.textContent = `Con ${actual.programa.presentador}`;
-        const ahora = new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Canary', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
-        const total = minutos(actual.fin) - minutos(actual.inicio);
-        progress.value = Math.round(((minutos(ahora) - minutos(actual.inicio)) / total) * 100);
-        range.textContent = `De ${actual.inicio} a ${actual.fin}`;
+      const { current, next: upNext, day, fallback } = onAirNow(scheduleFromPage());
+      if (current) {
+        name.textContent = current.program.nombre;
+        host.textContent = `Con ${current.program.presentador}`;
+        const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Canary', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+        const total = minutesOf(current.end) - minutesOf(current.start);
+        progress.value = Math.round(((minutesOf(now) - minutesOf(current.start)) / total) * 100);
+        range.textContent = `De ${current.start} a ${current.end}`;
         progressBox.hidden = false;
       } else {
-        name.textContent = continuidad.nombre;
-        host.textContent = continuidad.descripcion;
+        name.textContent = fallback.nombre;
+        host.textContent = fallback.descripcion;
         progressBox.hidden = true;
       }
-      if (siguiente) {
-        const cuando = siguiente.dia === dia ? `a las ${siguiente.inicio}` : `el ${dias[siguiente.dia].toLowerCase()} a las ${siguiente.inicio}`;
-        next.textContent = `${siguiente.programa.nombre}, ${cuando}`;
+      if (upNext) {
+        const when = upNext.day === day ? `a las ${upNext.start}` : `el ${DAY_NAMES[upNext.day].toLowerCase()} a las ${upNext.start}`;
+        next.textContent = `${upNext.program.nombre}, ${when}`;
       }
     };
     update();

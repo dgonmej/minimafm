@@ -2,11 +2,11 @@
 import Layout from '../../layouts/Layout.astro';
 import ProgramFeature from '../../components/ProgramFeature.astro';
 import Chips from '../../components/Chips.astro';
-import { getProgramas } from '../../lib/api';
+import { getPrograms } from '../../lib/api';
 
-const programas = await getProgramas();
+const programs = await getPrograms();
 
-const categorias = [...new Set(programas.map((p) => p.categoria))];
+const categories = [...new Set(programs.map((p) => p.categoria))];
 ---
 
 <Layout title="Programas" description="Todos los programas de Mínima FM: actualidad, música, tradición, deporte y comunidad.">
@@ -14,19 +14,19 @@ const categorias = [...new Set(programas.map((p) => p.categoria))];
     <header class="page-head">
       <h1 class="page-title">Programas</h1>
       <p class="page-intro">
-        {programas.length} programas hechos por y para la gente del Valle: información, tradición, deporte y mucha música.
+        {programs.length} programas hechos por y para la gente del Valle: información, tradición, deporte y mucha música.
       </p>
     </header>
 
     <div class="programs-filter">
-      <Chips label="Filtrar por tipo de programa" opciones={categorias} todos="Todos" objetivo=".programs > li" />
+      <Chips label="Filtrar por tipo de programa" options={categories} allLabel="Todos" target=".programs > li" />
     </div>
 
     <ul class="programs">
       {
-        programas.map((p) => (
-          <li data-categoria={p.categoria}>
-            <ProgramFeature programa={p} />
+        programs.map((p) => (
+          <li data-category={p.categoria}>
+            <ProgramFeature program={p} />
           </li>
         ))
       }
@@ -35,14 +35,14 @@ const categorias = [...new Set(programas.map((p) => p.categoria))];
 </Layout>
 
 <script>
-  import { enAntena, parrilla } from '../../lib/schedule';
+  import { onAirNow, scheduleFromPage } from '../../lib/schedule';
 
   const setup = () => {
     // Marca "En antena" el programa que suena ahora
-    const { actual } = enAntena(parrilla());
+    const { current } = onAirNow(scheduleFromPage());
     document.querySelectorAll<HTMLElement>('[data-program]').forEach((card) => {
       const badge = card.querySelector<HTMLElement>('.on-air');
-      if (badge) badge.hidden = card.dataset.program !== actual?.programa.id;
+      if (badge) badge.hidden = card.dataset.program !== current?.program.id;
     });
   };
   document.addEventListener('astro:page-load', setup);

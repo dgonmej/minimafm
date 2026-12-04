@@ -19,7 +19,7 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
     variant="compact"
     live
     sleep
-    volume-key="minimafm-volumen"
+    volume-key="minimafm-volume"
     heading={`${radio.nombre} ${radio.frecuencia}`}
     subheading={radio.zona}
     src={radio.stream}
@@ -28,53 +28,53 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
 </div>
 
 <script>
-  import { ahoraEnCanarias, enAntena, parrilla } from '../lib/schedule';
+  import { nowInCanaries, onAirNow, scheduleFromPage } from '../lib/schedule';
   import type { Ahora } from '../contract/types';
 
-  type OpcionApagado = { label: string; minutes?: number; until?: number };
+  type SleepOption = { label: string; minutes?: number; until?: number };
   // Debajo del nombre: el directo, la canción que suena o, si la emisión no responde, el programa de la parrilla
-  const player = document.getElementById('player') as HTMLElement & { subheading: string; sleepOptions: OpcionApagado[] };
-  let ahora: Ahora | null = null;
+  const player = document.getElementById('player') as HTMLElement & { subheading: string; sleepOptions: SleepOption[] };
+  let nowPlaying: Ahora | null = null;
 
-  const minutos = (hora: string) => {
-    const [h, m] = hora.split(':').map(Number);
+  const minutesOf = (time: string) => {
+    const [h, m] = time.split(':').map(Number);
     return h * 60 + m;
   };
 
   // Temporizador de apagado (RAD-13): 15, 30 o 60 minutos y, si hay un programa en antena, al acabar
-  const opcionesApagado = (actual: ReturnType<typeof enAntena>['actual']): OpcionApagado[] => {
-    const fijas = [15, 30, 60].map((n) => ({ label: `En ${n} minutos`, minutes: n }));
-    if (!actual) return fijas;
-    const faltan = minutos(actual.fin) - ahoraEnCanarias().minuto;
-    if (faltan <= 0) return fijas;
-    const hasta = Math.floor(Date.now() / 60_000) * 60_000 + faltan * 60_000;
-    return [...fijas, { label: `Al acabar ${actual.programa.nombre} (${actual.fin})`, until: hasta }];
+  const sleepOptions = (current: ReturnType<typeof onAirNow>['current']): SleepOption[] => {
+    const fixed = [15, 30, 60].map((n) => ({ label: `En ${n} minutos`, minutes: n }));
+    if (!current) return fixed;
+    const left = minutesOf(current.end) - nowInCanaries().minute;
+    if (left <= 0) return fixed;
+    const until = Math.floor(Date.now() / 60_000) * 60_000 + left * 60_000;
+    return [...fixed, { label: `Al acabar ${current.program.nombre} (${current.end})`, until }];
   };
 
-  const pintar = () => {
-    const { actual, continuidad } = enAntena(parrilla());
-    const programa = actual ? actual.programa.nombre : continuidad.nombre;
-    player.sleepOptions = opcionesApagado(actual);
-    if (ahora?.emitiendo && ahora.directo) player.subheading = `En directo: ${ahora.locutor ?? programa}`;
-    else if (ahora?.emitiendo && ahora.titulo) player.subheading = ahora.artista ? `Suena: ${ahora.titulo}, de ${ahora.artista}` : `Suena: ${ahora.titulo}`;
-    else player.subheading = `Ahora: ${programa}`;
+  const render = () => {
+    const { current, fallback } = onAirNow(scheduleFromPage());
+    const program = current ? current.program.nombre : fallback.nombre;
+    player.sleepOptions = sleepOptions(current);
+    if (nowPlaying?.emitiendo && nowPlaying.directo) player.subheading = `En directo: ${nowPlaying.locutor ?? program}`;
+    else if (nowPlaying?.emitiendo && nowPlaying.titulo) player.subheading = nowPlaying.artista ? `Suena: ${nowPlaying.titulo}, de ${nowPlaying.artista}` : `Suena: ${nowPlaying.titulo}`;
+    else player.subheading = `Ahora: ${program}`;
   };
 
-  const consultar = async () => {
+  const refresh = async () => {
     if (document.hidden) return;
     try {
       const res = await fetch('/api/ahora', { headers: { accept: 'application/json' } });
-      ahora = res.ok ? ((await res.json()) as Ahora) : null;
+      nowPlaying = res.ok ? ((await res.json()) as Ahora) : null;
     } catch {
-      ahora = null;
+      nowPlaying = null;
     }
-    pintar();
+    render();
   };
 
-  pintar();
-  consultar();
-  setInterval(consultar, 20_000);
-  document.addEventListener('visibilitychange', consultar);
+  render();
+  refresh();
+  setInterval(refresh, 20_000);
+  document.addEventListener('visibilitychange', refresh);
 </script>
 
 <style>

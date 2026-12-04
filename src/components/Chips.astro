@@ -3,28 +3,28 @@
  * Chips de filtro: una fila de botones para elegir una categoría y ver solo lo suyo.
  * Lo usan Programas y Noticias, y cualquier listado que necesite filtrar por categoría.
  *
- *   <Chips label="Filtrar por tipo de programa" opciones={['Música', 'Deportes']} todos="Todos" objetivo=".programs > li" />
+ *   <Chips label="Filtrar por tipo de programa" options={['Música', 'Deportes']} allLabel="Todos" target=".programs > li" />
  *
- * - opciones: las categorías (sin la de «todos», que se añade al principio).
- * - objetivo: selector de los elementos que se filtran. Cada uno lleva data-categoria con la suya;
- *   los que la tienen vacía (data-categoria="") solo se ven con «todos», por ejemplo una portada.
+ * - options: las categorías (sin la de «todos», que se añade al principio).
+ * - target: selector de los elementos que se filtran. Cada uno lleva data-category con la suya;
+ *   los que la tienen vacía (data-category="") solo se ven con «todos», por ejemplo una portada.
  * - En móvil la fila se desplaza en horizontal hasta el borde; en pantallas anchas pasa de línea.
  * - Al cambiar lanza el evento 'chips-change' con detail = { value } (value vacío = todos).
  */
 interface Props {
   label: string;
-  opciones: string[];
-  todos?: string;
-  objetivo: string;
+  options: string[];
+  allLabel?: string;
+  target: string;
 }
 
-const { label, opciones, todos = 'Todos', objetivo } = Astro.props;
+const { label, options, allLabel = 'Todos', target } = Astro.props;
 ---
 
-<div class="chips" role="group" aria-label={label} data-objetivo={objetivo}>
-  <button type="button" class="chip" data-value="" aria-pressed="true">{todos}</button>
+<div class="chips" role="group" aria-label={label} data-target={target}>
+  <button type="button" class="chip" data-value="" aria-pressed="true">{allLabel}</button>
   {
-    opciones.map((o) => (
+    options.map((o) => (
       <button type="button" class="chip" data-value={o} aria-pressed="false">
         {o}
       </button>
@@ -34,20 +34,20 @@ const { label, opciones, todos = 'Todos', objetivo } = Astro.props;
 
 <script>
   const setup = () => {
-    document.querySelectorAll<HTMLElement>('.chips[data-objetivo]').forEach((grupo) => {
-      if (grupo.dataset.listo) return;
-      grupo.dataset.listo = '1';
-      grupo.addEventListener('click', (e) => {
+    document.querySelectorAll<HTMLElement>('.chips[data-target]').forEach((group) => {
+      if (group.dataset.ready) return;
+      group.dataset.ready = '1';
+      group.addEventListener('click', (e) => {
         const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip');
         if (!chip) return;
         const value = chip.dataset.value ?? '';
-        grupo.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        group.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
         chip.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-        document.querySelectorAll<HTMLElement>(grupo.dataset.objetivo!).forEach((el) => {
-          const visible = value === '' || el.dataset.categoria === value;
-          el.toggleAttribute('data-chips-oculto', !visible);
+        document.querySelectorAll<HTMLElement>(group.dataset.target!).forEach((el) => {
+          const visible = value === '' || el.dataset.category === value;
+          el.toggleAttribute('data-chips-hidden', !visible);
         });
-        grupo.dispatchEvent(new CustomEvent('chips-change', { detail: { value }, bubbles: true }));
+        group.dispatchEvent(new CustomEvent('chips-change', { detail: { value }, bubbles: true }));
       });
     });
   };
@@ -56,7 +56,7 @@ const { label, opciones, todos = 'Todos', objetivo } = Astro.props;
 
 <style is:global>
   /* Lo que el filtro oculta (con !important por si el elemento tiene su propio display) */
-  [data-chips-oculto] {
+  [data-chips-hidden] {
     display: none !important;
   }
 </style>

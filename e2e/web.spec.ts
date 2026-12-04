@@ -4,53 +4,53 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-const ANCHOS = [320, 375, 768, 1280];
-const TEMAS = ['light', 'dark'] as const;
+const WIDTHS = [320, 375, 768, 1280];
+const THEMES = ['light', 'dark'] as const;
 
 /** Un elemento publicado de cada tipo, para probar las páginas de detalle */
-async function primero(request: import('@playwright/test').APIRequestContext, tipo: string) {
-  const res = await request.get(`/api/${tipo}?limite=1`);
-  expect(res.ok(), `La API no responde en /api/${tipo}`).toBeTruthy();
-  const [fila] = await res.json();
-  expect(fila, `No hay ${tipo} publicados para probar`).toBeTruthy();
-  return fila.id as string;
+async function firstId(request: import('@playwright/test').APIRequestContext, type: string) {
+  const res = await request.get(`/api/${type}?limite=1`);
+  expect(res.ok(), `La API no responde en /api/${type}`).toBeTruthy();
+  const [row] = await res.json();
+  expect(row, `No hay ${type} publicados para probar`).toBeTruthy();
+  return row.id as string;
 }
 
 /** Lo que sobresale a lo ancho (0 si nada) y el elemento responsable, para el mensaje de error */
-async function desborde(page: Page) {
+async function overflow(page: Page) {
   return page.evaluate(() => {
-    const ancho = document.documentElement.clientWidth;
-    const exceso = document.documentElement.scrollWidth - ancho;
-    if (exceso <= 0) return { exceso: 0, culpable: '' };
-    const culpable = [...document.querySelectorAll('body *')].find((el) => el.getBoundingClientRect().right > ancho + 1);
-    const describir = (el: Element) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}`;
-    return { exceso, culpable: culpable ? describir(culpable) : '' };
+    const width = document.documentElement.clientWidth;
+    const excess = document.documentElement.scrollWidth - width;
+    if (excess <= 0) return { excess: 0, culprit: '' };
+    const culprit = [...document.querySelectorAll('body *')].find((el) => el.getBoundingClientRect().right > width + 1);
+    const describe = (el: Element) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}`;
+    return { excess, culprit: culprit ? describe(culprit) : '' };
   });
 }
 
-let paginas: string[] = [];
+let pages: string[] = [];
 test.beforeAll(async ({ request }) => {
-  const [programa, evento, noticia, legal] = await Promise.all(['programas', 'eventos', 'noticias', 'paginas'].map((t) => primero(request, t)));
-  paginas = ['/', '/programas/', `/programas/${programa}/`, '/horarios/', '/noticias/', `/noticias/${noticia}/`, '/eventos/', `/eventos/${evento}/`, '/la-radio/', '/anunciate/', `/legal/${legal}/`];
+  const [program, event, newsItem, legal] = await Promise.all(['programas', 'eventos', 'noticias', 'paginas'].map((t) => firstId(request, t)));
+  pages = ['/', '/programas/', `/programas/${program}/`, '/horarios/', '/noticias/', `/noticias/${newsItem}/`, '/eventos/', `/eventos/${event}/`, '/la-radio/', '/anunciate/', `/legal/${legal}/`];
 });
 
-for (const tema of TEMAS)
-  for (const ancho of ANCHOS)
-    test(`todas las páginas a ${ancho} px en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: tema });
-      await page.setViewportSize({ width: ancho, height: 800 });
-      const errores: string[] = [];
-      page.on('console', (m) => m.type() === 'error' && errores.push(`${page.url()}: ${m.text()}`));
-      page.on('pageerror', (e) => errores.push(`${page.url()}: ${e.message}`));
+for (const theme of THEMES)
+  for (const width of WIDTHS)
+    test(`todas las páginas a ${width} px en ${theme === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.setViewportSize({ width, height: 800 });
+      const errors: string[] = [];
+      page.on('console', (m) => m.type() === 'error' && errors.push(`${page.url()}: ${m.text()}`));
+      page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
 
-      for (const ruta of paginas) {
-        const res = await page.goto(ruta);
-        expect(res?.status(), ruta).toBe(200);
+      for (const route of pages) {
+        const res = await page.goto(route);
+        expect(res?.status(), route).toBe(200);
         await expect(page.locator('main')).toBeVisible();
-        const { exceso, culpable } = await desborde(page);
-        expect(exceso, `${ruta} desborda ${exceso} px por ${culpable}`).toBe(0);
+        const { excess, culprit } = await overflow(page);
+        expect(excess, `${route} desborda ${excess} px por ${culprit}`).toBe(0);
       }
-      expect(errores).toEqual([]);
+      expect(errors).toEqual([]);
     });
 
 test('una dirección que no existe da la página 404', async ({ page }) => {
@@ -62,15 +62,15 @@ test('una dirección que no existe da la página 404', async ({ page }) => {
 test('la comprobación de desbordes detecta uno puesto a propósito', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
-  expect((await desborde(page)).exceso).toBe(0);
+  expect((await overflow(page)).excess).toBe(0);
   await page.evaluate(() => {
-    const ancho = document.createElement('div');
-    ancho.id = 'demasiado-ancho';
-    ancho.style.width = '600px';
-    ancho.style.height = '1px';
-    document.querySelector('main')!.append(ancho);
+    const wide = document.createElement('div');
+    wide.id = 'too-wide';
+    wide.style.width = '600px';
+    wide.style.height = '1px';
+    document.querySelector('main')!.append(wide);
   });
-  const { exceso, culpable } = await desborde(page);
-  expect(exceso).toBeGreaterThan(0);
-  expect(culpable).toContain('demasiado-ancho');
+  const { excess, culprit } = await overflow(page);
+  expect(excess).toBeGreaterThan(0);
+  expect(culprit).toContain('too-wide');
 });

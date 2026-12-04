@@ -2,43 +2,43 @@
 /*
  * Imagen subida desde el panel, adaptada a la pantalla (srcset con sus anchos) y recortada a la
  * proporción que pida cada sitio. Lleva su texto alternativo y reserva su hueco al cargar.
- *   <Foto imagen={noticia.data.imagen} sizes="(min-width: 900px) 720px, 100vw" proporcion="16 / 9" />
+ *   <Photo image={noticia.data.imagen} sizes="(min-width: 900px) 720px, 100vw" ratio="16 / 9" />
  */
-import { altoPara, srcsetImagen, urlImagen, type Imagen } from '../lib/image';
+import { heightFor, imageSrcset, imageUrl, type Imagen } from '../lib/image';
 
 interface Props {
-  imagen: Imagen;
+  image: Imagen;
   /** Qué ancho ocupa en pantalla, para que el navegador elija el archivo justo */
   sizes: string;
-  proporcion?: string;
+  ratio?: string;
   /** La primera imagen visible de la página se carga enseguida; el resto, al acercarse */
-  prioritaria?: boolean;
+  priority?: boolean;
   /** Acompaña a un texto que ya dice lo mismo (miniatura junto al título): sin texto alternativo */
-  decorativa?: boolean;
+  decorative?: boolean;
   class?: string;
   slot?: string;
 }
 
-const { imagen, sizes, proporcion = '16 / 9', prioritaria = false, decorativa = false, class: clase, slot } = Astro.props;
+const { image, sizes, ratio = '16 / 9', priority = false, decorative = false, class: className, slot } = Astro.props;
 ---
 
 <img
-  class:list={['foto', clase]}
+  class:list={['photo', className]}
   slot={slot}
-  src={urlImagen(imagen, 960)}
-  srcset={srcsetImagen(imagen)}
+  src={imageUrl(image, 960)}
+  srcset={imageSrcset(image)}
   sizes={sizes}
   width={960}
-  height={altoPara(imagen, 960)}
-  alt={decorativa ? '' : imagen.alt}
-  loading={prioritaria ? 'eager' : 'lazy'}
-  fetchpriority={prioritaria ? 'high' : undefined}
+  height={heightFor(image, 960)}
+  alt={decorative ? '' : image.alt}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : undefined}
   decoding="async"
-  style={`aspect-ratio: ${proporcion}`}
+  style={`aspect-ratio: ${ratio}`}
 />
 
 <style>
-  .foto {
+  .photo {
     display: block;
     width: 100%;
     height: auto;

@@ -1,16 +1,16 @@
 ---
 import { Image } from 'astro:assets';
-import logoClaro from '../assets/logo-horizontal.png';
-import logoOscuro from '../assets/logo-horizontal-dark.png';
+import logoLight from '../assets/logo-horizontal.png';
+import logoDark from '../assets/logo-horizontal-dark.png';
 import Icon from './Icon.astro';
-import RedIcon from './SocialIcon.astro';
+import SocialIcon from './SocialIcon.astro';
 import { getRadio } from '../lib/api';
 
 const radio = await getRadio();
 
 const base = import.meta.env.BASE_URL;
 const year = new Date().getFullYear();
-const tel = (n: string) => n.replace(/\s/g, '');
+const telHref = (n: string) => n.replace(/\s/g, '');
 ---
 
 <footer class="footer">
@@ -18,8 +18,8 @@ const tel = (n: string) => n.replace(/\s/g, '');
   <div class="container grid">
     <div class="about">
       <!-- Logo horizontal sin placa, sobre el mismo fondo del pie; en oscuro, con el morado aclarado -->
-      <Image class="logo logo-claro" src={logoClaro} alt={`${radio.nombre} ${radio.frecuencia}, ${radio.lema}`} width={720} />
-      <Image class="logo logo-oscuro" src={logoOscuro} alt={`${radio.nombre} ${radio.frecuencia}, ${radio.lema}`} width={720} />
+      <Image class="logo logo-light" src={logoLight} alt={`${radio.nombre} ${radio.frecuencia}, ${radio.lema}`} width={720} />
+      <Image class="logo logo-dark" src={logoDark} alt={`${radio.nombre} ${radio.frecuencia}, ${radio.lema}`} width={720} />
       <p>{radio.descripcion}</p>
     </div>
 
@@ -38,8 +38,8 @@ const tel = (n: string) => n.replace(/\s/g, '');
     <div>
       <h2>Contacto</h2>
       <ul class="contact">
-        <li><Icon name="phone" size={16} /><a href={`tel:${tel(radio.telefono)}`}>{radio.telefono}</a></li>
-        <li><Icon name="message-circle" size={16} /><a href={`https://wa.me/34${tel(radio.whatsapp)}`} rel="noopener noreferrer">WhatsApp {radio.whatsapp}</a></li>
+        <li><Icon name="phone" size={16} /><a href={`tel:${telHref(radio.telefono)}`}>{radio.telefono}</a></li>
+        <li><Icon name="message-circle" size={16} /><a href={`https://wa.me/34${telHref(radio.whatsapp)}`} rel="noopener noreferrer">WhatsApp {radio.whatsapp}</a></li>
         <li><Icon name="mail" size={16} /><a href={`mailto:${radio.correo}`}>{radio.correo}</a></li>
         <li><Icon name="map-pin" size={16} /><span>{radio.direccion}</span></li>
       </ul>
@@ -62,9 +62,9 @@ const tel = (n: string) => n.replace(/\s/g, '');
     </div>
     <p class="socials">
       {
-        radio.redes.map((red) => (
-          <a href={red.url} rel="noopener noreferrer" aria-label={red.nombre} title={red.nombre}>
-            <RedIcon red={red.red} />
+        radio.redes.map((link) => (
+          <a href={link.url} rel="noopener noreferrer" aria-label={link.nombre} title={link.nombre}>
+            <SocialIcon network={link.red} />
           </a>
         ))
       }
@@ -103,24 +103,24 @@ const tel = (n: string) => n.replace(/\s/g, '');
     height: auto;
   }
 
-  .logo-oscuro {
+  .logo-dark {
     display: none;
   }
 
-  :global([data-theme='dark']) .logo-claro {
+  :global([data-theme='dark']) .logo-light {
     display: none;
   }
 
-  :global([data-theme='dark']) .logo-oscuro {
+  :global([data-theme='dark']) .logo-dark {
     display: block;
   }
 
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .logo-claro {
+    :global(:root:not([data-theme='light'])) .logo-light {
       display: none;
     }
 
-    :global(:root:not([data-theme='light'])) .logo-oscuro {
+    :global(:root:not([data-theme='light'])) .logo-dark {
       display: block;
     }
   }

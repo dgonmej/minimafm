@@ -1,33 +1,33 @@
 ---
 import Icon from './Icon.astro';
-import { describirFranja, iconoPrograma } from '../lib/format';
-import type { Programa } from '../data/radio';
-import { urlImagen } from '../lib/image';
+import { describeSlot, PROGRAM_ICONS } from '../lib/format';
+import type { Program } from '../data/radio';
+import { imageUrl } from '../lib/image';
 
 interface Props {
-  programa: Programa;
+  program: Program;
 }
 
-const { programa } = Astro.props;
+const { program } = Astro.props;
 ---
 
-<dgonmej-ui-card class="program" id={programa.id}>
+<dgonmej-ui-card class="program" id={program.id}>
   <div slot="header" class="host">
-    <dgonmej-ui-avatar size="sm" name={programa.presentador} src={programa.imagen ? urlImagen(programa.imagen, 480) : undefined}></dgonmej-ui-avatar>
-    <span>{programa.presentador}</span>
+    <dgonmej-ui-avatar size="sm" name={program.presentador} src={program.imagen ? imageUrl(program.imagen, 480) : undefined}></dgonmej-ui-avatar>
+    <span>{program.presentador}</span>
   </div>
   <p class="category">
-    <Icon name={iconoPrograma[programa.categoria]} size={16} />
-    {programa.categoria}
+    <Icon name={PROGRAM_ICONS[program.categoria]} size={16} />
+    {program.categoria}
   </p>
-  <h3><a href={`${import.meta.env.BASE_URL}programas/${programa.id}/`}>{programa.nombre}</a></h3>
-  <p class="text">{programa.descripcion}</p>
+  <h3><a href={`${import.meta.env.BASE_URL}programas/${program.id}/`}>{program.nombre}</a></h3>
+  <p class="text">{program.descripcion}</p>
   <ul slot="footer" class="slots">
     {
-      programa.franjas.map((f) => (
+      program.franjas.map((f) => (
         <li>
           <Icon name="clock" size={16} />
-          {describirFranja(f)}
+          {describeSlot(f)}
         </li>
       ))
     }
@@ -99,6 +99,6 @@ const { programa } = Astro.props;
 
   .slots :global(.icon) {
     flex: none;
-    color: var(--brand-ciruela);
+    color: var(--brand-plum);
   }
 </style>

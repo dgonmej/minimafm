@@ -1,18 +1,18 @@
 ---
-import { getNoticia } from '../../lib/api';
+import { getNewsItem } from '../../lib/api';
 import { renderMarkdown } from '../../lib/markdown';
 import Layout from '../../layouts/Layout.astro';
-import { formatoFechaLarga, iso } from '../../lib/format';
-import Foto from '../../components/Photo.astro';
+import { formatLongDate, iso } from '../../lib/format';
+import Photo from '../../components/Photo.astro';
 
-const noticia = await getNoticia(Astro.params.id!);
-if (!noticia) return Astro.rewrite('/404/');
-const { html } = renderMarkdown(noticia.cuerpo);
-const { titulo, fecha, categoria, autor, resumen, imagen } = noticia.data;
+const newsItem = await getNewsItem(Astro.params.id!);
+if (!newsItem) return Astro.rewrite('/404/');
+const { html } = renderMarkdown(newsItem.cuerpo);
+const { titulo, fecha, categoria, autor, resumen, imagen } = newsItem.data;
 const base = import.meta.env.BASE_URL;
 ---
 
-<Layout title={titulo} description={resumen} imagen={imagen}>
+<Layout title={titulo} description={resumen} image={imagen}>
   <article class="container article">
     <dgonmej-ui-button variant="ghost" size="small" href={`${base}noticias/`}>
       <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Noticias
@@ -26,12 +26,12 @@ const base = import.meta.env.BASE_URL;
         <dgonmej-ui-avatar size="sm" name={autor}></dgonmej-ui-avatar>
         <span>
           <strong>{autor}</strong>
-          <time datetime={iso(fecha)}>{formatoFechaLarga(fecha)}</time>
+          <time datetime={iso(fecha)}>{formatLongDate(fecha)}</time>
         </span>
       </p>
     </header>
 
-    {imagen && <Foto class="portada" imagen={imagen} prioritaria sizes="(min-width: 760px) 720px, 100vw" />}
+    {imagen && <Photo class="cover" image={imagen} priority sizes="(min-width: 760px) 720px, 100vw" />}
 
     <div class="prose">
       <Fragment set:html={html} />
@@ -84,7 +84,7 @@ const base = import.meta.env.BASE_URL;
     color: var(--ui-color-text-muted);
   }
 
-  .article :global(.portada) {
+  .article :global(.cover) {
     margin-bottom: var(--ui-space-6);
     border-radius: var(--ui-radius-lg);
   }

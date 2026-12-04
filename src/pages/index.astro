@@ -6,31 +6,31 @@ import ProgramCard from '../components/ProgramCard.astro';
 import EventCard from '../components/EventCard.astro';
 import NewsCard from '../components/NewsCard.astro';
 import Icon from '../components/Icon.astro';
-import { getEventos, getNoticias, getProgramas, getRadio } from '../lib/api';
+import { getEvents, getNews, getPrograms, getRadio } from '../lib/api';
 
-const [radio, programas, todosEventos, todasNoticias] = await Promise.all([getRadio(), getProgramas(), getEventos(), getNoticias()]);
+const [radio, programs, allEvents, allNews] = await Promise.all([getRadio(), getPrograms(), getEvents(), getNews()]);
 
 const base = import.meta.env.BASE_URL;
-const hoy = new Date(new Date().toDateString());
+const today = new Date(new Date().toDateString());
 
 // Proximos eventos
-const eventos = todosEventos
-  .filter((e) => e.data.fecha >= hoy)
+const events = allEvents
+  .filter((e) => e.data.fecha >= today)
   .sort((a, b) => a.data.fecha.getTime() - b.data.fecha.getTime())
   .slice(0, 3);
 
-const [destacada, ...otras] = todasNoticias
+const [featured, ...others] = allNews
   .sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime())
   .slice(0, 3);
 
 // Cuatro programas destacados: los de esta lista y, si falta alguno, los primeros del resto
-const preferidos = ['buenos-dias-valle', 'raices', 'voces-del-valle', 'sabado-de-parranda'];
-const destacados = [
-  ...preferidos.map((id) => programas.find((p) => p.id === id)).filter((p) => p !== undefined),
-  ...programas.filter((p) => !preferidos.includes(p.id)),
+const preferred = ['buenos-dias-valle', 'raices', 'voces-del-valle', 'sabado-de-parranda'];
+const highlighted = [
+  ...preferred.map((id) => programs.find((p) => p.id === id)).filter((p) => p !== undefined),
+  ...programs.filter((p) => !preferred.includes(p.id)),
 ].slice(0, 4);
 
-const tel = (n: string) => n.replace(/\s/g, '');
+const digits = (n: string) => n.replace(/\s/g, '');
 ---
 
 <Layout>
@@ -47,7 +47,7 @@ const tel = (n: string) => n.replace(/\s/g, '');
           </div>
           <dgonmej-ui-button variant="secondary" href={`${base}horarios/`}>Toda la semana</dgonmej-ui-button>
         </div>
-        <Schedule soloHoy />
+        <Schedule todayOnly />
       </div>
 
       <aside class="join" aria-labelledby="join-title">
@@ -55,10 +55,10 @@ const tel = (n: string) => n.replace(/\s/g, '');
         <h2 id="join-title">La radio la hacéis vosotros</h2>
         <p>Pide tu canción, manda una felicitación o cuéntanos lo que pasa en tu barrio.</p>
         <div class="join-actions">
-          <dgonmej-ui-button variant="primary" block href={`https://wa.me/34${tel(radio.whatsapp)}`} target="_blank">
+          <dgonmej-ui-button variant="primary" block href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank">
             <Icon name="message-circle" />Escríbenos por WhatsApp
           </dgonmej-ui-button>
-          <dgonmej-ui-button variant="secondary" block href={`tel:${tel(radio.telefono)}`}>
+          <dgonmej-ui-button variant="secondary" block href={`tel:${digits(radio.telefono)}`}>
             <Icon name="phone" />Llama al {radio.telefono}
           </dgonmej-ui-button>
         </div>
@@ -76,7 +76,7 @@ const tel = (n: string) => n.replace(/\s/g, '');
       <dgonmej-ui-button variant="secondary" href={`${base}programas/`}>Todos los programas</dgonmej-ui-button>
     </div>
     <ul class="grid-cards grid-4">
-      {destacados.map((p) => <li><ProgramCard programa={p} /></li>)}
+      {highlighted.map((p) => <li><ProgramCard program={p} /></li>)}
     </ul>
   </section>
 
@@ -90,7 +90,7 @@ const tel = (n: string) => n.replace(/\s/g, '');
       <dgonmej-ui-button variant="secondary" href={`${base}eventos/`}>Toda la agenda</dgonmej-ui-button>
     </div>
     <ul class="grid-cards">
-      {eventos.map((e) => <li><EventCard evento={e} /></li>)}
+      {events.map((e) => <li><EventCard event={e} /></li>)}
     </ul>
   </section>
 
@@ -104,9 +104,9 @@ const tel = (n: string) => n.replace(/\s/g, '');
       <dgonmej-ui-button variant="secondary" href={`${base}noticias/`}>Todas las noticias</dgonmej-ui-button>
     </div>
     <div class="news">
-      {destacada && <NewsCard noticia={destacada} destacada prioritaria />}
+      {featured && <NewsCard item={featured} featured priority />}
       <div class="news-side">
-        {otras.map((n) => <NewsCard noticia={n} />)}
+        {others.map((n) => <NewsCard item={n} />)}
       </div>
     </div>
   </section>
