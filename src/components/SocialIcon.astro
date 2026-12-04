@@ -20,11 +20,11 @@ import {
 import type { RedSocial } from '../lib/api';
 
 interface Props {
-  red: RedSocial;
+  network: RedSocial;
   size?: number;
 }
 
-const MARCAS: Partial<Record<RedSocial, { path: string }>> = {
+const BRANDS: Partial<Record<RedSocial, { path: string }>> = {
   facebook: siFacebook,
   instagram: siInstagram,
   youtube: siYoutube,
@@ -38,14 +38,14 @@ const MARCAS: Partial<Record<RedSocial, { path: string }>> = {
   twitch: siTwitch,
 };
 
-const { red, size = 18 } = Astro.props;
-const marca = MARCAS[red];
+const { network, size = 18 } = Astro.props;
+const brand = BRANDS[network];
 ---
 
 {
-  marca ? (
+  brand ? (
     <svg class="icon" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d={marca.path} />
+      <path d={brand.path} />
     </svg>
   ) : (
     <svg class="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

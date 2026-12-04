@@ -1,59 +1,59 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import Foto from '../../components/Photo.astro';
-import { dias } from '../../data/radio';
-import { getProgramas, getRadio } from '../../lib/api';
-import { describirFranja, iconoPrograma, tonoPrograma } from '../../lib/format';
+import Photo from '../../components/Photo.astro';
+import { DAY_NAMES } from '../../data/radio';
+import { getPrograms, getRadio } from '../../lib/api';
+import { describeSlot, PROGRAM_ICONS, PROGRAM_TONES } from '../../lib/format';
 
-const [programas, radio] = await Promise.all([getProgramas(), getRadio()]);
-const i = programas.findIndex((p) => p.id === Astro.params.id);
+const [programs, radio] = await Promise.all([getPrograms(), getRadio()]);
+const i = programs.findIndex((p) => p.id === Astro.params.id);
 if (i < 0) return Astro.rewrite('/404/');
-const programa = programas[i];
-const anterior = programas[(i - 1 + programas.length) % programas.length];
-const siguiente = programas[(i + 1) % programas.length];
+const program = programs[i];
+const previous = programs[(i - 1 + programs.length) % programs.length];
+const following = programs[(i + 1) % programs.length];
 const base = import.meta.env.BASE_URL;
-const diasQueSuena = new Set(programa.franjas.flatMap((f) => f.dias));
-const iniciales = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-const tel = (n: string) => n.replace(/\s/g, '');
-const mismoTipo = programas.filter((p) => p.categoria === programa.categoria && p.id !== programa.id);
+const airDays = new Set(program.franjas.flatMap((f) => f.dias));
+const INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const digits = (n: string) => n.replace(/\s/g, '');
+const sameCategory = programs.filter((p) => p.categoria === program.categoria && p.id !== program.id);
 ---
 
-<Layout title={programa.nombre} description={programa.descripcion} imagen={programa.imagen}>
+<Layout title={program.nombre} description={program.descripcion} image={program.imagen}>
   <!-- Cabecera a todo lo ancho con el color del tipo de programa -->
-  <header class:list={['band', tonoPrograma[programa.categoria]]}>
-    <div class:list={['container band-inner', { 'con-foto': programa.imagen }]}>
-      <div class="band-texto">
+  <header class:list={['band', PROGRAM_TONES[program.categoria]]}>
+    <div class:list={['container band-inner', { 'with-photo': program.imagen }]}>
+      <div class="band-text">
       <a class="back" href={`${base}programas/`}>
         <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Programas
       </a>
       <p class="category">
-        <Icon name={iconoPrograma[programa.categoria]} size={18} />
-        {programa.categoria}
+        <Icon name={PROGRAM_ICONS[program.categoria]} size={18} />
+        {program.categoria}
         <span class="on-air" data-on-air hidden>En antena</span>
       </p>
-      <h1>{programa.nombre}</h1>
-      <p class="lead">{programa.descripcion}</p>
+      <h1>{program.nombre}</h1>
+      <p class="lead">{program.descripcion}</p>
       <div class="host">
-        <dgonmej-ui-avatar size="lg" name={programa.presentador}></dgonmej-ui-avatar>
+        <dgonmej-ui-avatar size="lg" name={program.presentador}></dgonmej-ui-avatar>
         <span>
           <span class="host-label">Presenta</span>
-          <strong>{programa.presentador}</strong>
+          <strong>{program.presentador}</strong>
         </span>
       </div>
       </div>
-      {programa.imagen && <Foto class="band-foto" imagen={programa.imagen} proporcion="1 / 1" prioritaria sizes="(min-width: 900px) 280px, 200px" />}
-      <Icon name={iconoPrograma[programa.categoria]} size={220} />
+      {program.imagen && <Photo class="band-photo" image={program.imagen} ratio="1 / 1" priority sizes="(min-width: 900px) 280px, 200px" />}
+      <Icon name={PROGRAM_ICONS[program.categoria]} size={220} />
     </div>
   </header>
 
-  <div class="container layout" data-program={programa.id}>
+  <div class="container layout" data-program={program.id}>
     <div class="main">
-      <section aria-labelledby="secciones">
-        <h2 id="secciones" class="title">En el programa</h2>
+      <section aria-labelledby="sections-title">
+        <h2 id="sections-title" class="title">En el programa</h2>
         <ol class="sections">
           {
-            programa.secciones.map((s, i) => (
+            program.secciones.map((s, i) => (
               <li>
                 <span class="num" aria-hidden="true">{i + 1}</span>
                 <span>{s}</span>
@@ -63,41 +63,41 @@ const mismoTipo = programas.filter((p) => p.categoria === programa.categoria && 
         </ol>
       </section>
 
-      <section class="join" aria-labelledby="participa">
-        <h2 id="participa" class="title">Participa en directo</h2>
+      <section class="join" aria-labelledby="join-title">
+        <h2 id="join-title" class="title">Participa en directo</h2>
         <p>
-          Llama o escribe mientras suena {programa.nombre}: preguntas, saludos, avisos del barrio o la canción que quieres
+          Llama o escribe mientras suena {program.nombre}: preguntas, saludos, avisos del barrio o la canción que quieres
           escuchar.
         </p>
         <div class="join-actions">
-          <dgonmej-ui-button variant="primary" href={`https://wa.me/34${tel(radio.whatsapp)}`} target="_blank">
+          <dgonmej-ui-button variant="primary" href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank">
             <Icon name="message-circle" size={18} />Escribir por WhatsApp
           </dgonmej-ui-button>
-          <dgonmej-ui-button variant="secondary" href={`tel:${tel(radio.telefono)}`}>
+          <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.telefono)}`}>
             <Icon name="phone" size={18} />Llamar al {radio.telefono}
           </dgonmej-ui-button>
         </div>
       </section>
     </div>
 
-    <aside class="when" aria-labelledby="cuando">
-      <h2 id="cuando" class="title">Cuándo escucharlo</h2>
+    <aside class="when" aria-labelledby="when">
+      <h2 id="when" class="title">Cuándo escucharlo</h2>
       <ol class="week" aria-label="Días de emisión">
         {
-          dias.map((d, i) => (
-            <li class:list={{ on: diasQueSuena.has(i) }}>
-              <abbr title={d}>{iniciales[i]}</abbr>
-              <span class="sr-only">{diasQueSuena.has(i) ? 'se emite' : 'no se emite'}</span>
+          DAY_NAMES.map((d, i) => (
+            <li class:list={{ on: airDays.has(i) }}>
+              <abbr title={d}>{INITIALS[i]}</abbr>
+              <span class="sr-only">{airDays.has(i) ? 'se emite' : 'no se emite'}</span>
             </li>
           ))
         }
       </ol>
       <ul class="slots">
         {
-          programa.franjas.map((f) => (
+          program.franjas.map((f) => (
             <li>
               <Icon name="clock" size={16} />
-              {describirFranja(f)}
+              {describeSlot(f)}
             </li>
           ))
         }
@@ -111,51 +111,51 @@ const mismoTipo = programas.filter((p) => p.categoria === programa.categoria && 
 
   <nav class="container more" aria-label="Más programas">
     {
-      mismoTipo.length > 0 && (
+      sameCategory.length > 0 && (
         <p class="same">
-          Más de {programa.categoria.toLowerCase()}:{' '}
-          {mismoTipo.map((p, i) => (
+          Más de {program.categoria.toLowerCase()}:{' '}
+          {sameCategory.map((p, i) => (
             <>
               <a href={`${base}programas/${p.id}/`}>{p.nombre}</a>
-              {i < mismoTipo.length - 2 ? ', ' : i === mismoTipo.length - 2 ? ' y ' : ''}
+              {i < sameCategory.length - 2 ? ', ' : i === sameCategory.length - 2 ? ' y ' : ''}
             </>
           ))}
         </p>
       )
     }
     <div class="pager">
-      <a href={`${base}programas/${anterior.id}/`} class="prev">
+      <a href={`${base}programas/${previous.id}/`} class="prev">
         <span>Anterior</span>
-        <strong>{anterior.nombre}</strong>
+        <strong>{previous.nombre}</strong>
       </a>
-      <a href={`${base}programas/${siguiente.id}/`} class="next-link">
+      <a href={`${base}programas/${following.id}/`} class="next-link">
         <span>Siguiente</span>
-        <strong>{siguiente.nombre}</strong>
+        <strong>{following.nombre}</strong>
       </a>
     </div>
   </nav>
 </Layout>
 
 <script>
-  import { proximaEmision, parrilla } from '../../lib/schedule';
-  import { dias } from '../../data/radio';
+  import { nextAiring, scheduleFromPage } from '../../lib/schedule';
+  import { DAY_NAMES } from '../../data/radio';
 
   // Proxima emision en lenguaje natural y aviso si esta sonando ahora
   const setup = () => {
     const box = document.querySelector<HTMLElement>('[data-program]');
     if (!box) return;
-    const p = proximaEmision(box.dataset.program!, parrilla());
+    const p = nextAiring(box.dataset.program!, scheduleFromPage());
     const next = box.querySelector<HTMLElement>('[data-next]')!;
     const onAir = document.querySelector<HTMLElement>('[data-on-air]')!;
     if (!p) return;
-    onAir.hidden = !p.sonando;
-    const { emision, enDias, sonando } = p;
-    const cuando =
-      enDias === 0 ? 'hoy' : enDias === 1 ? 'mañana' : `el ${dias[emision.dia].toLowerCase()}`;
-    next.textContent = sonando
-      ? `Está sonando ahora, hasta las ${emision.fin}.`
-      : `Próxima emisión: ${cuando} a las ${emision.inicio}.`;
-    next.classList.toggle('live', sonando);
+    onAir.hidden = !p.playing;
+    const { airing, inDays, playing } = p;
+    const when =
+      inDays === 0 ? 'hoy' : inDays === 1 ? 'mañana' : `el ${DAY_NAMES[airing.day].toLowerCase()}`;
+    next.textContent = playing
+      ? `Está sonando ahora, hasta las ${airing.end}.`
+      : `Próxima emisión: ${when} a las ${airing.start}.`;
+    next.classList.toggle('live', playing);
     next.hidden = false;
   };
   document.addEventListener('astro:page-load', setup);
@@ -185,19 +185,19 @@ const mismoTipo = programas.filter((p) => p.categoria === programa.categoria && 
     padding-block: var(--ui-space-6) calc(var(--ui-space-8) * 1.5);
   }
 
-  .band-texto {
+  .band-text {
     display: grid;
     gap: var(--ui-space-3);
     justify-items: start;
   }
 
   /* Con foto: texto a la izquierda y la foto cuadrada a la derecha (debajo en móvil) */
-  .band-inner.con-foto {
+  .band-inner.with-photo {
     align-items: center;
   }
 
   @media (min-width: 900px) {
-    .band-inner.con-foto {
+    .band-inner.with-photo {
       grid-template-columns: minmax(0, 1fr) 280px;
       gap: var(--ui-space-8);
       /* La ficha «Cuándo escucharlo» sube sobre la banda: hueco para que no tape la foto */
@@ -205,7 +205,7 @@ const mismoTipo = programas.filter((p) => p.categoria === programa.categoria && 
     }
   }
 
-  .band-inner :global(.band-foto) {
+  .band-inner :global(.band-photo) {
     width: 100%;
     max-width: 280px;
     border-radius: var(--ui-radius-lg);
@@ -213,12 +213,12 @@ const mismoTipo = programas.filter((p) => p.categoria === programa.categoria && 
   }
 
   @media (max-width: 899px) {
-    .band-inner :global(.band-foto) {
+    .band-inner :global(.band-photo) {
       max-width: 200px;
     }
   }
 
-  .band-inner.con-foto > :global(.icon:last-child) {
+  .band-inner.with-photo > :global(.icon:last-child) {
     display: none;
   }
 

@@ -7,11 +7,11 @@ import type { Imagen } from '../contract/types';
 export type { Imagen };
 
 /** Ruta del ancho más cercano por encima del pedido (o el mayor que haya) */
-export const urlImagen = (img: Imagen, ancho: number) =>
-  `/media/${img.id}-${img.anchos.find((a) => a >= ancho) ?? img.anchos[img.anchos.length - 1]}.webp`;
+export const imageUrl = (img: Imagen, width: number) =>
+  `/media/${img.id}-${img.anchos.find((a) => a >= width) ?? img.anchos[img.anchos.length - 1]}.webp`;
 
 /** srcset con todos los anchos generados */
-export const srcsetImagen = (img: Imagen) => img.anchos.map((a) => `/media/${img.id}-${a}.webp ${a}w`).join(', ');
+export const imageSrcset = (img: Imagen) => img.anchos.map((a) => `/media/${img.id}-${a}.webp ${a}w`).join(', ');
 
 /** Alto proporcional a un ancho dado (para reservar el hueco y que la página no salte) */
-export const altoPara = (img: Imagen, ancho: number) => Math.round((img.alto * ancho) / img.ancho);
+export const heightFor = (img: Imagen, width: number) => Math.round((img.alto * width) / img.ancho);

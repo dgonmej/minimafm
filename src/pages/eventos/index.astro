@@ -1,34 +1,34 @@
 ---
-import { getEventos, type Evento } from '../../lib/api';
+import { getEvents, type EventEntry } from '../../lib/api';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import Foto from '../../components/Photo.astro';
-import { formatoFecha, formatoFechaLarga, iconoEvento, iso } from '../../lib/format';
+import Photo from '../../components/Photo.astro';
+import { formatDate, formatLongDate, EVENT_ICONS, iso } from '../../lib/format';
 
 const base = import.meta.env.BASE_URL;
-const hoy = new Date(new Date().toDateString());
-const todos = (await getEventos()).sort((a, b) => a.data.fecha.getTime() - b.data.fecha.getTime());
-const proximos = todos.filter((e) => e.data.fecha >= hoy);
-const pasados = todos.filter((e) => e.data.fecha < hoy).reverse();
+const today = new Date(new Date().toDateString());
+const all = (await getEvents()).sort((a, b) => a.data.fecha.getTime() - b.data.fecha.getTime());
+const upcoming = all.filter((e) => e.data.fecha >= today);
+const past = all.filter((e) => e.data.fecha < today).reverse();
 
 // Agenda agrupada por meses
-const tz = 'Atlantic/Canary';
-const mes = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: tz });
-const anio = new Intl.DateTimeFormat('es-ES', { year: 'numeric', timeZone: tz });
-const diaSemana = new Intl.DateTimeFormat('es-ES', { weekday: 'short', timeZone: tz });
-const diaMes = new Intl.DateTimeFormat('es-ES', { day: 'numeric', timeZone: tz });
-const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const TZ = 'Atlantic/Canary';
+const monthFormat = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: TZ });
+const yearFormat = new Intl.DateTimeFormat('es-ES', { year: 'numeric', timeZone: TZ });
+const weekdayFormat = new Intl.DateTimeFormat('es-ES', { weekday: 'short', timeZone: TZ });
+const dayFormat = new Intl.DateTimeFormat('es-ES', { day: 'numeric', timeZone: TZ });
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const meses = new Map<string, { id: string; nombre: string; anio: string; eventos: Evento[] }>();
-for (const e of proximos) {
+const months = new Map<string, { id: string; name: string; year: string; events: EventEntry[] }>();
+for (const e of upcoming) {
   const id = `mes-${iso(e.data.fecha).slice(0, 7)}`;
-  if (!meses.has(id)) {
-    meses.set(id, { id, nombre: mayuscula(mes.format(e.data.fecha)), anio: anio.format(e.data.fecha), eventos: [] });
+  if (!months.has(id)) {
+    months.set(id, { id, name: capitalize(monthFormat.format(e.data.fecha)), year: yearFormat.format(e.data.fecha), events: [] });
   }
-  meses.get(id)!.eventos.push(e);
+  months.get(id)!.events.push(e);
 }
-const grupos = [...meses.values()];
-const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
+const groups = [...months.values()];
+const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
 ---
 
 <Layout title="Eventos" description="Agenda de fiestas, mercados, conciertos y actividades en el Valle de Güímar.">
@@ -39,12 +39,12 @@ const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
     </header>
 
     {
-      grupos.length > 0 && (
+      groups.length > 0 && (
         <nav class="months" aria-label="Meses de la agenda">
-          {grupos.map((g) => (
+          {groups.map((g) => (
             <a href={`#${g.id}`}>
-              <strong>{g.nombre}</strong> {g.anio}
-              <span>{plural(g.eventos.length)}</span>
+              <strong>{g.name}</strong> {g.year}
+              <span>{countLabel(g.events.length)}</span>
             </a>
           ))}
         </nav>
@@ -52,30 +52,30 @@ const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
     }
 
     {
-      grupos.length === 0 && (
+      groups.length === 0 && (
         <p class="empty">Ahora mismo no hay eventos en la agenda. Vuelve pronto o escúchanos para enterarte de las novedades.</p>
       )
     }
 
     <div class="agenda">
       {
-        grupos.map((g) => (
-          <section class="month" id={g.id} aria-labelledby={`${g.id}-titulo`}>
-            <h2 id={`${g.id}-titulo`} class="month-title">
-              {g.nombre} <span class="year">{g.anio}</span>
-              <span class="count">{plural(g.eventos.length)}</span>
+        groups.map((g) => (
+          <section class="month" id={g.id} aria-labelledby={`${g.id}-title`}>
+            <h2 id={`${g.id}-title`} class="month-title">
+              {g.name} <span class="year">{g.year}</span>
+              <span class="count">{countLabel(g.events.length)}</span>
             </h2>
             <ol class="rows">
-              {g.eventos.map((e) => (
+              {g.events.map((e) => (
                 <li>
-                  <a class:list={['row', { 'con-foto': e.data.imagen }]} href={`${base}eventos/${e.id}/`}>
-                    <time class="date" datetime={iso(e.data.fecha)} aria-label={formatoFechaLarga(e.data.fecha)}>
-                      <span class="weekday">{diaSemana.format(e.data.fecha).replace('.', '')}</span>
-                      <span class="day">{diaMes.format(e.data.fecha)}</span>
+                  <a class:list={['row', { 'with-photo': e.data.imagen }]} href={`${base}eventos/${e.id}/`}>
+                    <time class="date" datetime={iso(e.data.fecha)} aria-label={formatLongDate(e.data.fecha)}>
+                      <span class="weekday">{weekdayFormat.format(e.data.fecha).replace('.', '')}</span>
+                      <span class="day">{dayFormat.format(e.data.fecha)}</span>
                     </time>
                     <div class="body">
                       <p class="category">
-                        <Icon name={iconoEvento[e.data.categoria]} size={16} />
+                        <Icon name={EVENT_ICONS[e.data.categoria]} size={16} />
                         {e.data.categoria}
                       </p>
                       <h3>{e.data.titulo}</h3>
@@ -85,7 +85,7 @@ const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
                         <span><Icon name="map-pin" size={16} />{e.data.lugar}</span>
                       </p>
                     </div>
-                    {e.data.imagen && <Foto class="miniatura" imagen={e.data.imagen} proporcion="4 / 5" decorativa sizes="96px" />}
+                    {e.data.imagen && <Photo class="thumbnail" image={e.data.imagen} ratio="4 / 5" decorative sizes="96px" />}
                     <dgonmej-ui-icon class="chevron" name="chevron-right" size="20" />
                   </a>
                 </li>
@@ -97,14 +97,14 @@ const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
     </div>
 
     {
-      pasados.length > 0 && (
+      past.length > 0 && (
         <details class="past">
-          <summary>Eventos pasados ({pasados.length})</summary>
+          <summary>Eventos pasados ({past.length})</summary>
           <ul>
-            {pasados.map((e) => (
+            {past.map((e) => (
               <li>
                 <a href={`${base}eventos/${e.id}/`}>{e.data.titulo}</a>
-                <time datetime={iso(e.data.fecha)}>{formatoFecha(e.data.fecha)}</time>
+                <time datetime={iso(e.data.fecha)}>{formatDate(e.data.fecha)}</time>
               </li>
             ))}
           </ul>
@@ -273,16 +273,16 @@ const plural = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
   }
 
   /* Con cartel: miniatura vertical antes de la flecha */
-  .row.con-foto {
+  .row.with-photo {
     grid-template-columns: 64px minmax(0, 1fr) 96px auto;
   }
 
-  .row :global(.miniatura) {
+  .row :global(.thumbnail) {
     border-radius: var(--ui-radius-sm);
   }
 
   @media (max-width: 479px) {
-    .row.con-foto {
+    .row.with-photo {
       grid-template-columns: 56px minmax(0, 1fr) 64px;
     }
   }

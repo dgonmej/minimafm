@@ -10,9 +10,9 @@
  */
 
 :root {
-  --brand-anil: #38197a;
-  --brand-ciruela: #91247b;
-  --brand-naranja: #fa681c;
+  --brand-indigo: #38197a;
+  --brand-plum: #91247b;
+  --brand-orange: #fa681c;
   --brand-mango: #febb08;
   --brand-mango-ink: #4a2c00;
   /* Degradado «Atardecer» del manual: añil, ciruela, naranja y mango */
@@ -59,8 +59,8 @@
 }
 
 [data-theme='dark'] {
-  --brand-anil: #b096ff;
-  --brand-ciruela: #e58bd2;
+  --brand-indigo: #b096ff;
+  --brand-plum: #e58bd2;
 
   --ui-color-primary: #b096ff;
   --ui-color-primary-hover: #c6b3ff;
@@ -94,8 +94,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --brand-anil: #b096ff;
-    --brand-ciruela: #e58bd2;
+    --brand-indigo: #b096ff;
+    --brand-plum: #e58bd2;
 
     --ui-color-primary: #b096ff;
     --ui-color-primary-hover: #c6b3ff;
@@ -338,18 +338,18 @@ dgonmej-ui-menu:not(:defined) {
 }
 
 /* Degradados por tipo de programa (paleta del manual). Texto blanco encima: todos cumplen AA. */
-.tono-anil {
+.tone-indigo {
   background: radial-gradient(80% 80% at 20% 15%, #6b5bd0, transparent 70%), linear-gradient(160deg, #4a2596, #38197a);
 }
-.tono-atardecer {
+.tone-sunset {
   background: radial-gradient(80% 80% at 20% 15%, #febb08, transparent 70%), linear-gradient(160deg, #fa681c, #a8320a);
 }
-.tono-platanera {
+.tone-banana {
   background: radial-gradient(80% 80% at 20% 15%, #8fd45f, transparent 70%), linear-gradient(160deg, #4f9d2a, #2a5f14);
 }
-.tono-ocre {
+.tone-ochre {
   background: radial-gradient(80% 80% at 20% 15%, #f7c55a, transparent 70%), linear-gradient(160deg, #c98a0e, #8a5200);
 }
-.tono-granate {
+.tone-garnet {
   background: radial-gradient(80% 80% at 20% 15%, #e0679a, transparent 70%), linear-gradient(160deg, #91247b, #5e1033);
 }

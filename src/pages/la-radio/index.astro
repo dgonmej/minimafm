@@ -1,25 +1,25 @@
 ---
-import { urlImagen } from '../../lib/image';
+import { imageUrl } from '../../lib/image';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { getEquipo, getHistoria, getProgramas, getRadio } from '../../lib/api';
+import { getTeam, getHistory, getPrograms, getRadio } from '../../lib/api';
 
 const base = import.meta.env.BASE_URL;
 
-const [radio, programas, historia, equipoFijo] = await Promise.all([getRadio(), getProgramas(), getHistoria(), getEquipo()]);
+const [radio, programs, history, staff] = await Promise.all([getRadio(), getPrograms(), getHistory(), getTeam()]);
 
 // Presentadores sacados de la parrilla, con sus programas
-const presentadores = [...new Set(programas.map((p) => p.presentador))]
+const hosts = [...new Set(programs.map((p) => p.presentador))]
   .filter((n) => n !== 'Equipo de redacción')
-  .map((nombre) => ({
-    nombre,
-    programas: programas.filter((p) => p.presentador === nombre),
+  .map((name) => ({
+    name,
+    programs: programs.filter((p) => p.presentador === name),
   }));
 
 // Posicion del 97.9 en el dial de FM (87,5 a 108 MHz)
-const posicionDial = ((Number(radio.frecuencia) - 87.5) / (108 - 87.5)) * 100;
-const marcas = [88, 92, 96, 100, 104, 108];
-const tel = (n: string) => n.replace(/\s/g, '');
+const dialPosition = ((Number(radio.frecuencia) - 87.5) / (108 - 87.5)) * 100;
+const DIAL_MARKS = [88, 92, 96, 100, 104, 108];
+const digits = (n: string) => n.replace(/\s/g, '');
 ---
 
 <Layout title="La Radio" description="Quiénes somos: la historia, el equipo y cómo escuchar Mínima FM en el Valle de Güímar.">
@@ -34,22 +34,22 @@ const tel = (n: string) => n.replace(/\s/g, '');
 
     <div class="dial" role="img" aria-label={`Dial de FM sintonizado en el ${radio.frecuencia}`}>
       <div class="scale">
-        {marcas.map((m) => <span style={`left: ${((m - 87.5) / 20.5) * 100}%`}>{m}</span>)}
+        {DIAL_MARKS.map((m) => <span style={`left: ${((m - 87.5) / 20.5) * 100}%`}>{m}</span>)}
       </div>
-      <div class="needle" style={`left: ${posicionDial}%`}>
+      <div class="needle" style={`left: ${dialPosition}%`}>
         <span>{radio.frecuencia}</span>
       </div>
     </div>
   </section>
 
   <!-- Historia: recorrido horizontal por los anos -->
-  <section class="history" aria-labelledby="historia">
+  <section class="history" aria-labelledby="history-title">
     <div class="container">
-      <h2 id="historia" class="title">Nuestra historia</h2>
+      <h2 id="history-title" class="title">Nuestra historia</h2>
     </div>
     <ol class="years" tabindex="0" aria-label="Años de historia">
       {
-        historia.map((h) => (
+        history.map((h) => (
           <li>
             <span class="year">{h.anio}</span>
             <h3>{h.titulo}</h3>
@@ -61,31 +61,31 @@ const tel = (n: string) => n.replace(/\s/g, '');
   </section>
 
   <!-- Equipo -->
-  <section class="container team-section" aria-labelledby="equipo">
+  <section class="container team-section" aria-labelledby="team-title">
     <div class="team-head">
-      <h2 id="equipo" class="title">Quién hace la radio</h2>
+      <h2 id="team-title" class="title">Quién hace la radio</h2>
       <p>Todas las voces de Mínima FM son vecinos del Valle. Si te apetece hacer radio, aquí hay sitio.</p>
     </div>
     <ul class="team">
       {
-        equipoFijo.map((p) => (
+        staff.map((p) => (
           <li>
-            <dgonmej-ui-avatar size="xl" name={p.nombre} src={p.imagen ? urlImagen(p.imagen, 480) : undefined}></dgonmej-ui-avatar>
+            <dgonmej-ui-avatar size="xl" name={p.nombre} src={p.imagen ? imageUrl(p.imagen, 480) : undefined}></dgonmej-ui-avatar>
             <strong>{p.nombre}</strong>
             <span>{p.papel}</span>
           </li>
         ))
       }
       {
-        presentadores.map((p) => (
+        hosts.map((p) => (
           <li>
-            <dgonmej-ui-avatar size="xl" name={p.nombre}></dgonmej-ui-avatar>
-            <strong>{p.nombre}</strong>
+            <dgonmej-ui-avatar size="xl" name={p.name}></dgonmej-ui-avatar>
+            <strong>{p.name}</strong>
             <span>
-              {p.programas.map((pr, i) => (
+              {p.programs.map((pr, i) => (
                 <>
                   <a href={`${base}programas/${pr.id}/`}>{pr.nombre}</a>
-                  {i < p.programas.length - 1 ? ' y ' : ''}
+                  {i < p.programs.length - 1 ? ' y ' : ''}
                 </>
               ))}
             </span>
@@ -96,8 +96,8 @@ const tel = (n: string) => n.replace(/\s/g, '');
   </section>
 
   <!-- Como escucharnos -->
-  <section class="container listen" aria-labelledby="escuchar">
-    <h2 id="escuchar" class="title">Cómo escucharnos</h2>
+  <section class="container listen" aria-labelledby="listen-title">
+    <h2 id="listen-title" class="title">Cómo escucharnos</h2>
     <div class="ways">
       <div class="way">
         <dgonmej-ui-icon name="radio" size="28"></dgonmej-ui-icon>
@@ -121,9 +121,9 @@ const tel = (n: string) => n.replace(/\s/g, '');
   </section>
 
   <!-- Visitanos -->
-  <section class="container visit" aria-labelledby="visitanos">
+  <section class="container visit" aria-labelledby="visit-title">
     <div>
-      <h2 id="visitanos" class="title">Ven a vernos</h2>
+      <h2 id="visit-title" class="title">Ven a vernos</h2>
       <p>
         El estudio está en la plaza de San Pedro, en pleno casco de Güímar. Si pasas por delante y estamos en directo,
         saluda por el cristal.
@@ -131,7 +131,7 @@ const tel = (n: string) => n.replace(/\s/g, '');
     </div>
     <ul class="contact">
       <li><Icon name="map-pin" /><span>{radio.direccion}</span></li>
-      <li><Icon name="phone" /><a href={`tel:${tel(radio.telefono)}`}>{radio.telefono}</a></li>
+      <li><Icon name="phone" /><a href={`tel:${digits(radio.telefono)}`}>{radio.telefono}</a></li>
       <li><Icon name="mail" /><a href={`mailto:${radio.correo}`}>{radio.correo}</a></li>
     </ul>
   </section>

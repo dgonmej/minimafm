@@ -1,53 +1,53 @@
 ---
-import { dias } from '../data/radio';
-import { emisionesDelDia } from '../lib/schedule';
-import { getProgramas } from '../lib/api';
+import { DAY_NAMES } from '../data/radio';
+import { airingsOfDay } from '../lib/schedule';
+import { getPrograms } from '../lib/api';
 
 interface Props {
   /** Solo el dia de hoy (portada) o la semana entera (pagina de horarios) */
-  soloHoy?: boolean;
+  todayOnly?: boolean;
 }
 
-const { soloHoy = false } = Astro.props;
+const { todayOnly = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const programas = await getProgramas();
-const semana = dias.map((nombre, i) => ({ nombre, i, emisiones: emisionesDelDia(i, programas) }));
-const opciones = dias.map((nombre, i) => ({ value: String(i), label: nombre.slice(0, 3) }));
+const programs = await getPrograms();
+const week = DAY_NAMES.map((name, i) => ({ name, i, airings: airingsOfDay(i, programs) }));
+const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slice(0, 3) }));
 ---
 
-<div class="schedule" data-schedule data-solo-hoy={soloHoy ? 'true' : undefined}>
+<div class="schedule" data-schedule data-today-only={todayOnly ? 'true' : undefined}>
   {
-    !soloHoy && (
+    !todayOnly && (
       <dgonmej-ui-segmented-control
         class="days"
         label="Día de la semana"
         value="0"
-        data-options={JSON.stringify(opciones)}
+        data-options={JSON.stringify(options)}
       />
     )
   }
 
   {
-    semana.map((d) => (
-      <section class="day" data-day={d.i} aria-labelledby={`dia-${d.i}`}>
-        <h3 id={`dia-${d.i}`} class="day-title">
-          {d.nombre}
+    week.map((d) => (
+      <section class="day" data-day={d.i} aria-labelledby={`day-${d.i}`}>
+        <h3 id={`day-${d.i}`} class="day-title">
+          {d.name}
           <span class="today-badge" hidden>
             Hoy
           </span>
         </h3>
         <ol class="slots">
-          {d.emisiones.map((e) => (
-            <li class="slot" data-inicio={e.inicio} data-fin={e.fin}>
+          {d.airings.map((e) => (
+            <li class="slot" data-start={e.start} data-end={e.end}>
               <time class="time">
-                {e.inicio}
-                <span class="end">{e.fin}</span>
+                {e.start}
+                <span class="end">{e.end}</span>
               </time>
               <div class="info">
-                <a class="name" href={`${base}programas/${e.programa.id}/`}>
-                  {e.programa.nombre}
+                <a class="name" href={`${base}programas/${e.program.id}/`}>
+                  {e.program.nombre}
                 </a>
-                <span class="host">{e.programa.presentador}</span>
+                <span class="host">{e.program.presentador}</span>
                 <div class="live" hidden>
                   <dgonmej-ui-badge variant="danger" dot size="small">
                     En antena
@@ -65,9 +65,9 @@ const opciones = dias.map((nombre, i) => ({ value: String(i), label: nombre.slic
 </div>
 
 <script>
-  import { ahoraEnCanarias } from '../lib/schedule';
+  import { nowInCanaries } from '../lib/schedule';
 
-  const minutos = (h: string) => {
+  const minutesOf = (h: string) => {
     const [hh, mm] = h.split(':').map(Number);
     return hh * 60 + mm;
   };
@@ -77,31 +77,31 @@ const opciones = dias.map((nombre, i) => ({ value: String(i), label: nombre.slic
     document.querySelectorAll<HTMLElement>('[data-schedule]').forEach((schedule) => {
       const days = [...schedule.querySelectorAll<HTMLElement>('.day')];
       const control = schedule.querySelector('.days') as (HTMLElement & { options: unknown; value: string }) | null;
-      const soloHoy = schedule.dataset.soloHoy === 'true';
+      const todayOnly = schedule.dataset.todayOnly === 'true';
 
       const show = (day: number) => {
         days.forEach((el) => (el.hidden = Number(el.dataset.day) !== day));
       };
 
       const markNow = () => {
-        const { dia, minuto } = ahoraEnCanarias();
+        const { day, minute } = nowInCanaries();
         days.forEach((el) => {
-          const isToday = Number(el.dataset.day) === dia;
+          const isToday = Number(el.dataset.day) === day;
           el.querySelector<HTMLElement>('.today-badge')!.hidden = !isToday;
           el.querySelectorAll<HTMLElement>('.slot').forEach((slot) => {
-            const inicio = minutos(slot.dataset.inicio!);
-            const fin = minutos(slot.dataset.fin!);
-            const live = isToday && inicio <= minuto && minuto < fin;
+            const start = minutesOf(slot.dataset.start!);
+            const end = minutesOf(slot.dataset.end!);
+            const live = isToday && start <= minute && minute < end;
             slot.classList.toggle('on-air', live);
             const box = slot.querySelector<HTMLElement>('.live')!;
             box.hidden = !live;
             if (live) {
               const progress = box.querySelector('dgonmej-ui-progress') as HTMLElement & { value: number };
-              progress.value = Math.round(((minuto - inicio) / (fin - inicio)) * 100);
+              progress.value = Math.round(((minute - start) / (end - start)) * 100);
             }
           });
         });
-        return dia;
+        return day;
       };
 
       const today = markNow();
@@ -118,7 +118,7 @@ const opciones = dias.map((nombre, i) => ({ value: String(i), label: nombre.slic
       }
       show(today);
       schedule.classList.add('enhanced');
-      if (soloHoy) schedule.classList.add('solo-hoy');
+      if (todayOnly) schedule.classList.add('today-only');
     });
   };
 
@@ -150,7 +150,7 @@ const opciones = dias.map((nombre, i) => ({ value: String(i), label: nombre.slic
     font-weight: 700;
   }
 
-  .solo-hoy .day-title {
+  .today-only .day-title {
     display: none;
   }
 

@@ -1,21 +1,21 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { getFormatos, getRadio, getTarifas } from '../../lib/api';
+import { getAdFormats, getRadio, getRates } from '../../lib/api';
 
-const [radio, franjas, formatos] = await Promise.all([getRadio(), getTarifas(), getFormatos()]);
+const [radio, rates, formats] = await Promise.all([getRadio(), getRates(), getAdFormats()]);
 
 const base = import.meta.env.BASE_URL;
-const tel = (n: string) => n.replace(/\s/g, '');
+const digits = (n: string) => n.replace(/\s/g, '');
 
 
-const pasos = [
-  { titulo: 'Nos cuentas tu idea', texto: 'Qué quieres anunciar, a quién y en qué fechas.' },
-  { titulo: 'Grabamos la cuña', texto: 'Escribimos el guion contigo y lo grabamos en el estudio. Gratis con campañas de un mes o más.' },
-  { titulo: 'Suena en el Valle', texto: 'Programamos las cuñas en las franjas elegidas y te mandamos el plan de emisión.' },
+const STEPS = [
+  { title: 'Nos cuentas tu idea', text: 'Qué quieres anunciar, a quién y en qué fechas.' },
+  { title: 'Grabamos la cuña', text: 'Escribimos el guion contigo y lo grabamos en el estudio. Gratis con campañas de un mes o más.' },
+  { title: 'Suena en el Valle', text: 'Programamos las cuñas en las franjas elegidas y te mandamos el plan de emisión.' },
 ];
 
-const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía no lo sé'].map((o) => ({ value: o, label: o }));
+const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no lo sé'].map((o) => ({ value: o, label: o }));
 ---
 
 <Layout title="Anúnciate" description="Tarifas de publicidad en Mínima FM: cuñas, patrocinios y menciones en directo para negocios del Valle de Güímar.">
@@ -28,16 +28,16 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
     </p>
     <div class="head-actions">
       <dgonmej-ui-button variant="primary" href="#contacto">Pedir presupuesto</dgonmej-ui-button>
-      <dgonmej-ui-button variant="secondary" href={`tel:${tel(radio.telefono)}`}>
+      <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.telefono)}`}>
         <Icon name="phone" size={18} />Llamar al {radio.telefono}
       </dgonmej-ui-button>
     </div>
   </header>
 
   <!-- Tarifario por franjas, como el de una emisora -->
-  <section class="container rates" aria-labelledby="tarifas">
+  <section class="container rates" aria-labelledby="rates-title">
     <div class="rates-head">
-      <h2 id="tarifas" class="title">Tarifas por cuña</h2>
+      <h2 id="rates-title" class="title">Tarifas por cuña</h2>
       <p>Precio de cada pase según la franja. Sin IGIC.</p>
     </div>
     <div class="rate-card">
@@ -51,10 +51,10 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
         </thead>
         <tbody>
           {
-            franjas.map((f) => (
+            rates.map((f) => (
               <tr class:list={{ top: f.destacada }}>
                 <th scope="row">
-                  <span class="franja">
+                  <span class="slot">
                     {f.nombre}
                     {f.destacada && (
                       <dgonmej-ui-badge variant="accent" size="small">
@@ -62,7 +62,7 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
                       </dgonmej-ui-badge>
                     )}
                   </span>
-                  <span class="horario">{f.horario}</span>
+                  <span class="hours">{f.horario}</span>
                 </th>
                 <td class="num">{f.precio20} €</td>
                 <td class="num">{f.precio30} €</td>
@@ -78,11 +78,11 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
   </section>
 
   <!-- Otros formatos -->
-  <section class="container formats-section" aria-labelledby="formatos">
-    <h2 id="formatos" class="title">Otros formatos</h2>
+  <section class="container formats-section" aria-labelledby="formats-title">
+    <h2 id="formats-title" class="title">Otros formatos</h2>
     <ul class="formats">
       {
-        formatos.map((f) => (
+        formats.map((f) => (
           <li>
             <span class="format-icon" aria-hidden="true">
               <Icon name={f.icono} size={22} />
@@ -102,16 +102,16 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
   </section>
 
   <!-- Como funciona -->
-  <section class="steps-section" aria-labelledby="pasos">
+  <section class="steps-section" aria-labelledby="steps-title">
     <div class="container">
-      <h2 id="pasos" class="title">Cómo funciona</h2>
+      <h2 id="steps-title" class="title">Cómo funciona</h2>
       <ol class="steps">
         {
-          pasos.map((p, i) => (
+          STEPS.map((p, i) => (
             <li>
               <span class="step-num" aria-hidden="true">{i + 1}</span>
-              <h3>{p.titulo}</h3>
-              <p>{p.texto}</p>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
             </li>
           ))
         }
@@ -120,29 +120,29 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
   </section>
 
   <!-- Contacto -->
-  <section class="container contact" id="contacto" aria-labelledby="contacto-titulo">
+  <section class="container contact" id="contacto" aria-labelledby="contact-title">
     <div class="contact-text">
-      <h2 id="contacto-titulo" class="title">Pide tu presupuesto</h2>
+      <h2 id="contact-title" class="title">Pide tu presupuesto</h2>
       <p>
         Rellena el formulario y se abrirá tu correo con el mensaje listo para enviar. Te respondemos en un día laborable.
       </p>
       <ul class="direct">
-        <li><Icon name="phone" /><a href={`tel:${tel(radio.telefono)}`}>{radio.telefono}</a></li>
+        <li><Icon name="phone" /><a href={`tel:${digits(radio.telefono)}`}>{radio.telefono}</a></li>
         <li>
           <Icon name="message-circle" />
-          <a href={`https://wa.me/34${tel(radio.whatsapp)}`} target="_blank" rel="noopener noreferrer">WhatsApp {radio.whatsapp}</a>
+          <a href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank" rel="noopener noreferrer">WhatsApp {radio.whatsapp}</a>
         </li>
         <li><Icon name="mail" /><a href={`mailto:${radio.correo}`}>{radio.correo}</a></li>
       </ul>
     </div>
 
     <form class="form" id="ad-form" data-to={radio.correo} novalidate>
-      <dgonmej-ui-text-field name="nombre" label="Tu nombre" autocomplete="name" required></dgonmej-ui-text-field>
-      <dgonmej-ui-text-field name="negocio" label="Negocio o entidad" autocomplete="organization"></dgonmej-ui-text-field>
-      <dgonmej-ui-text-field name="telefono" type="tel" label="Teléfono de contacto" autocomplete="tel"></dgonmej-ui-text-field>
-      <dgonmej-ui-select name="formato" label="Qué te interesa" value="Todavía no lo sé" data-options={JSON.stringify(opciones)}></dgonmej-ui-select>
+      <dgonmej-ui-text-field name="name" label="Tu nombre" autocomplete="name" required></dgonmej-ui-text-field>
+      <dgonmej-ui-text-field name="business" label="Negocio o entidad" autocomplete="organization"></dgonmej-ui-text-field>
+      <dgonmej-ui-text-field name="phone" type="tel" label="Teléfono de contacto" autocomplete="tel"></dgonmej-ui-text-field>
+      <dgonmej-ui-select name="format" label="Qué te interesa" value="Todavía no lo sé" data-options={JSON.stringify(options)}></dgonmej-ui-select>
       <dgonmej-ui-textarea
-        name="mensaje"
+        name="message"
         label="Cuéntanos tu idea"
         placeholder="Qué quieres anunciar y en qué fechas"
         rows="4"
@@ -174,26 +174,26 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
 
     const get = (name: string) => form.querySelector(`[name="${name}"]`) as Field;
     const send = () => {
-      const nombre = get('nombre');
-      const mensaje = get('mensaje');
-      nombre.error = nombre.value?.trim() ? '' : 'Escribe tu nombre para saber a quién responder.';
-      mensaje.error = mensaje.value?.trim() ? '' : 'Cuéntanos qué quieres anunciar.';
-      if (nombre.error || mensaje.error) {
-        (nombre.error ? nombre : mensaje).focus();
+      const name = get('name');
+      const message = get('message');
+      name.error = name.value?.trim() ? '' : 'Escribe tu nombre para saber a quién responder.';
+      message.error = message.value?.trim() ? '' : 'Cuéntanos qué quieres anunciar.';
+      if (name.error || message.error) {
+        (name.error ? name : message).focus();
         return;
       }
-      const negocio = get('negocio').value?.trim();
-      const telefono = get('telefono').value?.trim();
-      const lineas = [
-        mensaje.value.trim(),
+      const business = get('business').value?.trim();
+      const phone = get('phone').value?.trim();
+      const lines = [
+        message.value.trim(),
         '',
         `Formato: ${select.value}`,
-        `Nombre: ${nombre.value.trim()}`,
-        negocio ? `Negocio: ${negocio}` : '',
-        telefono ? `Teléfono: ${telefono}` : '',
+        `Nombre: ${name.value.trim()}`,
+        business ? `Negocio: ${business}` : '',
+        phone ? `Teléfono: ${phone}` : '',
       ].filter((l, i) => l !== '' || i === 1);
-      const asunto = `Publicidad en Mínima FM${negocio ? `: ${negocio}` : ''}`;
-      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(lineas.join('\n'))}`;
+      const subject = `Publicidad en Mínima FM${business ? `: ${business}` : ''}`;
+      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
     };
 
     // El aviso de error desaparece en cuanto se empieza a escribir
@@ -324,7 +324,7 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
     font-weight: 400;
   }
 
-  .franja {
+  .slot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -333,7 +333,7 @@ const opciones = ['Cuñas sueltas', ...formatos.map((f) => f.nombre), 'Todavía 
     font-weight: 700;
   }
 
-  .horario {
+  .hours {
     color: var(--ui-color-text-muted);
     font-size: var(--ui-font-size-subhead);
   }

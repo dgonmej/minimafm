@@ -4,63 +4,63 @@
  * presentador, descripcion, secciones y horario. Si esta sonando, se marca "En antena".
  */
 import Icon from './Icon.astro';
-import { describirFranja, iconoPrograma, tonoPrograma } from '../lib/format';
-import type { Programa } from '../data/radio';
-import Foto from './Photo.astro';
+import { describeSlot, PROGRAM_ICONS, PROGRAM_TONES } from '../lib/format';
+import type { Program } from '../data/radio';
+import Photo from './Photo.astro';
 
 interface Props {
-  programa: Programa;
+  program: Program;
 }
 
-const { programa } = Astro.props;
+const { program } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const ficha = `${base}programas/${programa.id}/`;
+const programUrl = `${base}programas/${program.id}/`;
 ---
 
-<dgonmej-ui-card class="feature" id={programa.id} layout="horizontal" data-program={programa.id}>
+<dgonmej-ui-card class="feature" id={program.id} layout="horizontal" data-program={program.id}>
   {
-    programa.imagen ? (
-      <Foto slot="media" class="panel-foto" imagen={programa.imagen} proporcion="auto" sizes="(min-width: 900px) 400px, 100vw" />
+    program.imagen ? (
+      <Photo slot="media" class="panel-photo" image={program.imagen} ratio="auto" sizes="(min-width: 900px) 400px, 100vw" />
     ) : (
-      <div slot="media" class:list={['panel', tonoPrograma[programa.categoria]]} aria-hidden="true">
-        <Icon name={iconoPrograma[programa.categoria]} size={56} />
+      <div slot="media" class:list={['panel', PROGRAM_TONES[program.categoria]]} aria-hidden="true">
+        <Icon name={PROGRAM_ICONS[program.categoria]} size={56} />
       </div>
     )
   }
 
   <div slot="header" class="host">
-    <dgonmej-ui-avatar size="md" name={programa.presentador}></dgonmej-ui-avatar>
+    <dgonmej-ui-avatar size="md" name={program.presentador}></dgonmej-ui-avatar>
     <span>
       <span class="host-label">Presenta</span>
-      <strong>{programa.presentador}</strong>
+      <strong>{program.presentador}</strong>
     </span>
     <dgonmej-ui-badge class="on-air" variant="danger" dot size="small" hidden>En antena</dgonmej-ui-badge>
   </div>
 
   <p class="category">
-    <Icon name={iconoPrograma[programa.categoria]} size={16} />
-    {programa.categoria}
+    <Icon name={PROGRAM_ICONS[program.categoria]} size={16} />
+    {program.categoria}
   </p>
-  <h2><a href={ficha}>{programa.nombre}</a></h2>
-  <p class="text">{programa.descripcion}</p>
+  <h2><a href={programUrl}>{program.nombre}</a></h2>
+  <p class="text">{program.descripcion}</p>
 
   <h3 class="sub">En el programa</h3>
   <div class="tags">
-    {programa.secciones.map((s) => <dgonmej-ui-badge>{s}</dgonmej-ui-badge>)}
+    {program.secciones.map((s) => <dgonmej-ui-badge>{s}</dgonmej-ui-badge>)}
   </div>
 
   <div slot="footer" class="footer">
     <ul class="slots">
       {
-        programa.franjas.map((f) => (
+        program.franjas.map((f) => (
           <li>
             <Icon name="clock" size={16} />
-            {describirFranja(f)}
+            {describeSlot(f)}
           </li>
         ))
       }
     </ul>
-    <dgonmej-ui-button variant="ghost" size="small" href={ficha}>
+    <dgonmej-ui-button variant="ghost" size="small" href={programUrl}>
       Ver el programa<dgonmej-ui-icon name="chevron-right" size="16"></dgonmej-ui-icon>
     </dgonmej-ui-button>
   </div>
@@ -79,7 +79,7 @@ const ficha = `${base}programas/${programa.id}/`;
 
   /* Franja de color segun el tipo de programa (colores del logo) */
   /* Foto del programa en lugar del panel de color: llena el lateral (o una franja si va apilada) */
-  .feature :global(.panel-foto) {
+  .feature :global(.panel-photo) {
     height: 100%;
     min-height: 200px;
   }
