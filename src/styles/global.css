@@ -46,6 +46,10 @@
     radial-gradient(50% 40% at 100% 5%, rgb(250 104 28 / 0.1), transparent 70%),
     radial-gradient(60% 50% at 50% 100%, rgb(56 25 122 / 0.07), transparent 70%);
   --site-max: 1160px;
+  /* Vinilo del aviso de cookies (más claro en oscuro, para que se distinga del fondo) */
+  --ui-color-vinyl: #121016;
+  /* Alto del reproductor fijo (PlayerBar), para colocar encima lo que flota abajo; PlayerBar lo actualiza */
+  --site-player-height: 96px;
   /* «Rojo directo» del manual: solo para lo que está sonando. El tono de texto es más oscuro para cumplir AA */
   --site-live: #f12228;
   --site-live-text: #c8101a;
@@ -85,6 +89,7 @@
   --ui-material-bg-translucent: rgb(28 25 34 / 0.62);
   --site-live: #ff4d52;
   --site-live-text: #ff6b6f;
+  --ui-color-vinyl: #2c2734;
 
   --ui-gradient-ambient:
     radial-gradient(55% 45% at 0% 0%, rgb(145 36 123 / 0.16), transparent 70%),
@@ -120,12 +125,25 @@
     --ui-material-bg-translucent: rgb(28 25 34 / 0.62);
     --site-live: #ff4d52;
     --site-live-text: #ff6b6f;
+    --ui-color-vinyl: #2c2734;
 
     --ui-gradient-ambient:
       radial-gradient(55% 45% at 0% 0%, rgb(145 36 123 / 0.16), transparent 70%),
       radial-gradient(50% 40% at 100% 5%, rgb(250 104 28 / 0.1), transparent 70%),
       radial-gradient(60% 50% at 50% 100%, rgb(176 150 255 / 0.07), transparent 70%);
   }
+}
+
+/* Aviso de cookies: el vinilo con la etiqueta en naranja y mango (el centro del logo) y por encima del
+   reproductor fijo, que ocupa el borde de abajo */
+dgonmej-ui-cookie-notice {
+  --ui-color-vinyl-label: #fa681c;
+  --ui-color-vinyl-label-end: #febb08;
+  bottom: calc(env(safe-area-inset-bottom) + var(--ui-space-3) + var(--site-player-height) + var(--ui-space-3));
+}
+/* Mismo ancho que el reproductor, para que queden alineados */
+dgonmej-ui-cookie-notice::part(notice) {
+  width: min(calc(100vw - 2 * var(--ui-space-3) - env(safe-area-inset-left) - env(safe-area-inset-right)), 560px);
 }
 
 /* Interruptores siempre redondos (tipo iOS), aunque el resto de controles use la redondez recta */
