@@ -196,4 +196,32 @@ const isOver = isPast(entry);
   .prose :global(p) {
     margin: 0 0 var(--ui-space-4);
   }
+
+  /* Títulos del texto (los que se ponen con el selector de estilo del panel, RAD-16) */
+  .prose :global(:is(h2, h3, h4)) {
+    margin: var(--ui-space-8) 0 var(--ui-space-3);
+    font-family: var(--ui-font-family-display);
+    font-weight: 700;
+    letter-spacing: var(--ui-letter-spacing-tight);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .prose :global(h2) {
+    font-size: var(--ui-font-size-title2);
+  }
+
+  .prose :global(h3) {
+    margin-top: var(--ui-space-6);
+    font-size: var(--ui-font-size-title3);
+  }
+
+  .prose :global(h4) {
+    margin: var(--ui-space-5) 0 var(--ui-space-2);
+    font-size: var(--ui-font-size-body);
+  }
+
+  .prose > :global(:first-child) {
+    margin-top: 0;
+  }
 </style>
