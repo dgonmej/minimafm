@@ -8,17 +8,22 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import PlayerBar from '../components/PlayerBar.astro';
 import { getPrograms, getRadio } from '../lib/api';
-import { heightFor, imageUrl, type Imagen } from '../lib/image';
+import { shareImageUrl, type Imagen } from '../lib/image';
+import type { PreviewInfo } from '../lib/api';
 
 interface Props {
   title?: string;
   description?: string;
   /** Foto de la página (p. ej. la de una noticia): se usa al compartir en lugar de la general */
   image?: Imagen | null;
+  /** Noticia o evento: al compartir, og:type article con su fecha y sección (RAD-69) */
+  article?: { published: Date; modified?: Date; section?: string };
+  /** Vista previa de un contenido sin publicar (RAD-17): banda de aviso y fuera de los buscadores */
+  preview?: PreviewInfo | null;
 }
 
 const radio = await getRadio();
-const { title, description = radio.descripcion, image } = Astro.props;
+const { title, description = radio.descripcion, image, article, preview } = Astro.props;
 // Programas para calcular en el navegador lo que suena ahora (ver parrilla() en lib/schedule.ts)
 const scheduleData = (await getPrograms()).map(({ id, nombre, presentador, franjas }) => ({ id, nombre, presentador, franjas }));
 const fullTitle = title ? `${title} | ${radio.nombre} ${radio.frecuencia}` : `${radio.nombre} ${radio.frecuencia} | La voz del Valle`;
@@ -26,17 +31,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const siteName = `${radio.nombre} ${radio.frecuencia}`;
 
-// Imagen al compartir: la foto de la página si la tiene (en su ancho de 1600 o el mayor que haya)
-// o la general (1200 x 630, en public/og.png). Y datos de la emisora para Google.
-const ogImage = image ? imageUrl(image, 1600) : null;
-const ogWidth = image ? Number(ogImage!.match(/-(\d+)\.webp$/)![1]) : 1200;
+// Imagen al compartir (RAD-69): la de la página, recortada a 1200 x 630 por la API al subirla (JPEG, que lo
+// entienden todas las redes), o la general (public/og.png). Y datos de la emisora para Google.
 const share = {
-  url: new URL(ogImage ?? '/og.png', Astro.site).href,
-  type: image ? 'image/webp' : 'image/png',
-  width: ogWidth,
-  height: image ? heightFor(image, ogWidth) : 630,
+  url: new URL(image ? shareImageUrl(image) : '/og.png', Astro.site).href,
+  type: image ? 'image/jpeg' : 'image/png',
+  width: 1200,
+  height: 630,
   alt: image?.alt ?? `${siteName}, la radio del ${radio.zona}`,
 };
+const previewUntil = preview
+  ? preview.estado === 'programado' && preview.publicarEl
+    ? `Saldrá en la web el ${new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Atlantic/Canary' }).format(new Date(preview.publicarEl))}.`
+    : preview.estado === 'borrador'
+      ? 'Es un borrador: no se ve en la web hasta que lo publiques.'
+      : 'Ya está publicado: así se ve en la web.'
+  : '';
 const stationImage = new URL('/og.png', Astro.site).href;
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -63,7 +73,11 @@ const jsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={`Noticias de ${radio.nombre}`} href={new URL(`${base}/noticias/rss.xml`, Astro.site).href} />
-    <meta property="og:type" content="website" />
+    {preview && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+    {article?.section && <meta property="article:section" content={article.section} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -117,6 +131,14 @@ const jsonLd = {
     <a class="skip-link" href="#main">Saltar al contenido</a>
     <script type="application/json" id="schedule-data" set:html={JSON.stringify(scheduleData).replace(/</g, '\\u003c')} />
     <Nav />
+    {
+      preview && (
+        <div class="preview-band" role="note">
+          <strong>Vista previa</strong>
+          <span>{previewUntil} Solo lo ve quien tiene este enlace.</span>
+        </div>
+      )
+    }
     <main id="main">
       <slot />
     </main>
@@ -138,3 +160,22 @@ const jsonLd = {
     </script>
   </body>
 </html>
+
+<style>
+  /* Vista previa de un borrador (RAD-17): banda fija bajo la navegación, imposible de confundir con la web publicada */
+  .preview-band {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ui-space-1) var(--ui-space-2);
+    padding: var(--ui-space-2) var(--ui-space-4);
+    /* Franjas de la marca, como una cinta de «en obras»; mismo color en claro y oscuro */
+    background: repeating-linear-gradient(-45deg, var(--brand-mango), var(--brand-mango) 16px, color-mix(in srgb, var(--brand-mango) 86%, var(--brand-orange)) 16px, color-mix(in srgb, var(--brand-mango) 86%, var(--brand-orange)) 32px);
+    color: var(--brand-mango-ink);
+    font-size: var(--ui-font-size-subhead);
+    text-align: center;
+  }
+</style>

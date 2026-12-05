@@ -1,0 +1,24 @@
+---
+import NewsArchive from '../../../../../components/NewsArchive.astro';
+import { newsPage, pageNumber, sectionBySlug, sectionPath } from '../../../../../lib/news';
+
+const section = sectionBySlug(Astro.params.seccion!);
+const page = pageNumber(Astro.params.n);
+if (!section || !(page >= 1)) return Astro.rewrite('/404/');
+if (page === 1) return Astro.redirect(sectionPath(section.name), 301);
+const { items, pages } = await newsPage(page, { categoria: section.name });
+if (page > pages) return Astro.rewrite('/404/');
+---
+
+<NewsArchive
+  title={section.title}
+  description={section.description}
+  heading={section.title}
+  intro={section.description}
+  items={items}
+  page={page}
+  pages={pages}
+  href={(n) => sectionPath(section.name, n)}
+  current={section.name}
+  showSection={false}
+/>

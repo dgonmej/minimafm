@@ -1,0 +1,9 @@
+---
+import PastEvents from '../../../components/PastEvents.astro';
+import { getPastEventsPage } from '../../../lib/api';
+import { PAST_PER_PAGE, todayInCanary } from '../../../lib/events';
+
+const { items, total } = await getPastEventsPage({ pagina: 1, porPagina: PAST_PER_PAGE, antes: todayInCanary() });
+---
+
+<PastEvents items={items} page={1} pages={Math.max(1, Math.ceil(total / PAST_PER_PAGE))} />

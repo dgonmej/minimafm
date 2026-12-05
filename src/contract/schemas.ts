@@ -15,6 +15,8 @@ const slug = z
   .max(80);
 const orden = z.number().int().default(0);
 const publicado = z.boolean().default(true);
+/** Publicación programada (RAD-18): fecha y hora ISO con zona; vacía, se publica al guardar */
+const publicarEl = z.iso.datetime({ offset: true, message: 'Fecha y hora no válidas' }).nullable().default(null);
 
 /** Imagen de un contenido, tal como la envía el panel: la ya subida y su texto alternativo */
 export const imagen = z
@@ -65,6 +67,7 @@ export const esquemas = {
     cuerpo: z.string().max(20000).default(''),
     imagen,
     publicado,
+    publicarEl,
   }),
   noticias: z.object({
     id: slug.optional(),
@@ -76,6 +79,7 @@ export const esquemas = {
     cuerpo: z.string().max(40000).default(''),
     imagen,
     publicado,
+    publicarEl,
   }),
   paginas: z.object({
     id: slug.optional(),
@@ -168,3 +172,20 @@ export const emisionSchema = z.object({
   cunasCada: z.number().int().min(0, 'Mínimo 0 (sin cuñas)').max(20, 'Máximo 20').default(4),
   reservaListaId: idLista,
 });
+
+// ---------- Mensajes de la web (RAD-21) ----------
+
+const opcional = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`).default('');
+
+/** Mensaje del formulario de la web (POST /api/mensajes) */
+export const mensajeSchema = z
+  .object({
+    nombre: texto(120),
+    correo: z.union([z.literal(''), z.email('Correo no válido').max(191)]).default(''),
+    telefono: opcional(30),
+    negocio: opcional(160),
+    tipo: opcional(80),
+    texto: z.string().trim().min(1, 'Cuéntanos qué necesitas').max(4000, 'Máximo 4000 caracteres'),
+    origen: z.enum(['anunciate']).default('anunciate'),
+  })
+  .refine((m) => m.correo || m.telefono, { message: 'Déjanos un correo o un teléfono para poder responderte', path: ['correo'] });

@@ -15,3 +15,6 @@ export const imageSrcset = (img: Imagen) => img.anchos.map((a) => `/media/${img.
 
 /** Alto proporcional a un ancho dado (para reservar el hueco y que la página no salte) */
 export const heightFor = (img: Imagen, width: number) => Math.round((img.alto * width) / img.ancho);
+
+/** Imagen para compartir en redes (RAD-69): 1200 x 630 en JPEG, la genera la API al subir la foto */
+export const shareImageUrl = (img: Imagen) => `/media/${img.id}-og.jpg`;

@@ -1,0 +1,107 @@
+---
+/* Archivo de eventos pasados, por páginas (RAD-36): /eventos/pasados/ y /eventos/pasados/pagina/n/ */
+import Layout from '../layouts/Layout.astro';
+import Icon from './Icon.astro';
+import Pagination from './Pagination.astro';
+import { formatLongDate, EVENT_ICONS, iso } from '../lib/format';
+import type { EventEntry } from '../lib/api';
+
+interface Props {
+  items: EventEntry[];
+  page: number;
+  pages: number;
+}
+
+const { items, page, pages } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = (n: number) => `${base}eventos/pasados/${n > 1 ? `pagina/${n}/` : ''}`;
+---
+
+<Layout title={page > 1 ? `Eventos pasados (página ${page})` : 'Eventos pasados'} description="Los eventos que ya se celebraron en el Valle de Güímar, del más reciente al más antiguo.">
+  <div class="container archive">
+    <dgonmej-ui-button variant="ghost" size="small" href={`${base}eventos/`}>
+      <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Agenda
+    </dgonmej-ui-button>
+    <h1 class="page-title">Eventos pasados</h1>
+    {
+      items.length === 0 ? (
+        <p class="empty">Todavía no hay eventos pasados.</p>
+      ) : (
+        <ol class="rows">
+          {items.map((e) => (
+            <li>
+              <a href={`${base}eventos/${e.id}/`}>
+                <span class="category">
+                  <Icon name={EVENT_ICONS[e.data.categoria]} size={16} />
+                  {e.data.categoria}
+                </span>
+                <strong>{e.data.titulo}</strong>
+                <span class="meta">
+                  <time datetime={iso(e.data.fecha)}>{formatLongDate(e.data.fecha)}</time> · {e.data.lugar}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    <Pagination page={page} pages={pages} href={href} label="Páginas de eventos pasados" />
+  </div>
+</Layout>
+
+<style>
+  .archive {
+    max-width: 880px;
+    padding-block: var(--ui-space-6) var(--ui-space-8);
+  }
+
+  h1 {
+    margin: var(--ui-space-4) 0 var(--ui-space-6);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rows li + li {
+    border-top: 1px solid var(--ui-color-separator);
+  }
+
+  .rows a {
+    display: grid;
+    gap: 2px;
+    padding-block: var(--ui-space-4);
+    color: var(--ui-color-text);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .rows a:hover strong {
+      color: var(--ui-color-primary-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .category {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+    color: var(--ui-color-primary-text);
+    font-size: var(--ui-font-size-footnote);
+    font-weight: 700;
+  }
+
+  strong {
+    font-size: var(--ui-font-size-title3);
+    line-height: 1.3;
+  }
+
+  .meta,
+  .empty {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+</style>

@@ -1,7 +1,8 @@
 // Sitemap con las paginas fijas y el contenido publicado en la API (programas, noticias, eventos y legales)
 import { getEvents, getNews, getPages, getPrograms } from '../lib/api';
+import { SECTIONS } from '../lib/news';
 
-const staticRoutes = ['/', '/programas/', '/horarios/', '/eventos/', '/noticias/', '/la-radio/', '/anunciate/'];
+const staticRoutes = ['/', '/programas/', '/horarios/', '/eventos/', '/eventos/pasados/', '/noticias/', '/la-radio/', '/anunciate/', ...SECTIONS.map((s) => `/noticias/seccion/${s.slug}/`)];
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 export async function GET({ site }: { site: URL }) {

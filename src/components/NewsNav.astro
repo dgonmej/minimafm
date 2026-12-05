@@ -1,0 +1,166 @@
+---
+/*
+ * Cabecera de navegación de las noticias (RAD-36): secciones como enlaces (cada una con su página) y el
+ * buscador. `current`: la sección en la que se está ('' para todas; undefined en la búsqueda).
+ */
+import { SECTIONS, archivePath, sectionPath } from '../lib/news';
+
+interface Props {
+  current?: string;
+  query?: string;
+}
+
+const { current, query = '' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<div class="news-nav">
+  <nav class="sections" aria-label="Secciones de noticias">
+    <a class="chip" href={archivePath(1)} aria-current={current === '' ? 'page' : undefined}>Todas</a>
+    {
+      SECTIONS.map((s) => (
+        <a class="chip" href={sectionPath(s.name)} aria-current={current === s.name ? 'page' : undefined}>
+          {s.name}
+        </a>
+      ))
+    }
+  </nav>
+  <form class="search" role="search" action={`${base}noticias/buscar/`} method="get">
+    <label class="sr-only" for="news-search">Buscar noticias</label>
+    <input id="news-search" type="search" name="q" value={query} placeholder="Buscar noticias" maxlength="100" autocomplete="off" enterkeyhint="search" />
+    <button type="submit" aria-label="Buscar">
+      <dgonmej-ui-icon name="search" size="18"></dgonmej-ui-icon>
+    </button>
+  </form>
+</div>
+
+<style>
+  .news-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-3);
+    margin-top: var(--ui-space-3);
+  }
+
+  @media (min-width: 900px) {
+    .news-nav {
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+      align-items: center;
+    }
+  }
+
+  /* Fila de secciones: en móvil se desplaza en horizontal hasta el borde; en anchas pasa de línea */
+  .sections {
+    display: flex;
+    gap: var(--ui-space-2);
+    margin: 0 calc(var(--ui-space-4) * -1);
+    padding: 2px var(--ui-space-4);
+    overflow-x: auto;
+    scroll-padding-inline: var(--ui-space-4);
+    scrollbar-width: none;
+  }
+
+  .sections::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 760px) {
+    .sections {
+      flex-wrap: wrap;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+  }
+
+  .chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--ui-space-4);
+    border-radius: 999px;
+    color: var(--ui-color-text);
+    background: var(--ui-color-fill);
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ui-duration-fast) ease-out,
+      transform var(--ui-duration-fast) ease-out;
+  }
+
+  @media (hover: hover) {
+    .chip:hover:not([aria-current]) {
+      background: var(--ui-color-fill-strong);
+    }
+  }
+
+  .chip:active {
+    transform: scale(0.97);
+  }
+
+  .chip[aria-current] {
+    color: var(--ui-color-primary-contrast);
+    background: var(--ui-color-primary);
+  }
+
+  .chip:focus-visible,
+  .search button:focus-visible {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: var(--ui-space-4);
+    border-radius: 999px;
+    background: var(--ui-color-fill);
+  }
+
+  .search:focus-within {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--ui-color-text);
+    font: inherit;
+    font-size: var(--ui-font-size-body);
+    outline: none;
+  }
+
+  .search input::placeholder {
+    color: var(--ui-color-text-muted);
+  }
+
+  .search button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip {
+      transition: none;
+    }
+    .chip:active {
+      transform: none;
+    }
+  }
+</style>

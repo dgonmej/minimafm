@@ -1,0 +1,26 @@
+---
+/*
+ * Buscador de noticias (RAD-36): busca en la API (título, autor, sección y entradilla). Las páginas de
+ * resultados no se indexan: no aportan nada a los buscadores y serían infinitas.
+ */
+import NewsArchive from '../../../components/NewsArchive.astro';
+import { newsPage, searchPath } from '../../../lib/news';
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const page = Math.max(1, Math.min(Number(Astro.url.searchParams.get('pagina')) || 1, 1000));
+const result = q ? await newsPage(page, { q }) : { items: [], pages: 1, total: 0 };
+Astro.response.headers.set('X-Robots-Tag', 'noindex, follow');
+const heading = q ? (result.total === 0 ? `Sin resultados para «${q}»` : `${result.total === 1 ? '1 noticia' : `${result.total} noticias`} con «${q}»`) : 'Buscar noticias';
+---
+
+<NewsArchive
+  title={q ? `Buscar «${q}»` : 'Buscar noticias'}
+  description="Busca en las noticias de Mínima FM."
+  heading={heading}
+  items={result.items}
+  page={page}
+  pages={result.pages}
+  href={(n) => searchPath(q, n)}
+  query={q}
+  empty={q ? 'Prueba con otras palabras o con menos.' : 'Escribe qué buscas: un nombre, un lugar, un tema…'}
+/>

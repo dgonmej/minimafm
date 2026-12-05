@@ -1,22 +1,19 @@
 ---
-import { getNews } from '../../lib/api';
 import Layout from '../../layouts/Layout.astro';
-import Chips from '../../components/Chips.astro';
 import Photo from '../../components/Photo.astro';
+import NewsNav from '../../components/NewsNav.astro';
+import NewsList from '../../components/NewsList.astro';
+import Pagination from '../../components/Pagination.astro';
 import { formatDate, formatLongDate, iso } from '../../lib/format';
+import { archivePath, newsPage } from '../../lib/news';
 
 const base = import.meta.env.BASE_URL;
-const allNews = (await getNews()).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
-
-// Portada: la mas reciente en grande y las siguientes en la columna de "Lo ultimo"
-const [lead, ...rest] = allNews;
+// Portada (página 1 del archivo, RAD-36): la más reciente en grande, las cuatro siguientes en «Lo último»
+// y el resto de la página debajo. Las anteriores, en /noticias/pagina/2/ y siguientes.
+const { items, pages } = await newsPage(1);
+const [lead, ...rest] = items;
 const latest = rest.slice(0, 4);
-
-// Secciones del periodico, en este orden; solo las que tienen noticias
-const SECTION_ORDER = ['La radio', 'Municipio', 'Deportes', 'Cultura', 'Solidaridad'] as const;
-const sections = SECTION_ORDER
-  .map((name) => ({ name, id: name.toLowerCase().replace(/\s+/g, '-'), items: allNews.filter((n) => n.data.categoria === name) }))
-  .filter((s) => s.items.length > 0);
+const more = rest.slice(4);
 
 const today = formatLongDate(new Date());
 const url = (id: string) => `${base}noticias/${id}/`;
@@ -24,18 +21,16 @@ const url = (id: string) => `${base}noticias/${id}/`;
 
 <Layout title="Noticias" description="Las noticias de Mínima FM y de la actualidad del Valle de Güímar.">
   <div class="container">
-    <!-- Cabecera de periodico: titulo, fecha de hoy y secciones -->
+    <!-- Cabecera de periodico: titulo, fecha de hoy, secciones y buscador -->
     <header class="masthead">
       <p class="today">{today}</p>
       <h1 class="page-title">Noticias del Valle</h1>
-      <div class="sections-filter">
-        <Chips label="Filtrar por sección" options={sections.map((s) => s.name)} allLabel="Todas" target="[data-category]" />
-      </div>
+      <NewsNav current="" />
     </header>
 
     {
       lead && (
-        <section class="front" aria-label="Portada" data-category="">
+        <section class="front" aria-label="Portada">
           <article class="lead">
             {lead.data.imagen && (
               <a class="photo-link" href={url(lead.id)} tabindex="-1" aria-hidden="true">
@@ -52,53 +47,38 @@ const url = (id: string) => `${base}noticias/${id}/`;
             </p>
           </article>
 
-          <aside class="latest" aria-labelledby="latest-title">
-            <h2 id="latest-title" class="rail-title">Lo último</h2>
-            <ol>
-              {latest.map((n) => (
-                <li>
-                  <p class="kicker small">{n.data.categoria}</p>
-                  <h3>
-                    <a href={url(n.id)}>{n.data.titulo}</a>
-                  </h3>
-                  <time datetime={iso(n.data.fecha)}>{formatDate(n.data.fecha)}</time>
-                </li>
-              ))}
-            </ol>
-          </aside>
+          {latest.length > 0 && (
+            <aside class="latest" aria-labelledby="latest-title">
+              <h2 id="latest-title" class="rail-title">Lo último</h2>
+              <ol>
+                {latest.map((n) => (
+                  <li>
+                    <p class="kicker small">{n.data.categoria}</p>
+                    <h3>
+                      <a href={url(n.id)}>{n.data.titulo}</a>
+                    </h3>
+                    <time datetime={iso(n.data.fecha)}>{formatDate(n.data.fecha)}</time>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )}
         </section>
       )
     }
 
-    <!-- Noticias agrupadas por secciones -->
+    {!lead && <p class="empty">Todavía no hay noticias. Vuelve pronto o escúchanos para enterarte de todo.</p>}
+
     {
-      sections.map((s) => (
-        <section class="section-block" id={s.id} aria-labelledby={`${s.id}-title`} data-category={s.name}>
-          <h2 id={`${s.id}-title`} class="section-title">
-            {s.name}
-            <span>{s.items.length === 1 ? '1 noticia' : `${s.items.length} noticias`}</span>
-          </h2>
-          <div class="columns">
-            {s.items.map((n) => (
-              <article class="story">
-                {n.data.imagen && (
-                  <a class="photo-link" href={url(n.id)} tabindex="-1" aria-hidden="true">
-                    <Photo class="story-photo" image={n.data.imagen} sizes="(min-width: 1000px) 340px, (min-width: 640px) 45vw, 100vw" />
-                  </a>
-                )}
-                <h3>
-                  <a href={url(n.id)}>{n.data.titulo}</a>
-                </h3>
-                <p>{n.data.resumen}</p>
-                <p class="byline">
-                  {n.data.autor}, <time datetime={iso(n.data.fecha)}>{formatDate(n.data.fecha)}</time>
-                </p>
-              </article>
-            ))}
-          </div>
+      more.length > 0 && (
+        <section class="section-block" aria-labelledby="more-title">
+          <h2 id="more-title" class="section-title">Más noticias</h2>
+          <NewsList items={more} headingLevel={3} />
         </section>
-      ))
+      )
     }
+
+    <Pagination page={1} pages={pages} href={archivePath} label="Páginas de noticias" />
   </div>
 </Layout>
 
@@ -118,10 +98,6 @@ const url = (id: string) => `${base}noticias/${id}/`;
     margin: 0;
     color: var(--ui-color-text-muted);
     font-size: var(--ui-font-size-subhead);
-  }
-
-  .sections-filter {
-    margin-top: var(--ui-space-3);
   }
 
   a {
@@ -147,17 +123,12 @@ const url = (id: string) => `${base}noticias/${id}/`;
     border-radius: var(--ui-radius-md);
   }
 
-  .lead-photo,
-  .story-photo {
+  .lead-photo {
     transition: transform var(--ui-duration-slow) var(--ui-ease-standard);
   }
 
   .photo-link:has(.lead-photo) {
     margin-bottom: var(--ui-space-4);
-  }
-
-  .photo-link:has(.story-photo) {
-    margin-bottom: var(--ui-space-3);
   }
 
   @media (hover: hover) {
@@ -285,43 +256,12 @@ const url = (id: string) => `${base}noticias/${id}/`;
     letter-spacing: 0;
   }
 
-  /* Columnas de periodico separadas por filetes */
-  .columns {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: var(--ui-space-6) var(--ui-space-8);
+  .section-block {
+    padding-bottom: 0;
   }
 
-  .story {
-    position: relative;
-  }
-
-  @media (min-width: 600px) {
-    .story + .story::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: calc(var(--ui-space-8) / -2);
-      width: 1px;
-      background: var(--ui-color-separator);
-    }
-  }
-
-  .story h3 {
-    margin: 0;
-    font-size: var(--ui-font-size-title3);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-  }
-
-  .story p {
-    margin: var(--ui-space-2) 0 0;
+  .empty {
+    padding-block: var(--ui-space-8);
     color: var(--ui-color-text-muted);
-  }
-
-  .story .byline {
-    margin-top: var(--ui-space-3);
   }
 </style>

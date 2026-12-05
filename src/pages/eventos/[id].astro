@@ -1,5 +1,6 @@
 ---
-import { getEvent } from '../../lib/api';
+import { getEventForPage, markAsPreview, previewToken } from '../../lib/api';
+import ShareButton from '../../components/ShareButton.astro';
 import { renderMarkdown } from '../../lib/markdown';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
@@ -7,7 +8,10 @@ import Photo from '../../components/Photo.astro';
 import { formatLongDate, EVENT_ICONS, iso } from '../../lib/format';
 import { googleCalendarLink, isPast } from '../../lib/calendar';
 
-const event = await getEvent(Astro.params.id!);
+// Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
+const token = previewToken(Astro.url);
+const { item: event, preview } = await getEventForPage(Astro.params.id!, token);
+if (token) markAsPreview(Astro.response.headers);
 if (!event) return Astro.rewrite('/404/');
 const { html } = renderMarkdown(event.cuerpo);
 const { titulo, fecha, hora, lugar, categoria, resumen, imagen } = event.data;
@@ -18,7 +22,7 @@ const entry = { id: event.id, title: titulo, day: iso(fecha), time: hora, place:
 const isOver = isPast(entry);
 ---
 
-<Layout title={titulo} description={resumen} image={imagen}>
+<Layout title={titulo} description={resumen} image={imagen} preview={preview}>
   <article class="container article">
     <dgonmej-ui-button variant="ghost" size="small" href={`${base}eventos/`}>
       <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Agenda
@@ -36,7 +40,7 @@ const isOver = isPast(entry);
       <li><Icon name="map-pin" />{lugar}</li>
     </ul>
 
-    <div class="actions" data-title={titulo} data-summary={resumen} data-url={url} data-google={googleCalendarLink(entry)} data-ics={`${base}eventos/${event.id}/calendario.ics`}>
+    <div class="actions" data-google={googleCalendarLink(entry)} data-ics={`${base}eventos/${event.id}/calendario.ics`}>
       {
         !isOver && (
           <dgonmej-ui-menu placement="bottom-start" label="Añadir al calendario" id="calendar-menu">
@@ -46,10 +50,7 @@ const isOver = isPast(entry);
           </dgonmej-ui-menu>
         )
       }
-      <dgonmej-ui-button variant="ghost" id="share-button">
-        <dgonmej-ui-icon name="share" size="18"></dgonmej-ui-icon><span>Compartir</span>
-      </dgonmej-ui-button>
-      <span class="notice" role="status"></span>
+      <ShareButton title={titulo} text={resumen} url={url} />
     </div>
 
     {imagen && <Photo class="poster" image={imagen} ratio="4 / 5" priority sizes="(min-width: 640px) 360px, 100vw" />}
@@ -62,12 +63,11 @@ const isOver = isPast(entry);
 
 <script>
   // Calendario: Apple y Outlook descargan el .ics; Google abre su página con el evento ya rellenado.
-  // Compartir: el menú del sistema (móvil) o, si no lo hay, copiar el enlace.
+  // Compartir: ver components/ShareButton.astro (RAD-69).
   const setup = () => {
     const box = document.querySelector<HTMLElement>('.actions');
     if (!box) return;
-    const { title, summary, url, google, ics } = box.dataset;
-    const notice = box.querySelector<HTMLElement>('.notice')!;
+    const { google, ics } = box.dataset;
     const menu = box.querySelector<HTMLElement & { items: unknown[] }>('#calendar-menu');
     if (menu) {
       menu.items = [
@@ -80,23 +80,6 @@ const isOver = isPast(entry);
         else window.open(google, '_blank', 'noopener');
       });
     }
-    box.querySelector('#share-button')?.addEventListener('ui-click', async () => {
-      if (navigator.share) {
-        try {
-          await navigator.share({ title, text: summary, url });
-        } catch {
-          /* cancelado: no pasa nada */
-        }
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(url!);
-        notice.textContent = 'Enlace copiado';
-      } catch {
-        notice.textContent = 'No se ha podido copiar el enlace';
-      }
-      setTimeout(() => (notice.textContent = ''), 3000);
-    });
   };
   // Con las transiciones de página, astro:page-load llega al cargar y tras cada navegación
   document.addEventListener('astro:page-load', setup);
@@ -116,11 +99,6 @@ const isOver = isPast(entry);
     background: var(--ui-color-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-
-  .notice {
-    color: var(--ui-color-text-muted);
-    font-size: var(--ui-font-size-subhead);
   }
 
   /* Cartel del evento: estrecho y centrado, que no ocupe toda la pantalla al ser vertical */
