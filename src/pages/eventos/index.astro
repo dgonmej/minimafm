@@ -10,6 +10,8 @@ const today = new Date(new Date().toDateString());
 const all = (await getEvents()).sort((a, b) => a.data.fecha.getTime() - b.data.fecha.getTime());
 const upcoming = all.filter((e) => e.data.fecha >= today);
 const past = all.filter((e) => e.data.fecha < today).reverse();
+// Los más recientes aquí; todos, por páginas, en /eventos/pasados/ (RAD-36)
+const PAST_SHOWN = 10;
 
 // Agenda agrupada por meses
 const TZ = 'Atlantic/Canary';
@@ -101,13 +103,18 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
         <details class="past">
           <summary>Eventos pasados ({past.length})</summary>
           <ul>
-            {past.map((e) => (
+            {past.slice(0, PAST_SHOWN).map((e) => (
               <li>
                 <a href={`${base}eventos/${e.id}/`}>{e.data.titulo}</a>
                 <time datetime={iso(e.data.fecha)}>{formatDate(e.data.fecha)}</time>
               </li>
             ))}
           </ul>
+          {past.length > PAST_SHOWN && (
+            <a class="all-past" href={`${base}eventos/pasados/`}>
+              Ver todos los eventos pasados
+            </a>
+          )}
         </details>
       )
     }
@@ -412,5 +419,14 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
   .past time {
     color: var(--ui-color-text-muted);
     font-size: var(--ui-font-size-footnote);
+  }
+
+  .all-past {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--ui-space-2);
+    color: var(--ui-color-primary-text);
+    font-weight: 600;
   }
 </style>

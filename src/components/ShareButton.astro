@@ -1,0 +1,136 @@
+---
+/*
+ * Botón «Compartir» (RAD-69). Con la hoja nativa del sistema si el navegador la tiene (móviles, Safari…);
+ * si no, un menú con WhatsApp, X, Facebook, Telegram, correo y «Copiar enlace». Puede haber varios en la
+ * misma página (junto al título y al final de la noticia).
+ */
+interface Props {
+  title: string;
+  /** Texto que acompaña al enlace (la entradilla) */
+  text?: string;
+  /** Dirección pública de la página */
+  url: string;
+  /** Texto del botón */
+  label?: string;
+  variant?: 'secondary' | 'ghost';
+  size?: 'small' | 'medium';
+  placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
+}
+
+const { title, text = '', url, label = 'Compartir', variant = 'ghost', size = 'medium', placement = 'bottom-start' } = Astro.props;
+---
+
+<div class="share" data-title={title} data-text={text} data-url={url}>
+  <dgonmej-ui-menu placement={placement} label={`Compartir «${title}»`} class="share-menu">
+    <dgonmej-ui-button slot="trigger" variant={variant} size={size}>
+      <dgonmej-ui-icon name="share" size="18"></dgonmej-ui-icon><span>{label}</span>
+    </dgonmej-ui-button>
+  </dgonmej-ui-menu>
+  <dgonmej-ui-button class="share-native" variant={variant} size={size} hidden>
+    <dgonmej-ui-icon name="share" size="18"></dgonmej-ui-icon><span>{label}</span>
+  </dgonmej-ui-button>
+  <span class="share-notice" role="status"></span>
+</div>
+
+<script>
+  type Menu = HTMLElement & { items: unknown[] };
+
+  const links = (title: string, text: string, url: string): Record<string, string> => {
+    const u = encodeURIComponent(url);
+    const t = encodeURIComponent(title);
+    return {
+      whatsapp: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`,
+      x: `https://x.com/intent/post?text=${t}&url=${u}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+      telegram: `https://t.me/share/url?url=${u}&text=${t}`,
+      correo: `mailto:?subject=${t}&body=${encodeURIComponent(`${text ? `${text}\n\n` : ''}${url}`)}`,
+    };
+  };
+
+  const ITEMS = [
+    { value: 'whatsapp', label: 'WhatsApp' },
+    { value: 'x', label: 'X' },
+    { value: 'facebook', label: 'Facebook' },
+    { value: 'telegram', label: 'Telegram' },
+    { value: 'correo', label: 'Correo' },
+    { separator: true },
+    { value: 'copiar', label: 'Copiar enlace', icon: 'link' },
+  ];
+
+  const say = (box: HTMLElement, message: string) => {
+    const notice = box.querySelector<HTMLElement>('.share-notice')!;
+    notice.textContent = message;
+    clearTimeout(Number(notice.dataset.timer));
+    notice.dataset.timer = String(setTimeout(() => (notice.textContent = ''), 3000));
+  };
+
+  const setup = () => {
+    for (const box of document.querySelectorAll<HTMLElement>('.share:not([data-ready])')) {
+      box.dataset.ready = 'true';
+      const { title = '', text = '', url = location.href } = box.dataset;
+      const menu = box.querySelector<Menu>('.share-menu')!;
+      const native = box.querySelector<HTMLElement>('.share-native')!;
+
+      // Hoja nativa del sistema: en lugar del menú
+      if (typeof navigator.share === 'function') {
+        menu.hidden = true;
+        native.hidden = false;
+        native.addEventListener('ui-click', async () => {
+          try {
+            await navigator.share({ title, text, url });
+          } catch {
+            /* cancelado: no pasa nada */
+          }
+        });
+        continue;
+      }
+
+      customElements.whenDefined('dgonmej-ui-menu').then(() => (menu.items = ITEMS));
+      menu.addEventListener('ui-select', async (e) => {
+        const { value } = (e as CustomEvent<{ value: string }>).detail;
+        if (value === 'copiar') {
+          try {
+            await navigator.clipboard.writeText(url);
+            say(box, 'Enlace copiado');
+          } catch {
+            say(box, 'No se ha podido copiar el enlace');
+          }
+          return;
+        }
+        const href = links(title, text, url)[value];
+        if (value === 'correo') location.href = href;
+        else window.open(href, '_blank', 'noopener,noreferrer');
+      });
+    }
+  };
+  // Con las transiciones de página, astro:page-load llega al cargar y tras cada navegación
+  document.addEventListener('astro:page-load', setup);
+</script>
+
+<style>
+  .share {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  /* El menú se abre sobre el texto: opaco, para que se lea bien */
+  .share :global(dgonmej-ui-menu)::part(menu) {
+    background: var(--ui-color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .share-notice {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .share-notice:empty {
+    display: none;
+  }
+</style>

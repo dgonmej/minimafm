@@ -1,0 +1,22 @@
+---
+import NewsArchive from '../../../../components/NewsArchive.astro';
+import { newsPage, sectionBySlug, sectionPath } from '../../../../lib/news';
+
+const section = sectionBySlug(Astro.params.seccion!);
+if (!section) return Astro.rewrite('/404/');
+const { items, pages } = await newsPage(1, { categoria: section.name });
+---
+
+<NewsArchive
+  title={section.title}
+  description={section.description}
+  heading={section.title}
+  intro={section.description}
+  items={items}
+  page={1}
+  pages={pages}
+  href={(n) => sectionPath(section.name, n)}
+  current={section.name}
+  showSection={false}
+  empty="Todavía no hay noticias en esta sección."
+/>

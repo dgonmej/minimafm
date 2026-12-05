@@ -124,7 +124,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
     <div class="contact-text">
       <h2 id="contact-title" class="title">Pide tu presupuesto</h2>
       <p>
-        Rellena el formulario y se abrirá tu correo con el mensaje listo para enviar. Te respondemos en un día laborable.
+        Cuéntanos qué quieres anunciar y te respondemos en un día laborable con una propuesta.
       </p>
       <ul class="direct">
         <li><Icon name="phone" /><a href={`tel:${digits(radio.telefono)}`}>{radio.telefono}</a></li>
@@ -136,76 +136,144 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
       </ul>
     </div>
 
-    <form class="form" id="ad-form" data-to={radio.correo} novalidate>
-      <dgonmej-ui-text-field name="name" label="Tu nombre" autocomplete="name" required></dgonmej-ui-text-field>
-      <dgonmej-ui-text-field name="business" label="Negocio o entidad" autocomplete="organization"></dgonmej-ui-text-field>
-      <dgonmej-ui-text-field name="phone" type="tel" label="Teléfono de contacto" autocomplete="tel"></dgonmej-ui-text-field>
-      <dgonmej-ui-select name="format" label="Qué te interesa" value="Todavía no lo sé" data-options={JSON.stringify(options)}></dgonmej-ui-select>
-      <dgonmej-ui-textarea
-        name="message"
-        label="Cuéntanos tu idea"
-        placeholder="Qué quieres anunciar y en qué fechas"
-        rows="4"
-        required
-      ></dgonmej-ui-textarea>
-      <p class="privacy">
-        Usamos estos datos solo para responderte. Más información en la <a href={`${base}legal/privacidad/`}>política de privacidad</a>.
-      </p>
-      <dgonmej-ui-button id="ad-send" variant="primary">
-        <Icon name="mail" size={18} />Preparar el correo
-      </dgonmej-ui-button>
+    <form class="form" id="ad-form" action="/api/mensajes" method="post" novalidate>
+      <div class="form-fields">
+        <dgonmej-ui-text-field name="nombre" label="Tu nombre" autocomplete="name" required></dgonmej-ui-text-field>
+        <dgonmej-ui-text-field name="negocio" label="Negocio o entidad" autocomplete="organization"></dgonmej-ui-text-field>
+        <dgonmej-ui-text-field name="correo" type="email" label="Correo" autocomplete="email" helper="Para responderte. Si prefieres que te llamemos, deja solo el teléfono."></dgonmej-ui-text-field>
+        <dgonmej-ui-text-field name="telefono" type="tel" label="Teléfono" autocomplete="tel"></dgonmej-ui-text-field>
+        <dgonmej-ui-select name="tipo" label="Qué te interesa" value="Todavía no lo sé" data-options={JSON.stringify(options)}></dgonmej-ui-select>
+        <dgonmej-ui-textarea
+          name="texto"
+          label="Cuéntanos tu idea"
+          placeholder="Qué quieres anunciar y en qué fechas"
+          rows="4"
+          required
+        ></dgonmej-ui-textarea>
+        <!-- Contra el spam (RAD-21): campo que una persona no ve ni rellena -->
+        <div class="trap" aria-hidden="true">
+          <label for="ad-web">No rellenes este campo</label>
+          <input id="ad-web" name="web" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="privacy">
+          Guardamos estos datos solo para responderte y los borramos a los 12 meses. Más información en la <a href={`${base}legal/privacidad/`}>política de privacidad</a>.
+        </p>
+        <p class="form-error" role="alert" hidden></p>
+        <dgonmej-ui-button id="ad-send" variant="primary">Enviar mensaje</dgonmej-ui-button>
+      </div>
+      <div class="form-done" tabindex="-1" hidden>
+        <span class="done-icon" aria-hidden="true"><dgonmej-ui-icon name="check" size="28"></dgonmej-ui-icon></span>
+        <h3>Mensaje enviado</h3>
+        <p>Gracias. Te respondemos en un día laborable. Si es urgente, llámanos al <a href={`tel:${digits(radio.telefono)}`}>{radio.telefono}</a>.</p>
+        <dgonmej-ui-button id="ad-again" variant="secondary" size="small">Enviar otro</dgonmej-ui-button>
+      </div>
     </form>
   </section>
 </Layout>
 
 <script>
-  // Sin servidor: el formulario compone un correo y abre la aplicacion de correo del visitante
-  type Field = HTMLElement & { value: string; error: string; options?: unknown };
+  // El formulario envía el mensaje a la bandeja del panel (RAD-21). Contra el spam, va también cuándo se
+  // abrió el formulario y un campo trampa que una persona deja vacío.
+  type Field = HTMLElement & { value: string; error: string; options?: unknown; focus: () => void };
 
   const setup = () => {
     const form = document.getElementById('ad-form') as HTMLFormElement | null;
     if (!form || form.dataset.ready) return;
     form.dataset.ready = 'true';
+    const openedAt = Date.now();
 
     const select = form.querySelector('dgonmej-ui-select') as Field;
     customElements.whenDefined('dgonmej-ui-select').then(() => {
       select.options = JSON.parse(select.dataset.options ?? '[]');
     });
 
+    const fields = form.querySelector<HTMLElement>('.form-fields')!;
+    const done = form.querySelector<HTMLElement>('.form-done')!;
+    const formError = form.querySelector<HTMLElement>('.form-error')!;
+    const button = form.querySelector<HTMLElement & { disabled: boolean }>('#ad-send')!;
     const get = (name: string) => form.querySelector(`[name="${name}"]`) as Field;
-    const send = () => {
-      const name = get('name');
-      const message = get('message');
-      name.error = name.value?.trim() ? '' : 'Escribe tu nombre para saber a quién responder.';
-      message.error = message.value?.trim() ? '' : 'Cuéntanos qué quieres anunciar.';
-      if (name.error || message.error) {
-        (name.error ? name : message).focus();
-        return;
+    const value = (name: string) => (get(name).value ?? '').trim();
+    const showError = (message: string) => {
+      formError.textContent = message;
+      formError.hidden = !message;
+    };
+
+    const check = () => {
+      const nombre = get('nombre');
+      const texto = get('texto');
+      const correo = get('correo');
+      nombre.error = value('nombre') ? '' : 'Escribe tu nombre para saber a quién responder.';
+      texto.error = value('texto') ? '' : 'Cuéntanos qué quieres anunciar.';
+      correo.error =
+        !value('correo') && !value('telefono')
+          ? 'Déjanos un correo o un teléfono para poder responderte.'
+          : value('correo') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('correo'))
+            ? 'Revisa el correo: parece que falta algo.'
+            : '';
+      const first = [nombre, correo, texto].find((f) => f.error);
+      first?.focus();
+      return !first;
+    };
+
+    const send = async () => {
+      showError('');
+      if (!check()) return;
+      button.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            nombre: value('nombre'),
+            negocio: value('negocio'),
+            correo: value('correo'),
+            telefono: value('telefono'),
+            tipo: select.value ?? '',
+            texto: value('texto'),
+            web: (form.querySelector('#ad-web') as HTMLInputElement).value,
+            inicio: openedAt,
+          }),
+        });
+        if (res.ok) {
+          fields.hidden = true;
+          done.hidden = false;
+          done.focus();
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        // Errores de un campo, en su campo; el resto, encima del botón
+        const campos: Record<string, string> = data.campos ?? {};
+        for (const [name, message] of Object.entries(campos)) {
+          const field = form.querySelector(`[name="${name}"]`) as Field | null;
+          if (field) field.error = message;
+        }
+        if (!Object.keys(campos).length) {
+          showError(res.status === 429 ? 'Has enviado varios mensajes seguidos. Espera unos minutos o llámanos.' : (data.error ?? 'No se ha podido enviar. Inténtalo de nuevo.'));
+        }
+      } catch {
+        showError('No hay conexión. Revisa tu conexión e inténtalo de nuevo, o llámanos.');
+      } finally {
+        button.disabled = false;
       }
-      const business = get('business').value?.trim();
-      const phone = get('phone').value?.trim();
-      const lines = [
-        message.value.trim(),
-        '',
-        `Formato: ${select.value}`,
-        `Nombre: ${name.value.trim()}`,
-        business ? `Negocio: ${business}` : '',
-        phone ? `Teléfono: ${phone}` : '',
-      ].filter((l, i) => l !== '' || i === 1);
-      const subject = `Publicidad en Mínima FM${business ? `: ${business}` : ''}`;
-      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
     };
 
     // El aviso de error desaparece en cuanto se empieza a escribir
     form.addEventListener('ui-input', (e) => {
       const field = e.target as Field;
       if (field.error) field.error = '';
+      if ((field as HTMLElement).getAttribute('name') === 'telefono') get('correo').error = '';
     });
 
-    document.getElementById('ad-send')!.addEventListener('ui-click', send);
+    button.addEventListener('ui-click', send);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       send();
+    });
+    form.querySelector('#ad-again')!.addEventListener('ui-click', () => {
+      for (const name of ['texto']) get(name).value = '';
+      done.hidden = true;
+      fields.hidden = false;
+      get('texto').focus();
     });
   };
   document.addEventListener('astro:page-load', setup);
@@ -561,8 +629,73 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
       var(--ui-shadow-lg);
   }
 
-  .form dgonmej-ui-button {
+  .form-fields {
+    display: grid;
+    gap: var(--ui-space-4);
+  }
+
+  .form-fields dgonmej-ui-button {
     justify-self: start;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Campo trampa: fuera de la vista, sin display:none (algunos programas de spam se lo saltan) */
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-error {
+    margin: 0;
+    color: var(--ui-color-danger);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .form-done {
+    display: grid;
+    justify-items: start;
+    gap: var(--ui-space-3);
+    outline: none;
+  }
+
+  .form-done h3 {
+    margin: 0;
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-title2);
+  }
+
+  .form-done p {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+  }
+
+  .done-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    color: var(--ui-color-primary-contrast);
+    background: var(--ui-gradient-primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .form-done:not([hidden]) .done-icon {
+      animation: pop var(--ui-duration-slow) var(--ui-ease-spring);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
   }
 
   .privacy {

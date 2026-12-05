@@ -3,15 +3,25 @@ import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import Photo from '../../components/Photo.astro';
 import { DAY_NAMES } from '../../data/radio';
-import { getPrograms, getRadio } from '../../lib/api';
+import { getProgramPreview, getPrograms, getRadio, markAsPreview, previewToken, type PreviewInfo } from '../../lib/api';
+import ShareButton from '../../components/ShareButton.astro';
+import type { Program } from '../../data/radio';
 import { describeSlot, PROGRAM_ICONS, PROGRAM_TONES } from '../../lib/format';
 
 const [programs, radio] = await Promise.all([getPrograms(), getRadio()]);
-const i = programs.findIndex((p) => p.id === Astro.params.id);
-if (i < 0) return Astro.rewrite('/404/');
-const program = programs[i];
-const previous = programs[(i - 1 + programs.length) % programs.length];
+// Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador (sin anterior ni siguiente si no está en la lista)
+const token = previewToken(Astro.url);
+let program: Program | undefined;
+let preview: PreviewInfo | null = null;
+if (token) {
+  markAsPreview(Astro.response.headers);
+  ({ item: program, preview } = await getProgramPreview(Astro.params.id!, token).then((r) => ({ item: r.item ?? undefined, preview: r.preview })));
+} else program = programs.find((p) => p.id === Astro.params.id);
+if (!program) return Astro.rewrite('/404/');
+const i = programs.findIndex((p) => p.id === program.id);
+const previous = programs[(Math.max(i, 0) - 1 + programs.length) % programs.length];
 const following = programs[(i + 1) % programs.length];
+const url = new URL(`/programas/${program.id}/`, Astro.site).href;
 const base = import.meta.env.BASE_URL;
 const airDays = new Set(program.franjas.flatMap((f) => f.dias));
 const INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -19,7 +29,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
 const sameCategory = programs.filter((p) => p.categoria === program.categoria && p.id !== program.id);
 ---
 
-<Layout title={program.nombre} description={program.descripcion} image={program.imagen}>
+<Layout title={program.nombre} description={program.descripcion} image={program.imagen} preview={preview}>
   <!-- Cabecera a todo lo ancho con el color del tipo de programa -->
   <header class:list={['band', PROGRAM_TONES[program.categoria]]}>
     <div class:list={['container band-inner', { 'with-photo': program.imagen }]}>
@@ -41,6 +51,7 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
           <strong>{program.presentador}</strong>
         </span>
       </div>
+      <div class="band-share"><ShareButton title={program.nombre} text={program.descripcion} url={url} variant="secondary" size="small" /></div>
       </div>
       {program.imagen && <Photo class="band-photo" image={program.imagen} ratio="1 / 1" priority sizes="(min-width: 900px) 280px, 200px" />}
       <Icon name={PROGRAM_ICONS[program.categoria]} size={220} />
@@ -162,6 +173,10 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
 </script>
 
 <style>
+  .band-share {
+    margin-top: var(--ui-space-4);
+  }
+
   /* ---------- Cabecera de color ---------- */
   .band {
     position: relative;

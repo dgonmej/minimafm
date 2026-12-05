@@ -1,18 +1,23 @@
 ---
-import { getPages } from '../../lib/api';
+import { getPagePreview, getPages, markAsPreview, previewToken } from '../../lib/api';
 import { renderMarkdown } from '../../lib/markdown';
 import Layout from '../../layouts/Layout.astro';
 import { formatDate, iso } from '../../lib/format';
 
 const docs = (await getPages()).sort((a, b) => a.data.orden - b.data.orden);
-const doc = docs.find((d) => d.id === Astro.params.id);
+// Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
+const token = previewToken(Astro.url);
+const previewed = token ? await getPagePreview(Astro.params.id!, token) : null;
+if (token) markAsPreview(Astro.response.headers);
+const doc = previewed ? previewed.item : docs.find((d) => d.id === Astro.params.id);
+const preview = previewed?.preview ?? null;
 if (!doc) return Astro.rewrite('/404/');
 const { html, headings } = renderMarkdown(doc.cuerpo);
 const base = import.meta.env.BASE_URL;
 const toc = headings.filter((h) => h.depth === 2);
 ---
 
-<Layout title={doc.data.titulo} description={doc.data.resumen}>
+<Layout title={doc.data.titulo} description={doc.data.resumen} preview={preview}>
   <div class="container legal">
     <!-- Lateral: los tres documentos y el indice del actual -->
     <aside class="side">

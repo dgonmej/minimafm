@@ -371,3 +371,13 @@ dgonmej-ui-menu:not(:defined) {
 .tone-garnet {
   background: radial-gradient(80% 80% at 20% 15%, #e0679a, transparent 70%), linear-gradient(160deg, #91247b, #5e1033);
 }
+
+/* Solo para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

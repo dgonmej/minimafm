@@ -1,0 +1,115 @@
+---
+/* Rejilla de noticias en columnas de periódico (RAD-36): archivo, secciones y búsqueda */
+import Photo from './Photo.astro';
+import { formatDate, iso } from '../lib/format';
+import type { NewsEntry } from '../lib/api';
+
+interface Props {
+  items: NewsEntry[];
+  /** Enseña la sección de cada noticia (no hace falta dentro de una sección) */
+  showSection?: boolean;
+  headingLevel?: 2 | 3;
+}
+
+const { items, showSection = true, headingLevel = 2 } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const url = (id: string) => `${base}noticias/${id}/`;
+const H = `h${headingLevel}`;
+---
+
+<div class="columns">
+  {
+    items.map((n) => (
+      <article class="story">
+        {n.data.imagen && (
+          <a class="photo-link" href={url(n.id)} tabindex="-1" aria-hidden="true">
+            <Photo class="story-photo" image={n.data.imagen} sizes="(min-width: 1000px) 340px, (min-width: 640px) 45vw, 100vw" />
+          </a>
+        )}
+        {showSection && <p class="kicker">{n.data.categoria}</p>}
+        <H>
+          <a href={url(n.id)}>{n.data.titulo}</a>
+        </H>
+        <p>{n.data.resumen}</p>
+        <p class="byline">
+          {n.data.autor}, <time datetime={iso(n.data.fecha)}>{formatDate(n.data.fecha)}</time>
+        </p>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    :is(h2, h3) a:hover {
+      color: var(--ui-color-primary-text);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: var(--ui-space-8) var(--ui-space-8);
+  }
+
+  .story {
+    position: relative;
+  }
+
+  .photo-link {
+    display: block;
+    margin-bottom: var(--ui-space-3);
+    overflow: hidden;
+    border-radius: var(--ui-radius-md);
+  }
+
+  .story-photo {
+    transition: transform var(--ui-duration-slow) var(--ui-ease-standard);
+  }
+
+  @media (hover: hover) {
+    .photo-link:hover :global(.photo) {
+      transform: scale(1.03);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-link:hover :global(.photo) {
+      transform: none;
+    }
+  }
+
+  .kicker {
+    margin: 0 0 2px;
+    color: var(--ui-color-primary-text);
+    font-size: var(--ui-font-size-footnote);
+    font-weight: 700;
+  }
+
+  :is(h2, h3) {
+    margin: 0;
+    font-size: var(--ui-font-size-title3);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .story p:not(.kicker) {
+    margin: var(--ui-space-2) 0 0;
+    color: var(--ui-color-text-muted);
+  }
+
+  .story .byline {
+    margin-top: var(--ui-space-3);
+    font-size: var(--ui-font-size-footnote);
+  }
+</style>

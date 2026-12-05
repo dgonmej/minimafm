@@ -1,0 +1,75 @@
+---
+/*
+ * Página de un listado de noticias (RAD-36): el archivo (/noticias/pagina/n/), una sección
+ * (/noticias/seccion/x/) o una búsqueda. Cabecera de periódico, rejilla y paginación.
+ */
+import Layout from '../layouts/Layout.astro';
+import NewsNav from './NewsNav.astro';
+import NewsList from './NewsList.astro';
+import Pagination from './Pagination.astro';
+import type { NewsEntry } from '../lib/api';
+
+interface Props {
+  /** Título de la pestaña y al compartir */
+  title: string;
+  description: string;
+  /** Título visible */
+  heading: string;
+  intro?: string;
+  items: NewsEntry[];
+  page: number;
+  pages: number;
+  href: (page: number) => string;
+  /** Sección actual ('' para todas, undefined en la búsqueda) */
+  current?: string;
+  query?: string;
+  empty?: string;
+  showSection?: boolean;
+}
+
+const { title, description, heading, intro, items, page, pages, href, current, query, empty = 'No hay noticias.', showSection = true } = Astro.props;
+---
+
+<Layout title={page > 1 ? `${title} (página ${page})` : title} description={description}>
+  <div class="container">
+    <header class="masthead">
+      <h1 class="page-title">{heading}</h1>
+      {intro && <p class="intro">{intro}</p>}
+      <NewsNav current={current} query={query} />
+    </header>
+
+    <div class="list">
+      {items.length > 0 ? <NewsList items={items} showSection={showSection} /> : <p class="empty">{empty}</p>}
+    </div>
+
+    <Pagination page={page} pages={pages} href={href} label="Páginas de noticias" />
+  </div>
+</Layout>
+
+<style>
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-2);
+    padding-block: var(--ui-space-8) var(--ui-space-4);
+    border-bottom: 3px solid var(--ui-color-text);
+  }
+
+  .intro {
+    max-width: 40em;
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-title3);
+    line-height: 1.45;
+  }
+
+  .list {
+    padding-block: var(--ui-space-8) 0;
+  }
+
+  .empty {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-title3);
+  }
+</style>

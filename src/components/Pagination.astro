@@ -1,0 +1,150 @@
+---
+/*
+ * Paginación con enlaces de verdad (RAD-36): cada página tiene su dirección, mejor para los buscadores
+ * que un «cargar más». `href(n)` da la dirección de la página n.
+ */
+interface Props {
+  page: number;
+  pages: number;
+  href: (page: number) => string;
+  label?: string;
+}
+
+const { page, pages, href, label = 'Páginas' } = Astro.props;
+// Siempre la primera, la última y las vecinas de la actual, con «…» entre medias
+const shown = [...new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages))].sort((a, b) => a - b);
+const items: (number | '…')[] = [];
+shown.forEach((n, i) => {
+  if (i > 0 && n - shown[i - 1] > 1) items.push('…');
+  items.push(n);
+});
+---
+
+{
+  pages > 1 && (
+    <nav class="pagination" aria-label={label}>
+      {page > 1 ? (
+        <a class="step" href={href(page - 1)} rel="prev">
+          <dgonmej-ui-icon name="chevron-left" size="16" />
+          <span>Anterior</span>
+        </a>
+      ) : (
+        <span class="step" aria-hidden="true" />
+      )}
+      <ol>
+        {items.map((n) =>
+          n === '…' ? (
+            <li class="gap" aria-hidden="true">…</li>
+          ) : (
+            <li>
+              <a href={href(n)} aria-current={n === page ? 'page' : undefined} aria-label={`Página ${n}`}>
+                {n}
+              </a>
+            </li>
+          )
+        )}
+      </ol>
+      <p class="of">
+        Página {page} de {pages}
+      </p>
+      {page < pages ? (
+        <a class="step" href={href(page + 1)} rel="next">
+          <span>Siguiente</span>
+          <dgonmej-ui-icon name="chevron-right" size="16" />
+        </a>
+      ) : (
+        <span class="step" aria-hidden="true" />
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    margin-top: var(--ui-space-8);
+    padding-top: var(--ui-space-5);
+    border-top: 1px solid var(--ui-color-separator);
+  }
+
+  a {
+    color: var(--ui-color-text);
+    text-decoration: none;
+  }
+
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+    min-width: 7rem;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .step:last-child {
+    justify-content: flex-end;
+  }
+
+  ol {
+    display: flex;
+    gap: var(--ui-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ol a,
+  .gap {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .gap {
+    color: var(--ui-color-text-muted);
+  }
+
+  ol a[aria-current] {
+    color: var(--ui-color-primary-contrast);
+    background: var(--ui-color-primary);
+  }
+
+  @media (hover: hover) {
+    ol a:hover:not([aria-current]),
+    .step:hover {
+      color: var(--ui-color-primary-text);
+    }
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+    border-radius: 999px;
+  }
+
+  .of {
+    display: none;
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  /* En el móvil, en vez de los números, «Página 2 de 5» */
+  @media (max-width: 599px) {
+    ol {
+      display: none;
+    }
+    .of {
+      display: block;
+    }
+    .step {
+      min-width: 0;
+    }
+  }
+</style>

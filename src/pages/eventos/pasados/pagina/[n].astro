@@ -1,0 +1,15 @@
+---
+import PastEvents from '../../../../components/PastEvents.astro';
+import { getPastEventsPage } from '../../../../lib/api';
+import { PAST_PER_PAGE, todayInCanary } from '../../../../lib/events';
+import { pageNumber } from '../../../../lib/news';
+
+const page = pageNumber(Astro.params.n);
+if (page === 1) return Astro.redirect(`${import.meta.env.BASE_URL}eventos/pasados/`, 301);
+if (!(page > 1)) return Astro.rewrite('/404/');
+const { items, total } = await getPastEventsPage({ pagina: page, porPagina: PAST_PER_PAGE, antes: todayInCanary() });
+const pages = Math.max(1, Math.ceil(total / PAST_PER_PAGE));
+if (page > pages) return Astro.rewrite('/404/');
+---
+
+<PastEvents items={items} page={page} pages={pages} />

@@ -15,6 +15,16 @@ const cache = new Map<string, { at: number; value: Promise<unknown> }>();
 
 export class ApiUnavailable extends Error {}
 
+/** Lee la API sin la caché (vista previa: cada enlace es distinto y no se guarda) */
+async function getFresh<T>(path: string): Promise<T | null> {
+  const res = await fetch(`${API_URL}/api${path}`, { headers: { accept: 'application/json' } }).catch(() => {
+    throw new ApiUnavailable(`No se puede conectar con la API en ${API_URL}`);
+  });
+  if (res.status === 403 || res.status === 404) return null;
+  if (!res.ok) throw new ApiUnavailable(`La API ha respondido ${res.status} en ${path}`);
+  return res.json();
+}
+
 async function get<T>(path: string): Promise<T> {
   const hit = cache.get(path);
   if (hit && Date.now() - hit.at < TTL) return hit.value as Promise<T>;
@@ -94,6 +104,23 @@ export const getNewsItem = async (id: string) => {
   return r ? toNewsEntry(r) : null;
 };
 
+/** Respuesta paginada de la API pública (RAD-36) */
+type ApiPage<T> = { items: T[]; total: number; pagina: number; porPagina: number };
+const query = (params: Record<string, string | number | undefined>) =>
+  new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString();
+
+/** Una página de noticias, de la más reciente a la más antigua (con búsqueda o sección opcionales) */
+export async function getNewsPage(params: { pagina: number; porPagina: number; categoria?: string; q?: string }) {
+  const r = await get<ApiPage<Publico<'noticias'>>>(`/noticias?${query(params)}`);
+  return { items: (r?.items ?? []).map(toNewsEntry), total: r?.total ?? 0 };
+}
+
+/** Una página de eventos pasados (antes de una fecha), del más reciente al más antiguo */
+export async function getPastEventsPage(params: { pagina: number; porPagina: number; antes: string }) {
+  const r = await get<ApiPage<Publico<'eventos'>>>(`/eventos?${query(params)}`);
+  return { items: (r?.items ?? []).map(toEventEntry), total: r?.total ?? 0 };
+}
+
 export const getPages = async () => ((await get<Publico<'paginas'>[]>('/paginas')) ?? []).map(toPageEntry);
 
 // ---------- La radio y publicidad ----------
@@ -107,3 +134,48 @@ export const getTeam = async () => (await get<TeamMember[]>('/equipo')) ?? [];
 export const getHistory = async () => (await get<Milestone[]>('/historia')) ?? [];
 export const getRates = async () => (await get<Rate[]>('/tarifas')) ?? [];
 export const getAdFormats = async () => (await get<AdFormat[]>('/formatos')) ?? [];
+
+// ---------- Vista previa de borradores (RAD-17) ----------
+
+/** En qué estado está lo que se ve en una vista previa */
+export type PreviewInfo = { estado: 'borrador' | 'programado' | 'publicado'; publicarEl: string | null };
+type Preview<T> = T & { vistaPrevia: PreviewInfo };
+type PreviewResource = 'noticias' | 'eventos' | 'programas' | 'paginas';
+
+/** Token de vista previa de la dirección (?vista-previa=…), si lo hay */
+export const previewToken = (url: URL) => url.searchParams.get('vista-previa');
+
+const getPreview = <T>(resource: PreviewResource, id: string, token: string) =>
+  getFresh<Preview<T>>(`/vista-previa/${resource}/${encodeURIComponent(id)}?token=${encodeURIComponent(token)}`);
+
+/**
+ * Un contenido para su página: el publicado o, con un token de vista previa válido, el guardado aunque sea
+ * un borrador (con su estado en `preview`). Con un token que no vale, la página da 404 como un borrador.
+ */
+export async function getNewsForPage(id: string, token: string | null) {
+  if (!token) return { item: await getNewsItem(id), preview: null };
+  const r = await getPreview<Publico<'noticias'>>('noticias', id, token);
+  return r ? { item: toNewsEntry(r), preview: r.vistaPrevia } : { item: null, preview: null };
+}
+
+export async function getEventForPage(id: string, token: string | null) {
+  if (!token) return { item: await getEvent(id), preview: null };
+  const r = await getPreview<Publico<'eventos'>>('eventos', id, token);
+  return r ? { item: toEventEntry(r), preview: r.vistaPrevia } : { item: null, preview: null };
+}
+
+export async function getProgramPreview(id: string, token: string) {
+  const r = await getPreview<Program>('programas', id, token);
+  return r ? { item: r as Program, preview: r.vistaPrevia } : { item: null, preview: null };
+}
+
+export async function getPagePreview(id: string, token: string) {
+  const r = await getPreview<Publico<'paginas'>>('paginas', id, token);
+  return r ? { item: toPageEntry(r), preview: r.vistaPrevia } : { item: null, preview: null };
+}
+
+/** Respuesta de una vista previa: que no la guarde nadie (ni nginx) ni la indexen los buscadores */
+export function markAsPreview(headers: Headers) {
+  headers.set('Cache-Control', 'private, no-store');
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+}

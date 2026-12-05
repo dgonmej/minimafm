@@ -1,0 +1,22 @@
+---
+import NewsArchive from '../../../components/NewsArchive.astro';
+import { archivePath, newsPage, pageNumber } from '../../../lib/news';
+
+// La 1 es la portada (/noticias/); una página que no existe, 404
+const page = pageNumber(Astro.params.n);
+if (page === 1) return Astro.redirect(archivePath(1), 301);
+if (!(page > 1)) return Astro.rewrite('/404/');
+const { items, pages } = await newsPage(page);
+if (page > pages) return Astro.rewrite('/404/');
+---
+
+<NewsArchive
+  title="Noticias"
+  description="Todas las noticias de Mínima FM y del Valle de Güímar, de la más reciente a la más antigua."
+  heading="Noticias del Valle"
+  items={items}
+  page={page}
+  pages={pages}
+  href={archivePath}
+  current=""
+/>
