@@ -122,6 +122,16 @@ const jsonLd = {
     </main>
     <Footer />
     <PlayerBar />
+    <!-- Aviso de privacidad (DG-44): un vinilo en vez de la galleta de dgonmej. Persiste al navegar, como el reproductor -->
+    <dgonmej-ui-cookie-notice
+      transition:persist="cookie-notice"
+      shape="vinyl"
+      href={`${base}/legal/cookies/`}
+      heading="Aquí solo suena la radio"
+      message="Sin cookies de seguimiento ni publicidad. Solo recordamos en tu navegador el volumen y el tema que eliges."
+      accept-label="Entendido"
+      link-label="Política de cookies"
+    ></dgonmej-ui-cookie-notice>
 
     <script>
       import 'dgonmej-ui';

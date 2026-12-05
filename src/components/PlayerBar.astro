@@ -72,6 +72,10 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
   };
 
   render();
+  // Alto real del reproductor (cambia con el ancho y los textos), para que el aviso de cookies flote encima
+  const bar = document.querySelector<HTMLElement>('.player-bar');
+  if (bar) new ResizeObserver(() => document.documentElement.style.setProperty('--site-player-height', `${Math.ceil(bar.offsetHeight)}px`)).observe(bar);
+
   refresh();
   setInterval(refresh, 20_000);
   document.addEventListener('visibilitychange', refresh);
