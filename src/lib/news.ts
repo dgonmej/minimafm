@@ -14,9 +14,9 @@ export const NEWS_PER_PAGE = 12;
 export const SECTIONS: { name: Section; slug: string; title: string; description: string }[] = [
   { name: 'La radio', slug: 'la-radio', title: 'Noticias de la radio', description: 'Lo que pasa en Mínima FM: programas nuevos, voces, aniversarios y novedades de la emisora.' },
   { name: 'Municipio', slug: 'municipio', title: 'Noticias del municipio', description: 'Actualidad de Güímar y del Valle: plenos, obras, servicios y lo que afecta a los vecinos.' },
-  { name: 'Deportes', slug: 'deportes', title: 'Deportes en el Valle', description: 'Resultados, crónicas y protagonistas del deporte del Valle de Güímar.' },
-  { name: 'Cultura', slug: 'cultura', title: 'Cultura en el Valle', description: 'Música, teatro, libros, exposiciones y tradiciones del Valle de Güímar.' },
-  { name: 'Solidaridad', slug: 'solidaridad', title: 'Solidaridad', description: 'Campañas, asociaciones y gente del Valle que echa una mano.' },
+  { name: 'Deportes', slug: 'deportes', title: 'Deportes', description: 'Resultados, crónicas y protagonistas del deporte de Tenerife y Canarias, con el del Valle en primera fila.' },
+  { name: 'Cultura', slug: 'cultura', title: 'Cultura', description: 'Música, teatro, libros, exposiciones y tradiciones de Tenerife y Canarias.' },
+  { name: 'Solidaridad', slug: 'solidaridad', title: 'Solidaridad', description: 'Campañas, asociaciones y gente que echa una mano, en el Valle y en toda la isla.' },
 ];
 
 const base = import.meta.env.BASE_URL;

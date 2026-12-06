@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL;
 const href = (n: number) => `${base}eventos/pasados/${n > 1 ? `pagina/${n}/` : ''}`;
 ---
 
-<Layout title={page > 1 ? `Eventos pasados (página ${page})` : 'Eventos pasados'} description="Los eventos que ya se celebraron en el Valle de Güímar, del más reciente al más antiguo.">
+<Layout title={page > 1 ? `Eventos pasados (página ${page})` : 'Eventos pasados'} description="Los eventos que ya se celebraron, del más reciente al más antiguo.">
   <div class="container archive">
     <dgonmej-ui-button variant="ghost" size="small" href={`${base}eventos/`}>
       <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Agenda
