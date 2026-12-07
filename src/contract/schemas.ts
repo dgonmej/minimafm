@@ -48,6 +48,10 @@ export const esquemas = {
     presentador: texto(120),
     categoria: z.enum(categoriasPrograma),
     descripcion: texto(2000),
+    /** Texto largo de su página, en Markdown (RAD-78) */
+    cuerpo: z.string().max(20000).default(''),
+    /** Presentación de quien lo conduce (RAD-78) */
+    presentadorBio: z.string().trim().max(600).default(''),
     secciones: z.array(texto(120)).max(10),
     franjas: z.array(franja).min(1, 'Añade al menos un horario'),
     /** Lista de música del AutoDJ durante su horario (RAD-56); sin lista, suena la de por defecto */

@@ -38,7 +38,7 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
         </h3>
         <ol class="slots">
           {d.airings.map((e) => (
-            <li class="slot" data-start={e.start} data-end={e.end}>
+            <li class="slot" data-program={e.program.id} data-start={e.start} data-end={e.end}>
               <time class="time">
                 {e.start}
                 <span class="end">{e.end}</span>
@@ -48,6 +48,9 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
                   {e.program.nombre}
                 </a>
                 <span class="host">{e.program.presentador}</span>
+                <dgonmej-ui-badge class="next" variant="accent" size="small" hidden>
+                  A continuación
+                </dgonmej-ui-badge>
                 <div class="live" hidden>
                   <dgonmej-ui-badge variant="danger" dot size="small">
                     En antena
@@ -65,14 +68,19 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
 </div>
 
 <script>
-  import { nowInCanaries } from '../lib/schedule';
+  import { nowInCanaries, onAirNow, scheduleFromPage, type Airing } from '../lib/schedule';
+  import { DAY_NAMES } from '../data/radio';
 
   const minutesOf = (h: string) => {
     const [hh, mm] = h.split(':').map(Number);
     return hh * 60 + mm;
   };
 
-  // Muestra el dia elegido (o el de hoy) y marca lo que suena ahora
+  /** «a las 17:00», «mañana a las 07:00» o «el lunes a las 07:00» */
+  const whenIs = (e: Airing, today: number) =>
+    e.day === today ? `a las ${e.start}` : e.day === (today + 1) % 7 ? `mañana a las ${e.start}` : `el ${DAY_NAMES[e.day].toLowerCase()} a las ${e.start}`;
+
+  // Muestra el dia elegido (o el de hoy) y marca lo que suena ahora y lo siguiente
   const setup = () => {
     document.querySelectorAll<HTMLElement>('[data-schedule]').forEach((schedule) => {
       const days = [...schedule.querySelectorAll<HTMLElement>('.day')];
@@ -84,15 +92,28 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
       };
 
       const markNow = () => {
-        const { day, minute } = nowInCanaries();
+        const { minute } = nowInCanaries();
+        const { current, next, day } = onAirNow(scheduleFromPage());
         days.forEach((el) => {
           const isToday = Number(el.dataset.day) === day;
           el.querySelector<HTMLElement>('.today-badge')!.hidden = !isToday;
+          // Entre programas no hay ninguno que marcar: se dice qué suena y qué viene después
+          el.querySelector<HTMLElement>('.filler')!.textContent =
+            isToday && !current && next
+              ? `Ahora suena música continua. A continuación, ${next.program.nombre}, ${whenIs(next, day)}.`
+              : 'El resto del día, música continua.';
+          const is = (slot: HTMLElement, e: Airing | null) =>
+            e !== null && Number(el.dataset.day) === e.day && slot.dataset.program === e.program.id && slot.dataset.start === e.start;
           el.querySelectorAll<HTMLElement>('.slot').forEach((slot) => {
             const start = minutesOf(slot.dataset.start!);
             const end = minutesOf(slot.dataset.end!);
-            const live = isToday && start <= minute && minute < end;
+            const live = is(slot, current);
             slot.classList.toggle('on-air', live);
+            if (live) slot.setAttribute('aria-current', 'true');
+            else slot.removeAttribute('aria-current');
+            const upNext = is(slot, next);
+            slot.classList.toggle('up-next', upNext);
+            slot.querySelector<HTMLElement>('.next')!.hidden = !upNext;
             const box = slot.querySelector<HTMLElement>('.live')!;
             box.hidden = !live;
             if (live) {
@@ -114,7 +135,8 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
           });
           control.addEventListener('ui-change', (e) => show(Number((e as CustomEvent<{ value: string }>).detail.value)));
         }
-        setInterval(markNow, 60_000);
+        const timer = setInterval(markNow, 60_000);
+        document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
       }
       show(today);
       schedule.classList.add('enhanced');
@@ -196,6 +218,20 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
   .slot.on-air {
     background: color-mix(in srgb, var(--site-live) 7%, var(--ui-color-surface));
     box-shadow: inset 3px 0 0 var(--site-live);
+  }
+
+  /* El siguiente: más discreto que el que suena */
+  .slot.up-next {
+    box-shadow: inset 3px 0 0 var(--ui-color-primary);
+  }
+
+  .next {
+    justify-self: start;
+    margin-top: var(--ui-space-2);
+  }
+
+  .next[hidden] {
+    display: none;
   }
 
   .time {
