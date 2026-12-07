@@ -55,6 +55,19 @@ export function timeRange(event: Pick<CalendarEvent, 'day' | 'time'>): { start: 
   return { start, end };
 }
 
+/** Instante en hora de Canarias con su diferencia: «2026-07-12T20:30:00+01:00» */
+function localIso(ms: number) {
+  const offset = utcOffset(ms);
+  return `${new Date(ms + offset * 60_000).toISOString().slice(0, 19)}+${String(offset / 60).padStart(2, '0')}:00`;
+}
+
+/** Inicio y fin en ISO 8601 (RAD-77): solo el día si no hay hora, y sin fin si no se indica */
+export function isoTimes(event: Pick<CalendarEvent, 'day' | 'time'>): { start: string; end?: string } {
+  const range = timeRange(event);
+  if (!range) return { start: event.day };
+  return { start: localIso(range.start), end: timesIn(event.time).length > 1 ? localIso(range.end) : undefined };
+}
+
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10).replace(/-/g, '');
 

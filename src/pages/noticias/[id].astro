@@ -1,11 +1,12 @@
 ---
-import { getNewsForPage, markAsPreview, previewToken } from '../../lib/api';
+import { getNewsForPage, getRadio, markAsPreview, previewToken } from '../../lib/api';
 import { renderMarkdown } from '../../lib/markdown';
 import Layout from '../../layouts/Layout.astro';
 import { formatLongDate, iso } from '../../lib/format';
 import Photo from '../../components/Photo.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { sectionPath } from '../../lib/news';
+import { newsData, newsDates } from '../../lib/structured-data';
 
 // Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
 const token = previewToken(Astro.url);
@@ -13,14 +14,13 @@ const { item: newsItem, preview } = await getNewsForPage(Astro.params.id!, token
 if (token) markAsPreview(Astro.response.headers);
 if (!newsItem) return Astro.rewrite('/404/');
 const { html } = renderMarkdown(newsItem.cuerpo);
-const { titulo, fecha, categoria, autor, resumen, imagen, publicarEl, actualizado } = newsItem.data;
+const { titulo, fecha, categoria, autor, resumen, imagen } = newsItem.data;
 const base = import.meta.env.BASE_URL;
 const url = new URL(`/noticias/${newsItem.id}/`, Astro.site).href;
-// Fecha de publicación al compartir: la hora programada si la tiene; si no, la fecha de la noticia
-const published = publicarEl ? new Date(publicarEl) : fecha;
+const structuredData = newsData(newsItem, await getRadio(), Astro.site!);
 ---
 
-<Layout title={titulo} description={resumen} image={imagen} preview={preview} article={{ published, modified: new Date(actualizado), section: categoria }}>
+<Layout title={titulo} description={resumen} image={imagen} preview={preview} article={{ ...newsDates(newsItem.data), section: categoria }} structuredData={structuredData}>
   <article class="container article">
     <dgonmej-ui-button variant="ghost" size="small" href={`${base}noticias/`}>
       <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Noticias

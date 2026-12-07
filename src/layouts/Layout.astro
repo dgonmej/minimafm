@@ -9,6 +9,7 @@ import Footer from '../components/Footer.astro';
 import PlayerBar from '../components/PlayerBar.astro';
 import { getPrograms, getRadio } from '../lib/api';
 import { shareImageUrl, type Imagen } from '../lib/image';
+import { serializeJsonLd, stationData, type JsonLd } from '../lib/structured-data';
 import type { PreviewInfo } from '../lib/api';
 
 interface Props {
@@ -18,12 +19,14 @@ interface Props {
   image?: Imagen | null;
   /** Noticia o evento: al compartir, og:type article con su fecha y sección (RAD-69) */
   article?: { published: Date; modified?: Date; section?: string };
+  /** Datos estructurados propios de la página (RAD-77), además de los de la emisora */
+  structuredData?: JsonLd;
   /** Vista previa de un contenido sin publicar (RAD-17): banda de aviso y fuera de los buscadores */
   preview?: PreviewInfo | null;
 }
 
 const radio = await getRadio();
-const { title, description = radio.descripcion, image, article, preview } = Astro.props;
+const { title, description = radio.descripcion, image, article, structuredData, preview } = Astro.props;
 // Programas para calcular en el navegador lo que suena ahora (ver parrilla() en lib/schedule.ts)
 const scheduleData = (await getPrograms()).map(({ id, nombre, presentador, franjas }) => ({ id, nombre, presentador, franjas }));
 const fullTitle = title ? `${title} | ${radio.nombre} ${radio.frecuencia}` : `${radio.nombre} ${radio.frecuencia} | La voz del Valle`;
@@ -32,7 +35,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const siteName = `${radio.nombre} ${radio.frecuencia}`;
 
 // Imagen al compartir (RAD-69): la de la página, recortada a 1200 x 630 por la API al subirla (JPEG, que lo
-// entienden todas las redes), o la general (public/og.png). Y datos de la emisora para Google.
+// entienden todas las redes), o la general (public/og.png).
 const share = {
   url: new URL(image ? shareImageUrl(image) : '/og.png', Astro.site).href,
   type: image ? 'image/jpeg' : 'image/png',
@@ -47,21 +50,7 @@ const previewUntil = preview
       ? 'Es un borrador: no se ve en la web hasta que lo publiques.'
       : 'Ya está publicado: así se ve en la web.'
   : '';
-const stationImage = new URL('/og.png', Astro.site).href;
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'RadioStation',
-  name: radio.nombre,
-  alternateName: siteName,
-  url: new URL('/', Astro.site).href,
-  logo: new URL('/android-chrome-512x512.png', Astro.site).href,
-  image: stationImage,
-  description: radio.descripcion,
-  slogan: radio.lema,
-  areaServed: radio.zona,
-  address: radio.direccion,
-  sameAs: radio.redes.map((r) => r.url),
-};
+const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredData ? [structuredData] : [])]);
 ---
 
 <!doctype html>
@@ -93,7 +82,7 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={share.url} />
     <meta name="twitter:image:alt" content={share.alt} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd} />
 
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon-32x32.png`} />
     <link rel="icon" type="image/png" sizes="16x16" href={`${base}/favicon-16x16.png`} />
