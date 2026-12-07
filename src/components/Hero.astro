@@ -52,6 +52,7 @@ const base = import.meta.env.BASE_URL;
 <script>
   import { onAirNow, scheduleFromPage } from '../lib/schedule';
   import { DAY_NAMES } from '../data/radio';
+  import { bindListenButton } from '../lib/listen';
 
   const minutesOf = (h: string) => {
     const [hh, mm] = h.split(':').map(Number);
@@ -92,23 +93,7 @@ const base = import.meta.env.BASE_URL;
     document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
 
     // "Escuchar en directo" controla el reproductor fijo de abajo
-    const listen = document.getElementById('listen')!;
-    const label = listen.querySelector('.listen-label')!;
-    const icon = listen.querySelector('dgonmej-ui-icon')!;
-    const player = document.getElementById('player') as HTMLElement & { toggle: () => void; hasAttribute: (n: string) => boolean };
-    const sync = () => {
-      const playing = player.hasAttribute('playing');
-      label.textContent = playing ? 'Pausar la radio' : 'Escuchar en directo';
-      icon.setAttribute('name', playing ? 'pause' : 'play');
-    };
-    listen.addEventListener('ui-click', () => player.toggle());
-    player.addEventListener('ui-play', sync);
-    player.addEventListener('ui-pause', sync);
-    document.addEventListener('astro:before-swap', () => {
-      player.removeEventListener('ui-play', sync);
-      player.removeEventListener('ui-pause', sync);
-    }, { once: true });
-    sync();
+    bindListenButton(document.getElementById('listen')!);
   };
 
   document.addEventListener('astro:page-load', setup);

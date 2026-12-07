@@ -6,6 +6,7 @@ import { DAY_NAMES } from '../../data/radio';
 import { getProgramPreview, getPrograms, getRadio, markAsPreview, previewToken, type PreviewInfo } from '../../lib/api';
 import ShareButton from '../../components/ShareButton.astro';
 import type { Program } from '../../data/radio';
+import { renderMarkdown } from '../../lib/markdown';
 import { describeSlot, PROGRAM_ICONS, PROGRAM_TONES } from '../../lib/format';
 
 const [programs, radio] = await Promise.all([getPrograms(), getRadio()]);
@@ -27,6 +28,11 @@ const airDays = new Set(program.franjas.flatMap((f) => f.dias));
 const INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const digits = (n: string) => n.replace(/\s/g, '');
 const sameCategory = programs.filter((p) => p.categoria === program.categoria && p.id !== program.id);
+// Textos opcionales (RAD-78): sin ellos (o con una API anterior) su apartado no sale
+const about = program.cuerpo?.trim() ? renderMarkdown(program.cuerpo).html : '';
+const sameHost = programs.filter((p) => p.presentador === program.presentador && p.id !== program.id);
+// La presentación de quien conduce varios programas basta con escribirla en uno
+const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)?.presentadorBio || '';
 ---
 
 <Layout title={program.nombre} description={program.descripcion} image={program.imagen} preview={preview}>
@@ -59,38 +65,6 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
   </header>
 
   <div class="container layout" data-program={program.id}>
-    <div class="main">
-      <section aria-labelledby="sections-title">
-        <h2 id="sections-title" class="title">En el programa</h2>
-        <ol class="sections">
-          {
-            program.secciones.map((s, i) => (
-              <li>
-                <span class="num" aria-hidden="true">{i + 1}</span>
-                <span>{s}</span>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-
-      <section class="join" aria-labelledby="join-title">
-        <h2 id="join-title" class="title">Participa en directo</h2>
-        <p>
-          Llama o escribe mientras suena {program.nombre}: preguntas, saludos, avisos del barrio o la canción que quieres
-          escuchar.
-        </p>
-        <div class="join-actions">
-          <dgonmej-ui-button variant="primary" href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank">
-            <Icon name="message-circle" size={18} />Escribir por WhatsApp
-          </dgonmej-ui-button>
-          <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.telefono)}`}>
-            <Icon name="phone" size={18} />Llamar al {radio.telefono}
-          </dgonmej-ui-button>
-        </div>
-      </section>
-    </div>
-
     <aside class="when" aria-labelledby="when">
       <h2 id="when" class="title">Cuándo escucharlo</h2>
       <ol class="week" aria-label="Días de emisión">
@@ -114,10 +88,83 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
         }
       </ul>
       <p class="next" data-next hidden></p>
+      <dgonmej-ui-button id="listen-program" variant="primary" hidden>
+        <dgonmej-ui-icon name="play" size="18"></dgonmej-ui-icon>
+        <span class="listen-label">Escuchar en directo</span>
+      </dgonmej-ui-button>
       <dgonmej-ui-button variant="secondary" size="small" href={`${base}horarios/`}>
         Ver la parrilla completa
       </dgonmej-ui-button>
     </aside>
+
+    <div class="main">
+      {
+        about && (
+          <section aria-labelledby="about-title">
+            <h2 id="about-title" class="title">Sobre el programa</h2>
+            <div class="prose" set:html={about} />
+          </section>
+        )
+      }
+
+      {
+        program.secciones.length > 0 && (
+          <section aria-labelledby="sections-title">
+            <h2 id="sections-title" class="title">En el programa</h2>
+            <ol class="sections">
+              {program.secciones.map((s, i) => (
+                <li>
+                  <span class="num" aria-hidden="true">{i + 1}</span>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        (hostBio || sameHost.length > 0) && (
+          <section aria-labelledby="host-title">
+            <h2 id="host-title" class="title">Quién lo presenta</h2>
+            <div class="presenter">
+              <dgonmej-ui-avatar size="lg" name={program.presentador} />
+              <div>
+                <h3>{program.presentador}</h3>
+                {hostBio && <p>{hostBio}</p>}
+                {sameHost.length > 0 && (
+                  <p class="also">
+                    También presenta{' '}
+                    {sameHost.map((p, i) => (
+                      <>
+                        <a href={`${base}programas/${p.id}/`}>{p.nombre}</a>
+                        {i < sameHost.length - 2 ? ', ' : i === sameHost.length - 2 ? ' y ' : '.'}
+                      </>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      <section class="join" aria-labelledby="join-title">
+        <h2 id="join-title" class="title">Participa en directo</h2>
+        <p>
+          Llama o escribe mientras suena {program.nombre}: preguntas, saludos, avisos del barrio o la canción que quieres
+          escuchar.
+        </p>
+        <div class="join-actions">
+          <dgonmej-ui-button variant="primary" href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank">
+            <Icon name="message-circle" size={18} />Escribir por WhatsApp
+          </dgonmej-ui-button>
+          <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.telefono)}`}>
+            <Icon name="phone" size={18} />Llamar al {radio.telefono}
+          </dgonmej-ui-button>
+        </div>
+      </section>
+    </div>
   </div>
 
   <nav class="container more" aria-label="Más programas">
@@ -150,16 +197,16 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
 <script>
   import { nextAiring, scheduleFromPage } from '../../lib/schedule';
   import { DAY_NAMES } from '../../data/radio';
+  import { bindListenButton } from '../../lib/listen';
 
   // Proxima emision en lenguaje natural y aviso si esta sonando ahora
-  const setup = () => {
-    const box = document.querySelector<HTMLElement>('[data-program]');
-    if (!box) return;
+  const update = (box: HTMLElement) => {
     const p = nextAiring(box.dataset.program!, scheduleFromPage());
     const next = box.querySelector<HTMLElement>('[data-next]')!;
     const onAir = document.querySelector<HTMLElement>('[data-on-air]')!;
     if (!p) return;
     onAir.hidden = !p.playing;
+    document.getElementById('listen-program')!.hidden = !p.playing;
     const { airing, inDays, playing } = p;
     const when =
       inDays === 0 ? 'hoy' : inDays === 1 ? 'mañana' : `el ${DAY_NAMES[airing.day].toLowerCase()}`;
@@ -169,10 +216,28 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
     next.classList.toggle('live', playing);
     next.hidden = false;
   };
+
+  const setup = () => {
+    const box = document.querySelector<HTMLElement>('.layout[data-program]');
+    if (!box) return;
+    bindListenButton(document.getElementById('listen-program')!);
+    update(box);
+    const timer = setInterval(() => update(box), 60_000);
+    document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
+  };
   document.addEventListener('astro:page-load', setup);
 </script>
 
 <style>
+  /* Blanco sobre la banda de color, en claro y en oscuro */
+  .band-share :global(dgonmej-ui-button) {
+    --ui-color-primary-text: #fff;
+    --ui-color-primary: #fff;
+    --ui-color-primary-tint: rgb(255 255 255 / 0.16);
+    --ui-color-fill: rgb(255 255 255 / 0.16);
+    --ui-color-fill-strong: rgb(255 255 255 / 0.26);
+  }
+
   .band-share {
     margin-top: var(--ui-space-4);
   }
@@ -361,7 +426,11 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
       align-items: start;
     }
     /* La ficha de horario sube y se solapa con la cabecera */
+    .main {
+      grid-area: 1 / 1;
+    }
     .when {
+      grid-area: 1 / 2;
       position: sticky;
       top: 80px;
       margin-top: calc(var(--ui-space-8) * -2);
@@ -379,6 +448,63 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
     font-size: var(--ui-font-size-title2);
     font-weight: 700;
     letter-spacing: var(--ui-letter-spacing-tight);
+  }
+
+  .prose {
+    max-width: 68ch;
+    line-height: 1.65;
+  }
+
+  .prose :global(:is(p, ul, ol, blockquote)) {
+    margin: 0 0 var(--ui-space-4);
+  }
+
+  .prose :global(:is(h2, h3, h4)) {
+    margin: var(--ui-space-6) 0 var(--ui-space-2);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-title3);
+    font-weight: 700;
+    letter-spacing: var(--ui-letter-spacing-tight);
+    line-height: 1.2;
+  }
+
+  .prose > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  .prose > :global(:last-child) {
+    margin-bottom: 0;
+  }
+
+  .presenter {
+    display: flex;
+    align-items: start;
+    gap: var(--ui-space-4);
+  }
+
+  .presenter dgonmej-ui-avatar {
+    flex: none;
+  }
+
+  .presenter h3 {
+    margin: 0;
+    font-size: var(--ui-font-size-title3);
+    font-weight: 700;
+  }
+
+  .presenter p {
+    max-width: 60ch;
+    margin: var(--ui-space-2) 0 0;
+    white-space: pre-line;
+  }
+
+  .presenter .also {
+    color: var(--ui-color-text-muted);
+    white-space: normal;
+  }
+
+  .also a {
+    font-weight: 600;
   }
 
   .sections {
@@ -523,7 +649,8 @@ const sameCategory = programs.filter((p) => p.categoria === program.categoria &&
     font-weight: 600;
   }
 
-  .next[hidden] {
+  .next[hidden],
+  #listen-program[hidden] {
     display: none;
   }
 
