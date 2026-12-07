@@ -7,6 +7,7 @@ import Icon from '../../components/Icon.astro';
 import Photo from '../../components/Photo.astro';
 import { formatLongDate, EVENT_ICONS, iso } from '../../lib/format';
 import { googleCalendarLink, isPast } from '../../lib/calendar';
+import { eventData } from '../../lib/structured-data';
 
 // Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
 const token = previewToken(Astro.url);
@@ -22,7 +23,7 @@ const entry = { id: event.id, title: titulo, day: iso(fecha), time: hora, place:
 const isOver = isPast(entry);
 ---
 
-<Layout title={titulo} description={resumen} image={imagen} preview={preview}>
+<Layout title={titulo} description={resumen} image={imagen} preview={preview} structuredData={eventData(event, Astro.site!)}>
   <article class="container article">
     <dgonmej-ui-button variant="ghost" size="small" href={`${base}eventos/`}>
       <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Agenda
