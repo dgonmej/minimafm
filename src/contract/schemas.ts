@@ -69,6 +69,9 @@ export const esquemas = {
     categoria: z.enum(categoriasEvento),
     resumen: texto(400),
     cuerpo: z.string().max(20000).default(''),
+    /** De dónde sale la información (RAD-82): nombre y enlace. Vacíos, es propia */
+    fuente: z.string().trim().max(120, 'Máximo 120 caracteres').default(''),
+    fuenteUrl: z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Dirección web no válida' }).max(500, 'Máximo 500 caracteres')]).default(''),
     imagen,
     publicado,
     publicarEl,

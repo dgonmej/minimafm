@@ -37,6 +37,9 @@ export const EVENT_ICONS = {
   Mercado: 'shopping-basket',
   Naturaleza: 'leaf',
   Solidario: 'heart-handshake',
+  Deportes: 'trophy',
+  Talleres: 'palette',
+  Religión: 'church',
   Cultura: 'landmark',
 } as const;
 

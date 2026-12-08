@@ -15,7 +15,7 @@ const { item: event, preview } = await getEventForPage(Astro.params.id!, token);
 if (token) markAsPreview(Astro.response.headers);
 if (!event) return Astro.rewrite('/404/');
 const { html } = renderMarkdown(event.cuerpo);
-const { titulo, fecha, hora, lugar, categoria, resumen, imagen } = event.data;
+const { titulo, fecha, hora, lugar, categoria, resumen, imagen, fuente, fuenteUrl } = event.data;
 const base = import.meta.env.BASE_URL;
 // Añadir al calendario y compartir (RAD-14); un evento que ya pasó no se ofrece para el calendario
 const url = new URL(`/eventos/${event.id}/`, Astro.site).href;
@@ -59,6 +59,15 @@ const isOver = isPast(entry);
     <div class="prose">
       <Fragment set:html={html} />
     </div>
+
+    {/* De dónde sale la información, si no es propia (RAD-82) */}
+    {
+      (fuente || fuenteUrl) && (
+        <p class="source">
+          Fuente: {fuenteUrl ? <a href={fuenteUrl} rel="noopener">{fuente || new URL(fuenteUrl).hostname.replace(/^www\./, '')}</a> : fuente}
+        </p>
+      )
+    }
   </article>
 </Layout>
 
@@ -202,5 +211,16 @@ const isOver = isPast(entry);
 
   .prose > :global(:first-child) {
     margin-top: 0;
+  }
+
+  .source {
+    margin: var(--ui-space-5) 0 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .source a {
+    color: var(--ui-color-primary-text);
+    text-underline-offset: 3px;
   }
 </style>

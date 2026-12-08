@@ -27,7 +27,7 @@ export const nombresRedes = {
 } as const satisfies Record<RedSocial, string>;
 
 export const categoriasPrograma = ['Actualidad', 'Música', 'Deportes', 'Tradición', 'Comunidad'] as const;
-export const categoriasEvento = ['Fiestas', 'Música', 'Mercado', 'Naturaleza', 'Solidario', 'Cultura'] as const;
+export const categoriasEvento = ['Fiestas', 'Música', 'Mercado', 'Naturaleza', 'Solidario', 'Cultura', 'Deportes', 'Talleres', 'Religión'] as const;
 export const categoriasNoticia = ['La radio', 'Municipio', 'Deportes', 'Cultura', 'Solidaridad'] as const;
 export const iconosFormato = ['shopping-basket', 'mic', 'message-circle', 'party-popper'] as const;
 
