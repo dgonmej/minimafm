@@ -13,17 +13,17 @@
     "comprobar-lock": "scripts/check-lock.sh"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.11",
+    "@astrojs/node": "^11.1.15",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/dm-sans": "^5.3.0",
-    "astro": "^7.4.8",
+    "astro": "^7.4.14",
     "dgonmej-ui": "^0.1.17",
-    "marked": "^18.2.0",
-    "simple-icons": "^16.38.0"
+    "marked": "^18.4.0",
+    "simple-icons": "^16.39.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "^24.19.2",
     "typescript": "^5.9.3",
     "zod": "^4.6.7"
