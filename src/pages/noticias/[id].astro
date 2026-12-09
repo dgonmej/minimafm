@@ -14,7 +14,7 @@ const { item: newsItem, preview } = await getNewsForPage(Astro.params.id!, token
 if (token) markAsPreview(Astro.response.headers);
 if (!newsItem) return Astro.rewrite('/404/');
 const { html } = renderMarkdown(newsItem.cuerpo);
-const { titulo, fecha, categoria, autor, resumen, imagen } = newsItem.data;
+const { titulo, fecha, categoria, autor, resumen, imagen, fuente, fuenteUrl } = newsItem.data;
 const base = import.meta.env.BASE_URL;
 const url = new URL(`/noticias/${newsItem.id}/`, Astro.site).href;
 const structuredData = newsData(newsItem, await getRadio(), Astro.site!);
@@ -45,6 +45,15 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!);
     <div class="prose">
       <Fragment set:html={html} />
     </div>
+
+    {/* De qué medio sale, si no es propia (RAD-81) */}
+    {
+      (fuente || fuenteUrl) && (
+        <p class="source">
+          Fuente: {fuenteUrl ? <a href={fuenteUrl} rel="noopener">{fuente || new URL(fuenteUrl).hostname.replace(/^www\./, '')}</a> : fuente}
+        </p>
+      )
+    }
 
     <footer class="article-end">
       <p>¿Conoces a alguien a quien le interese?</p>
@@ -117,6 +126,17 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!);
   .article-end p {
     margin: 0;
     color: var(--ui-color-text-muted);
+  }
+
+  .source {
+    margin: var(--ui-space-5) 0 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .source a {
+    color: var(--ui-color-primary-text);
+    text-underline-offset: 3px;
   }
 
   .byline time {
