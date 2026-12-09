@@ -74,3 +74,22 @@ test('la comprobación de desbordes detecta uno puesto a propósito', async ({ p
   expect(excess).toBeGreaterThan(0);
   expect(culprit).toContain('too-wide');
 });
+
+test('sin foto, eventos y noticias se comparten con su propia tarjeta (RAD-83)', async ({ page, request }) => {
+  for (const type of ['eventos', 'noticias']) {
+    const res = await request.get(`/api/${type}?limite=50`);
+    const item = (await res.json()).find((r: { imagen: unknown }) => !r.imagen);
+    if (!item) continue;
+    await page.goto(`/${type}/${item.id}/`);
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(og, `og:image de /${type}/${item.id}/`).toMatch(new RegExp(`/og/${type}/${item.id}\\.png\\?v=[0-9a-f]{10}$`));
+    const image = await request.get(new URL(og!).pathname + new URL(og!).search);
+    expect(image.headers()['content-type']).toBe('image/png');
+    // Ancho y alto, de la cabecera del PNG
+    const png = await image.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
+    expect(JSON.stringify(data)).toContain(`/og/${type}/${item.id}.png`);
+  }
+  expect((await request.get('/og/noticias/no-existe.png')).status()).toBe(404);
+});

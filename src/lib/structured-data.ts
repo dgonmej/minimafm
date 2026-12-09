@@ -1,7 +1,7 @@
 /*
  * Datos estructurados (JSON-LD, schema.org) para buscadores (RAD-77): la emisora en todas las páginas
  * y, además, NewsArticle en cada noticia y Event en cada evento. Solo se declara lo que hay en la API:
- * sin foto no hay «image», y los eventos no llevan «organizer» porque no se guarda quién los organiza.
+ * sin foto, «image» es la tarjeta generada (RAD-83), y los eventos no llevan «organizer» porque no se guarda quién los organiza.
  */
 import type { EventEntry, NewsEntry, Radio } from './api';
 import { isoTimes } from './calendar';
@@ -12,8 +12,9 @@ export type JsonLd = { '@type': string; [property: string]: unknown };
 
 const stationId = (site: URL) => new URL('/#radio', site).href;
 
-const images = (image: Imagen | null, site: URL) =>
-  image ? [shareImageUrl(image), imageUrl(image, image.ancho)].map((path) => new URL(path, site).href) : undefined;
+/** Las de la foto o, sin foto, la tarjeta generada (RAD-83) */
+const images = (image: Imagen | null, site: URL, card?: string) =>
+  image ? [shareImageUrl(image), imageUrl(image, image.ancho)].map((path) => new URL(path, site).href) : card ? [new URL(card, site).href] : undefined;
 
 export const stationData = (radio: Radio, site: URL): JsonLd => ({
   '@type': 'RadioStation',
@@ -36,7 +37,7 @@ export function newsDates({ publicarEl, fecha, actualizado }: NewsEntry['data'])
   return { published, modified: new Date(Math.max(published.getTime(), Date.parse(actualizado))) };
 }
 
-export function newsData({ id, data }: NewsEntry, radio: Radio, site: URL): JsonLd {
+export function newsData({ id, data }: NewsEntry, radio: Radio, site: URL, card?: string): JsonLd {
   const url = new URL(`/noticias/${id}/`, site).href;
   const { published, modified } = newsDates(data);
   const station = { '@type': 'RadioStation', '@id': stationId(site), name: radio.nombre, url: new URL('/', site).href };
@@ -49,7 +50,7 @@ export function newsData({ id, data }: NewsEntry, radio: Radio, site: URL): Json
     url,
     headline: data.titulo,
     description: data.resumen,
-    image: images(data.imagen, site),
+    image: images(data.imagen, site, card),
     datePublished: published.toISOString(),
     dateModified: modified.toISOString(),
     articleSection: data.categoria,
@@ -61,7 +62,7 @@ export function newsData({ id, data }: NewsEntry, radio: Radio, site: URL): Json
   };
 }
 
-export function eventData({ id, data }: EventEntry, site: URL): JsonLd {
+export function eventData({ id, data }: EventEntry, site: URL, card?: string): JsonLd {
   const url = new URL(`/eventos/${id}/`, site).href;
   const { start, end } = isoTimes({ day: iso(data.fecha), time: data.hora });
   return {
@@ -70,7 +71,7 @@ export function eventData({ id, data }: EventEntry, site: URL): JsonLd {
     url,
     name: data.titulo,
     description: data.resumen,
-    image: images(data.imagen, site),
+    image: images(data.imagen, site, card),
     startDate: start,
     endDate: end,
     // El lugar es texto libre en el panel; la agenda es de Canarias
