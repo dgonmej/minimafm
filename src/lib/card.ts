@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as fontkit from 'fontkit';
 import sharp from 'sharp';
-import type { EventEntry, NewsEntry } from './api';
+import { ApiUnavailable, type EventEntry, type NewsEntry } from './api';
 
 export const W = 1200;
 export const H = 630;
@@ -83,9 +83,14 @@ export function wrap(f: Font, t: string, size: number, max: number, ls = 0) {
 /** Recorta con «…» lo que no cabe */
 export function fit(f: Font, t: string, size: number, max: number, ls = 0) {
   if (width(f, t, size, ls) <= max) return t;
-  let s = t;
-  while (s.length > 1 && width(f, `${s}…`, size, ls) > max) s = s.slice(0, -1);
-  return `${s.trimEnd().replace(/[,.;:]$/, '')}…`;
+  // Búsqueda binaria del corte más largo que cabe: pocas medidas aunque el texto sea largo
+  let [lo, hi] = [1, t.length - 1];
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (width(f, `${t.slice(0, mid)}…`, size, ls) <= max) lo = mid;
+    else hi = mid - 1;
+  }
+  return `${t.slice(0, lo).trimEnd().replace(/[,.;:]$/, '')}…`;
 }
 
 /** Base de una línea de alto lh que empieza en top, con el texto centrado en ella */
@@ -192,34 +197,58 @@ export function describeTime(hora: string) {
   return /^por confirmar$/i.test(hora.trim()) ? 'Hora por confirmar' : hora;
 }
 
+/** Lo que no cabe en la tarjeta ni con la letra más pequeña se corta antes de medir */
+const clamp = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
+
 export const eventCard = ({ data }: EventEntry): CardData => ({
-  tag: data.categoria,
-  title: data.titulo,
-  info: [describeTime(data.hora), data.lugar],
+  tag: clamp(data.categoria, 60),
+  title: clamp(data.titulo, 240),
+  info: [clamp(describeTime(data.hora), 160), clamp(data.lugar, 160)],
   side: { day: String(data.fecha.getUTCDate()), month: capitalize(fmt({ month: 'long' }).format(data.fecha)), weekday: fmt({ weekday: 'long' }).format(data.fecha) },
 });
 
 export const newsCard = ({ data }: NewsEntry): CardData => ({
-  tag: data.categoria,
-  title: data.titulo,
-  info: [capitalize(fmt({ day: 'numeric', month: 'long', year: 'numeric' }).format(data.fecha)), data.fuente ? `Fuente: ${data.fuente}` : ''],
+  tag: clamp(data.categoria, 60),
+  title: clamp(data.titulo, 240),
+  info: [capitalize(fmt({ day: 'numeric', month: 'long', year: 'numeric' }).format(data.fecha)), data.fuente ? clamp(`Fuente: ${data.fuente}`, 160) : ''],
   side: 'logo',
 });
 
 /** Dirección de la tarjeta; cambia si cambia lo que se dibuja, así las redes no se quedan con la vieja */
 export const cardPath = (kind: 'eventos' | 'noticias', id: string, card: CardData) =>
-  `/og/${kind}/${id}.png?v=${createHash('sha256').update(JSON.stringify(card)).digest('hex').slice(0, 10)}`;
+  `/og/${kind}/${encodeURIComponent(id)}.png?v=${createHash('sha256').update(JSON.stringify(card)).digest('hex').slice(0, 10)}`;
 
-/** Las últimas dibujadas, para no repetir el trabajo con cada visita de un robot */
-const rendered = new Map<string, Buffer>();
+/**
+ * Las últimas dibujadas, para no repetir el trabajo con cada visita de un robot. Se guarda la promesa, así
+ * varias peticiones a la vez de la misma tarjeta esperan al mismo dibujo; la que se usa pasa al final.
+ */
+const rendered = new Map<string, Promise<Buffer>>();
 const MAX_CACHED = 200;
 
-export async function renderCard(card: CardData): Promise<Buffer> {
+export function renderCard(card: CardData): Promise<Buffer> {
   const key = JSON.stringify(card);
-  const hit = rendered.get(key);
-  if (hit) return hit;
-  const png = await sharp(Buffer.from(cardSvg(card))).png({ compressionLevel: 9 }).toBuffer();
+  let png = rendered.get(key);
+  if (png) rendered.delete(key);
+  else {
+    png = sharp(Buffer.from(cardSvg(card))).png({ compressionLevel: 9 }).toBuffer();
+    png.catch(() => rendered.delete(key));
+  }
   rendered.set(key, png);
   if (rendered.size > MAX_CACHED) rendered.delete(rendered.keys().next().value!);
   return png;
+}
+
+/** La respuesta de una ruta de tarjeta: 404 si no existe y 503, sin detalles, si la API no responde */
+export async function cardResponse(load: () => Promise<CardData | null>) {
+  let card: CardData | null;
+  try {
+    card = await load();
+  } catch (error) {
+    if (error instanceof ApiUnavailable) return new Response('No disponible', { status: 503, headers: { 'retry-after': '60' } });
+    throw error;
+  }
+  if (!card) return new Response('No encontrado', { status: 404 });
+  const png = await renderCard(card);
+  // La dirección lleva una huella de lo que se dibuja (?v=): si cambia el título, cambia la dirección
+  return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
 }
