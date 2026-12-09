@@ -23,10 +23,12 @@ interface Props {
   structuredData?: JsonLd;
   /** Vista previa de un contenido sin publicar (RAD-17): banda de aviso y fuera de los buscadores */
   preview?: PreviewInfo | null;
+  /** Sin foto, la tarjeta generada para compartir (RAD-83, ver lib/card.ts) */
+  card?: string;
 }
 
 const radio = await getRadio();
-const { title, description = radio.descripcion, image, article, structuredData, preview } = Astro.props;
+const { title, description = radio.descripcion, image, article, structuredData, preview, card } = Astro.props;
 // Programas para calcular en el navegador lo que suena ahora (ver parrilla() en lib/schedule.ts)
 const scheduleData = (await getPrograms()).map(({ id, nombre, presentador, franjas }) => ({ id, nombre, presentador, franjas }));
 const fullTitle = title ? `${title} | ${radio.nombre} ${radio.frecuencia}` : `${radio.nombre} ${radio.frecuencia} | La voz del Valle`;
@@ -35,13 +37,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const siteName = `${radio.nombre} ${radio.frecuencia}`;
 
 // Imagen al compartir (RAD-69): la de la página, recortada a 1200 x 630 por la API al subirla (JPEG, que lo
-// entienden todas las redes), o la general (public/og.png).
+// entienden todas las redes); sin foto, la tarjeta de ese evento o noticia (RAD-83) o la general (public/og.png).
 const share = {
-  url: new URL(image ? shareImageUrl(image) : '/og.png', Astro.site).href,
+  url: new URL(image ? shareImageUrl(image) : (card ?? '/og.png'), Astro.site).href,
   type: image ? 'image/jpeg' : 'image/png',
   width: 1200,
   height: 630,
-  alt: image?.alt ?? `${siteName}, la radio del ${radio.zona}`,
+  alt: image?.alt ?? (card && title ? `${title}, en ${siteName}` : `${siteName}, la radio del ${radio.zona}`),
 };
 const previewUntil = preview
   ? preview.estado === 'programado' && preview.publicarEl

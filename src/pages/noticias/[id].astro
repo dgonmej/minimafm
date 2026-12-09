@@ -7,6 +7,7 @@ import Photo from '../../components/Photo.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { sectionPath } from '../../lib/news';
 import { newsData, newsDates } from '../../lib/structured-data';
+import { cardPath, newsCard } from '../../lib/card';
 
 // Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
 const token = previewToken(Astro.url);
@@ -17,10 +18,12 @@ const { html } = renderMarkdown(newsItem.cuerpo);
 const { titulo, fecha, categoria, autor, resumen, imagen, fuente, fuenteUrl } = newsItem.data;
 const base = import.meta.env.BASE_URL;
 const url = new URL(`/noticias/${newsItem.id}/`, Astro.site).href;
-const structuredData = newsData(newsItem, await getRadio(), Astro.site!);
+// Sin foto, su tarjeta para compartir (RAD-83); un borrador aún no la tiene
+const card = imagen || preview ? undefined : cardPath('noticias', newsItem.id, newsCard(newsItem));
+const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
 ---
 
-<Layout title={titulo} description={resumen} image={imagen} preview={preview} article={{ ...newsDates(newsItem.data), section: categoria }} structuredData={structuredData}>
+<Layout title={titulo} description={resumen} image={imagen} card={card} preview={preview} article={{ ...newsDates(newsItem.data), section: categoria }} structuredData={structuredData}>
   <article class="container article">
     <dgonmej-ui-button variant="ghost" size="small" href={`${base}noticias/`}>
       <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Noticias

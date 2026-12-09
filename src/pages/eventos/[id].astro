@@ -8,6 +8,7 @@ import Photo from '../../components/Photo.astro';
 import { formatLongDate, EVENT_ICONS, iso } from '../../lib/format';
 import { googleCalendarLink, isPast } from '../../lib/calendar';
 import { eventData } from '../../lib/structured-data';
+import { cardPath, eventCard } from '../../lib/card';
 
 // Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
 const token = previewToken(Astro.url);
@@ -21,9 +22,11 @@ const base = import.meta.env.BASE_URL;
 const url = new URL(`/eventos/${event.id}/`, Astro.site).href;
 const entry = { id: event.id, title: titulo, day: iso(fecha), time: hora, place: lugar, summary: resumen, url };
 const isOver = isPast(entry);
+// Sin foto, su tarjeta para compartir (RAD-83); un borrador aún no la tiene
+const card = imagen || preview ? undefined : cardPath('eventos', event.id, eventCard(event));
 ---
 
-<Layout title={titulo} description={resumen} image={imagen} preview={preview} structuredData={eventData(event, Astro.site!)}>
+<Layout title={titulo} description={resumen} image={imagen} card={card} preview={preview} structuredData={eventData(event, Astro.site!, card)}>
   <article class="container article">
     <dgonmej-ui-button variant="ghost" size="small" href={`${base}eventos/`}>
       <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Agenda
