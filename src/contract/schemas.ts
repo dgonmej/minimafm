@@ -17,6 +17,9 @@ const orden = z.number().int().default(0);
 const publicado = z.boolean().default(true);
 /** Publicación programada (RAD-18): fecha y hora ISO con zona; vacía, se publica al guardar */
 const publicarEl = z.iso.datetime({ offset: true, message: 'Fecha y hora no válidas' }).nullable().default(null);
+/** De dónde sale la información, si no es propia (RAD-82 y RAD-81): nombre y enlace */
+const fuente = z.string().trim().max(120, 'Máximo 120 caracteres').default('');
+const fuenteUrl = z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Dirección web no válida' }).max(500, 'Máximo 500 caracteres')]).default('');
 
 /** Imagen de un contenido, tal como la envía el panel: la ya subida y su texto alternativo */
 export const imagen = z
@@ -70,8 +73,8 @@ export const esquemas = {
     resumen: texto(400),
     cuerpo: z.string().max(20000).default(''),
     /** De dónde sale la información (RAD-82): nombre y enlace. Vacíos, es propia */
-    fuente: z.string().trim().max(120, 'Máximo 120 caracteres').default(''),
-    fuenteUrl: z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Dirección web no válida' }).max(500, 'Máximo 500 caracteres')]).default(''),
+    fuente,
+    fuenteUrl,
     imagen,
     publicado,
     publicarEl,
@@ -84,6 +87,9 @@ export const esquemas = {
     autor: texto(120),
     resumen: texto(400),
     cuerpo: z.string().max(40000).default(''),
+    /** De dónde sale la noticia (RAD-81), como en los eventos */
+    fuente,
+    fuenteUrl,
     imagen,
     publicado,
     publicarEl,

@@ -56,6 +56,8 @@ export function newsData({ id, data }: NewsEntry, radio: Radio, site: URL): Json
     inLanguage: 'es-ES',
     author: isStation ? station : { '@type': 'Person', name: data.autor },
     publisher: station,
+    // La original, si sale de otro medio (RAD-81)
+    ...(data.fuenteUrl && { isBasedOn: data.fuenteUrl }),
   };
 }
 
