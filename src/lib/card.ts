@@ -27,7 +27,7 @@ function font(name: 'bricolage-grotesque' | 'dm-sans', weight: number): Font {
   const key = `${name}${weight}`;
   if (!fontCache[key]) {
     const file = join(process.cwd(), 'node_modules/@fontsource-variable', name, 'files', `${name}-latin-wght-normal.woff2`);
-    const base = fontkit.openSync(file) as Font;
+    const base = fontkit.create(readFileSync(file)) as Font;
     fontCache[key] = base.getVariation({ wght: weight });
   }
   return fontCache[key];
