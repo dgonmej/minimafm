@@ -1,6 +1,6 @@
 /*
  * Tarjetas para compartir eventos y noticias sin foto (RAD-83): 1200 × 630, con la marca de la radio, como la
- * imagen general (public/og.png, hecha con og-generator). Se dibujan al vuelo en SVG, con el texto convertido en
+ * imagen general (public/og.png, hecha con brand-generator). Se dibujan al vuelo en SVG, con el texto convertido en
  * trazados (fontkit) para no depender de las fuentes del servidor, y sharp las pasa a PNG.
  * En los eventos, un calendario con el día; en las noticias, el logo.
  */
