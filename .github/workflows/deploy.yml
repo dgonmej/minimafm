@@ -1,0 +1,61 @@
+# Despliega la web de Mínima FM en el servidor, a mano: pestaña Actions, «Desplegar», «Run workflow» (RAD-66).
+# Solo el último commit de main y con «Comprobar» en verde. El servidor hace el resto, sin tocar la emisión:
+# deploy/radio-deploy/README.md en minimafm-api.
+# Secretos del repo: DESPLIEGUE_SSH_KEY (clave solo para esto: no abre una terminal, solo lanza el script de
+# despliegue de la web), DESPLIEGUE_HOST y DESPLIEGUE_KNOWN_HOSTS.
+name: Desplegar
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: Qué hacer
+        type: choice
+        options: [desplegar, simulacro]
+        default: desplegar
+
+# De uno en uno, y sin cancelar el que esté en marcha
+concurrency:
+  group: desplegar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  desplegar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Es lo último de main y ha pasado «Comprobar»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # «Re-run jobs» repite el commit de entonces: sin esto, volvería a publicar una versión antigua
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          [ "$latest" = "$GITHUB_SHA" ] || { echo "::error::main ha cambiado: lanza «Desplegar» de nuevo con «Run workflow»"; exit 1; }
+          result=$(gh run list --workflow check.yml --branch main --event push --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')
+          [ "$result" = success ] || { echo "::error::«Comprobar» no está en verde en este commit"; exit 1; }
+      - name: Desplegar en el servidor
+        env:
+          MODO: ${{ inputs.modo }}
+          CLAVE: ${{ secrets.DESPLIEGUE_SSH_KEY }}
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+          KNOWN_HOSTS: ${{ secrets.DESPLIEGUE_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$CLAVE" > ~/.ssh/despliegue)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          git archive --format=tar HEAD > "$RUNNER_TEMP/code.tar"
+          sum=$(sha256sum < "$RUNNER_TEMP/code.tar" | cut -d' ' -f1)
+          { echo "$MODO $GITHUB_SHA $sum"; cat "$RUNNER_TEMP/code.tar"; } |
+            ssh -i ~/.ssh/despliegue -o IdentitiesOnly=yes -o ServerAliveInterval=15 "autodeployer@$HOST"
+      - name: La web pública responde
+        if: inputs.modo == 'desplegar'
+        run: |
+          for path in / /api/ahora; do
+            curl -fsS --retry 3 --retry-delay 5 -m 20 -o /dev/null -w "%{http_code} $path\n" "https://minimafm.com$path"
+          done
