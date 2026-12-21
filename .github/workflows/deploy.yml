@@ -2,7 +2,7 @@
 # Solo el último commit de main y con «Check» en verde. El servidor hace el resto, sin tocar la emisión:
 # deploy/radio-deploy/README.md en minimafm-api.
 # Secretos del repo: DEPLOY_SSH_KEY (clave solo para esto: no abre una terminal, solo lanza el script de
-# despliegue de la web), DEPLOY_HOST y DEPLOY_KNOWN_HOSTS (mientras se cambian, valen también los antiguos DESPLIEGUE_*).
+# despliegue de la web), DEPLOY_HOST y DEPLOY_KNOWN_HOSTS.
 name: Deploy
 
 on:
@@ -42,9 +42,9 @@ jobs:
       - name: Desplegar en el servidor
         env:
           MODE: ${{ inputs.mode }}
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY || secrets.DESPLIEGUE_SSH_KEY }}
-          HOST: ${{ secrets.DEPLOY_HOST || secrets.DESPLIEGUE_HOST }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS || secrets.DESPLIEGUE_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
           (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/despliegue)
