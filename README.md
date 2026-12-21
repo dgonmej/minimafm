@@ -49,7 +49,7 @@ Variables de entorno:
 La web se ejecuta con Node (`npm run build` y `node dist/server/entry.mjs`) o con Docker
 (`Dockerfile`). Lo más sencillo es levantarla junto a la API, la base de datos y nginx con el
 `docker-compose.yml` de [minimafm-api](https://github.com/dgonmej/minimafm-api), donde se explica
-cómo publicarla en un servidor propio. En el de Mínima FM se publica con el botón «Desplegar» de Actions.
+cómo publicarla en un servidor propio. En el de Mínima FM se publica con el botón «Deploy» de Actions.
 
 ## Créditos
 
@@ -64,4 +64,4 @@ Activar el hook que comprueba, antes de cada push que cambie `package-lock.json`
 git config core.hooksPath .githooks
 ```
 
-También se puede lanzar a mano con `npm run comprobar-lock`.
+También se puede lanzar a mano con `npm run check-lock`.
