@@ -64,4 +64,4 @@ Activar el hook que comprueba, antes de cada push que cambie `package-lock.json`
 git config core.hooksPath .githooks
 ```
 
-También se puede lanzar a mano con `npm run comprobar-lock`.
+También se puede lanzar a mano con `npm run check-lock`.
