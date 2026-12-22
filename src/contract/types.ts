@@ -4,8 +4,8 @@
  * field changes in the API, the panel and the website stop compiling where they use it. Part of the contract (see README.md).
  */
 import type { z } from 'zod';
-import type { nowSchema, songSchema, broadcastSchema, schemas, slot, playlistSchema, playlistModes, radioSchema } from './schemas.ts';
-import type { SocialNetwork } from './catalogs.ts';
+import type { nowSchema, songSchema, broadcastSchema, schemas, slot, playlistSchema, playlistModes, radioSchema, adScheduleSchema } from './schemas.ts';
+import type { SocialNetwork, adPicks, adModes, adEntries, adLogStatuses } from './catalogs.ts';
 
 export type Resource = keyof typeof schemas;
 
@@ -67,3 +67,16 @@ export type PlaylistSummary = { id: number; name: string; mode: PlaylistMode; so
 export type Playlist = z.output<typeof playlistSchema> & { id: number };
 
 export type Broadcast = z.output<typeof broadcastSchema>;
+
+export type AdPick = (typeof adPicks)[number];
+export type AdMode = (typeof adModes)[number];
+export type AdEntry = (typeof adEntries)[number];
+export type AdLogStatus = (typeof adLogStatuses)[number];
+/** What the panel sends to create or change a jingle schedule (RAD-96) */
+export type AdScheduleEntry = z.input<typeof adScheduleSchema>;
+/** A jingle schedule, at /api/admin/ads */
+export type AdSchedule = z.output<typeof adScheduleSchema> & { id: number; playlist: string | null };
+/** A jingle that is due: when (ISO, UTC) and which schedule */
+export type AdOccurrence = { due: string; scheduleId: number; name: string; priority: number };
+/** A row of the broadcast log, at /api/admin/ads/log */
+export type AdLogEntry = { id: number; scheduleId: number | null; name: string; due: string; status: AdLogStatus; queued: string | null; played: string | null; reason: string | null };

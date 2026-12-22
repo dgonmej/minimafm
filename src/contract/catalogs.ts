@@ -56,3 +56,9 @@ export const formatIcons = ['shopping-basket', 'mic', 'message-circle', 'party-p
 
 /** Widths each uploaded image is stored at (/media/{id}-{width}.webp) */
 export const imageWidths = [480, 960, 1600] as const;
+
+/** Scheduled jingles (RAD-96): what plays, when, how it comes in and what happened to each one */
+export const adPicks = ['all', 'one'] as const;
+export const adModes = ['times', 'interval', 'songs'] as const;
+export const adEntries = ['after_song', 'cut'] as const;
+export const adLogStatuses = ['pending', 'queued', 'played', 'missed'] as const;
