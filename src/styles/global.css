@@ -238,6 +238,62 @@ dgonmej-ui-menu:not(:defined) {
   visibility: hidden;
 }
 
+/*
+ * While the components load, the same box they will have, so the page does not jump on mobile (RAD-98).
+ * The sizes are the components' own (dgonmej-ui): the bar, the buttons and the badges.
+ */
+dgonmej-ui-nav-bar:not(:defined) {
+  display: flex;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 6px) max(var(--ui-space-2), (100% - var(--site-max)) / 2) 6px;
+  border-bottom: 1px solid transparent;
+}
+
+dgonmej-ui-nav-bar:not(:defined) > :not([slot='leading']) {
+  display: none;
+}
+
+dgonmej-ui-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  box-sizing: border-box;
+  min-height: var(--ui-control-height);
+  padding: 0 var(--ui-space-5);
+  font-size: var(--ui-font-size-body);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+dgonmej-ui-button[size='small']:not(:defined) {
+  min-height: 32px;
+  padding: 0 var(--ui-space-3);
+  font-size: var(--ui-font-size-subhead);
+}
+
+dgonmej-ui-badge:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: var(--ui-font-size-footnote);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The thin bar with its label above, as the component draws it */
+dgonmej-ui-progress[size='thin']:not(:defined) {
+  display: block;
+  min-height: 31px;
+}
+
+dgonmej-ui-badge[size='small']:not(:defined) {
+  min-height: 20px;
+  padding: 0 var(--ui-space-2);
+  font-size: var(--ui-font-size-caption);
+}
+
 .skip-link {
   position: absolute;
   z-index: 100;

@@ -5,15 +5,17 @@ import { getRadio } from '../lib/api';
 
 const radio = await getRadio();
 
-// Player artwork (the system's media controls on mobile use it too)
-const artwork = await getImage({ src: logo, width: 500, format: 'png' });
+// Player artwork: a small WebP for the 48 px cover, which shows on every page, and the 500 px PNG for
+// the system's media controls (lock screen), which is swapped in when playback starts (RAD-98)
+const artwork = await getImage({ src: logo, width: 144, format: 'webp' });
+const lockScreenArtwork = await getImage({ src: logo, width: 500, format: 'png' });
 ---
 
 <!--
   Player fixed at the bottom. transition:persist keeps it alive when navigating between pages,
   so the radio doesn't cut out. The subtitle shows what's playing now (/api/now).
 -->
-<div class="player-bar" transition:persist="player">
+<div class="player-bar" role="region" aria-label="Reproductor de Mínima FM" transition:persist="player">
   <dgonmej-ui-audio-player
     id="player"
     variant="compact"
@@ -24,6 +26,7 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
     subheading={radio.area}
     src={radio.stream}
     artwork={artwork.src}
+    data-lock-screen-artwork={lockScreenArtwork.src}
   ></dgonmej-ui-audio-player>
 </div>
 
@@ -34,6 +37,15 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
   type SleepOption = { label: string; minutes?: number; until?: number };
   // Below the name: the live show, the song playing or, if the stream doesn't respond, the scheduled programme
   const player = document.getElementById('player') as HTMLElement & { subheading: string; sleepOptions: SleepOption[] };
+  // On the first play, the large cover for the lock screen: the player passes it on to Media Session
+  player.addEventListener(
+    'ui-play',
+    () => {
+      const large = player.dataset.lockScreenArtwork;
+      if (large) player.setAttribute('artwork', large);
+    },
+    { once: true }
+  );
   let nowPlaying: Now | null = null;
 
   const minutesOf = (time: string) => {
