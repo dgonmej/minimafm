@@ -1,12 +1,12 @@
 /*
- * Paleta y tipografía de Mínima FM, del manual de identidad (Figma «Imágenes vectorizadas»):
- *   Añil      color principal: botones y marca
- *   Ciruela   enlaces y acentos de texto
- *   Naranja y Mango   el atardecer: degradados y fechas destacadas
- *   Rojo directo      solo para lo que está sonando
- *   Vinilo / Papel    texto y fondos; en oscuro, el añil pasa a Lavanda
- *   Bricolage Grotesque (titulares) y DM Sans (texto), servidas desde la propia web
- * Se aplica sobre los tokens de dgonmej-ui. Todos los pares de texto cumplen WCAG AA.
+ * Mínima FM palette and typography, from the brand manual (Figma «Imágenes vectorizadas»):
+ *   Añil      main colour: buttons and brand
+ *   Ciruela   links and text accents
+ *   Naranja and Mango   the sunset: gradients and highlighted dates
+ *   Rojo directo      only for what's playing
+ *   Vinilo / Papel    text and backgrounds; in dark, Añil becomes Lavanda
+ *   Bricolage Grotesque (headings) and DM Sans (text), served from the website itself
+ * Applied on top of dgonmej-ui's tokens. Every text pair passes WCAG AA.
  */
 
 :root {
@@ -15,7 +15,7 @@
   --brand-orange: #fa681c;
   --brand-mango: #febb08;
   --brand-mango-ink: #4a2c00;
-  /* Degradado «Atardecer» del manual: añil, ciruela, naranja y mango */
+  /* The manual's «Atardecer» gradient: añil, ciruela, naranja and mango */
   --brand-sunset: linear-gradient(100deg, #38197a 0%, #91247b 35%, #fa681c 70%, #febb08 100%);
 
   --ui-font-family: 'DM Sans Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -46,15 +46,15 @@
     radial-gradient(50% 40% at 100% 5%, rgb(250 104 28 / 0.1), transparent 70%),
     radial-gradient(60% 50% at 50% 100%, rgb(56 25 122 / 0.07), transparent 70%);
   --site-max: 1160px;
-  /* Vinilo del aviso de cookies (más claro en oscuro, para que se distinga del fondo) */
+  /* Vinyl of the cookie notice (lighter in dark, so it stands out from the background) */
   --ui-color-vinyl: #121016;
-  /* Alto del reproductor fijo (PlayerBar), para colocar encima lo que flota abajo; PlayerBar lo actualiza */
+  /* Height of the fixed player (PlayerBar), to place what floats at the bottom above it; PlayerBar updates it */
   --site-player-height: 96px;
-  /* «Rojo directo» del manual: solo para lo que está sonando. El tono de texto es más oscuro para cumplir AA */
+  /* The manual's «Rojo directo»: only for what's playing. The text tone is darker to pass AA */
   --site-live: #f12228;
   --site-live-text: #c8101a;
 
-  /* Bordes mas rectos que los de dgonmej-ui por defecto */
+  /* Squarer corners than dgonmej-ui's default */
   --ui-radius-sm: 4px;
   --ui-radius-md: 6px;
   --ui-radius-lg: 10px;
@@ -134,30 +134,30 @@
   }
 }
 
-/* Aviso de cookies: el vinilo con la etiqueta en naranja y mango (el centro del logo) y por encima del
-   reproductor fijo, que ocupa el borde de abajo */
+/* Cookie notice: the vinyl with the label in naranja and mango (the centre of the logo) and above the
+   fixed player, which takes the bottom edge */
 dgonmej-ui-cookie-notice {
   --ui-color-vinyl-label: #fa681c;
   --ui-color-vinyl-label-end: #febb08;
   bottom: calc(env(safe-area-inset-bottom) + var(--ui-space-3) + var(--site-player-height) + var(--ui-space-3));
 }
-/* Mismo ancho que el reproductor, para que queden alineados */
+/* Same width as the player, so they line up */
 dgonmej-ui-cookie-notice::part(notice) {
   width: min(calc(100vw - 2 * var(--ui-space-3) - env(safe-area-inset-left) - env(safe-area-inset-right)), 560px);
 }
 
-/* Interruptores siempre redondos (tipo iOS), aunque el resto de controles use la redondez recta */
+/* Switches always rounded (iOS style), even though the other controls use the square radius */
 dgonmej-ui-switch {
   --ui-radius-control: 999px;
 }
 
-/* Indicadores de carga siempre en forma de disco (su forma sigue --ui-radius-scale: 1.5 o más = disco) */
+/* Loading indicators always disc-shaped (their shape follows --ui-radius-scale: 1.5 or more = disc) */
 dgonmej-ui-spinner {
   --ui-radius-scale: 1.5;
 }
 
-/* El del reproductor va dentro de su shadow DOM, donde no llega la regla de arriba; las variables sí
-   llegan, y el reproductor solo usa esta para su spinner */
+/* The player's one lives inside its shadow DOM, which the rule above doesn't reach; variables do
+   reach it, and the player only uses this one for its spinner */
 dgonmej-ui-audio-player {
   --ui-radius-scale: 1.5;
 }
@@ -183,8 +183,8 @@ html {
 }
 
 /*
- * La pagina es una columna de al menos el alto de la pantalla y el contenido ocupa el
- * sitio que sobra: asi el pie queda siempre abajo aunque la pagina tenga poco contenido.
+ * The page is a column at least as tall as the screen and the content takes the
+ * leftover space: so the footer always stays at the bottom even if the page has little content.
  */
 body {
   display: flex;
@@ -205,7 +205,7 @@ main {
   flex: 1 0 auto;
 }
 
-/* Paginas cortas (404, 401...): el bloque .fill ocupa todo el alto libre y centra su contenido */
+/* Short pages (404, 401...): the .fill block takes all the free height and centres its content */
 main:has(> .fill) {
   display: flex;
   flex-direction: column;
@@ -255,7 +255,7 @@ dgonmej-ui-menu:not(:defined) {
   top: var(--ui-space-2);
 }
 
-/* ---------- Maquetacion ---------- */
+/* ---------- Layout ---------- */
 .container {
   width: 100%;
   max-width: var(--site-max);
@@ -325,7 +325,7 @@ dgonmej-ui-menu:not(:defined) {
   gap: var(--ui-space-2);
 }
 
-/* Rejilla de cuatro: 1 columna en movil, 2 en tablet y 4 en escritorio (sin tarjetas sueltas) */
+/* Grid of four: 1 column on mobile, 2 on tablet and 4 on desktop (no stray cards) */
 .grid-cards.grid-4 {
   grid-template-columns: 1fr;
 }
@@ -342,7 +342,7 @@ dgonmej-ui-menu:not(:defined) {
   }
 }
 
-/* Bloques que solo caben en pantallas anchas */
+/* Blocks that only fit on wide screens */
 @media (max-width: 1023px) {
   .wide-only {
     display: none;
@@ -355,7 +355,7 @@ dgonmej-ui-menu:not(:defined) {
   }
 }
 
-/* Degradados por tipo de programa (paleta del manual). Texto blanco encima: todos cumplen AA. */
+/* Gradients by programme type (manual palette). White text on top: all pass AA. */
 .tone-indigo {
   background: radial-gradient(80% 80% at 20% 15%, #6b5bd0, transparent 70%), linear-gradient(160deg, #4a2596, #38197a);
 }
@@ -372,7 +372,7 @@ dgonmej-ui-menu:not(:defined) {
   background: radial-gradient(80% 80% at 20% 15%, #e0679a, transparent 70%), linear-gradient(160deg, #91247b, #5e1033);
 }
 
-/* Solo para lectores de pantalla */
+/* Screen readers only */
 .sr-only {
   position: absolute;
   width: 1px;

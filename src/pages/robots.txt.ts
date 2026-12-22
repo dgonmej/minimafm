@@ -1,4 +1,4 @@
-// robots.txt: todo indexable salvo el panel y la API, con el sitemap
+// robots.txt: everything indexable except the panel and the API, with the sitemap
 export function GET({ site }: { site: URL }) {
   const body = `User-agent: *
 Allow: /

@@ -1,19 +1,19 @@
 ---
 /*
- * Imagen subida desde el panel, adaptada a la pantalla (srcset con sus anchos) y recortada a la
- * proporción que pida cada sitio. Lleva su texto alternativo y reserva su hueco al cargar.
+ * Image uploaded from the panel, adapted to the screen (srcset with its widths) and cropped to the
+ * aspect ratio each place asks for. It carries its alt text and reserves its space while loading.
  *   <Photo image={noticia.data.imagen} sizes="(min-width: 900px) 720px, 100vw" ratio="16 / 9" />
  */
 import { heightFor, imageSrcset, imageUrl, type Image } from '../lib/image';
 
 interface Props {
   image: Image;
-  /** Qué ancho ocupa en pantalla, para que el navegador elija el archivo justo */
+  /** How wide it is on screen, so the browser picks the right file */
   sizes: string;
   ratio?: string;
-  /** La primera imagen visible de la página se carga enseguida; el resto, al acercarse */
+  /** The first visible image on the page loads straight away; the rest, as they come near */
   priority?: boolean;
-  /** Acompaña a un texto que ya dice lo mismo (miniatura junto al título): sin texto alternativo */
+  /** Goes with a text that already says the same (thumbnail next to the title): no alt text */
   decorative?: boolean;
   class?: string;
   slot?: string;

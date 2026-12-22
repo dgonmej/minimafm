@@ -15,29 +15,29 @@ import type { PreviewInfo } from '../lib/api';
 interface Props {
   title?: string;
   description?: string;
-  /** Foto de la página (p. ej. la de una noticia): se usa al compartir en lugar de la general */
+  /** Photo of the page (e.g. a news item's): used when sharing instead of the general one */
   image?: Image | null;
-  /** Noticia o evento: al compartir, og:type article con su fecha y sección (RAD-69) */
+  /** News item or event: when sharing, og:type article with its date and section (RAD-69) */
   article?: { published: Date; modified?: Date; section?: string };
-  /** Datos estructurados propios de la página (RAD-77), además de los de la emisora */
+  /** The page's own structured data (RAD-77), in addition to the station's */
   structuredData?: JsonLd;
-  /** Vista previa de un contenido sin publicar (RAD-17): banda de aviso y fuera de los buscadores */
+  /** Preview of unpublished content (RAD-17): warning banner and kept out of search engines */
   preview?: PreviewInfo | null;
-  /** Sin foto, la tarjeta generada para compartir (RAD-83, ver lib/card.ts) */
+  /** Without a photo, the card generated for sharing (RAD-83, see lib/card.ts) */
   card?: string;
 }
 
 const radio = await getRadio();
 const { title, description = radio.description, image, article, structuredData, preview, card } = Astro.props;
-// Programas para calcular en el navegador lo que suena ahora (ver parrilla() en lib/schedule.ts)
+// Programmes to work out in the browser what's playing now (see parrilla() in lib/schedule.ts)
 const scheduleData = (await getPrograms()).map(({ id, name, host, slots }) => ({ id, name, host, slots }));
 const fullTitle = title ? `${title} | ${radio.name} ${radio.frequency}` : `${radio.name} ${radio.frequency} | La voz del Valle`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const siteName = `${radio.name} ${radio.frequency}`;
 
-// Imagen al compartir (RAD-69): la de la página, recortada a 1200 x 630 por la API al subirla (JPEG, que lo
-// entienden todas las redes); sin foto, la tarjeta de ese evento o noticia (RAD-83) o la general (public/og.png).
+// Image when sharing (RAD-69): the page's, cropped to 1200 x 630 by the API on upload (JPEG, which every
+// network understands); without a photo, that event's or news item's card (RAD-83) or the general one (public/og.png).
 const share = {
   url: new URL(image ? shareImageUrl(image) : (card ?? '/og.png'), Astro.site).href,
   type: image ? 'image/jpeg' : 'image/png',
@@ -95,8 +95,8 @@ const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredD
     <meta name="theme-color" content="#151210" media="(prefers-color-scheme: dark)" />
 
     <!--
-      Tema guardado aplicado before de pintar (sin destello) y otra vez tras cada cambio de
-      page: la navegacion sin recarga sustituye los atributos de <html>.
+      Saved theme applied before painting (no flash) and again after every page
+      change: navigation without reload replaces the attributes of <html>.
     -->
     <script is:inline>
       (() => {
@@ -115,7 +115,7 @@ const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredD
       })();
     </script>
 
-    <!-- Navegacion sin recarga: el reproductor sigue sonando al cambiar de pagina -->
+    <!-- Navigation without reload: the player keeps playing when the page changes -->
     <ClientRouter />
   </head>
   <body>
@@ -135,7 +135,7 @@ const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredD
     </main>
     <Footer />
     <PlayerBar />
-    <!-- Aviso de privacidad (DG-44): un vinilo en vez de la galleta de dgonmej. Persiste al navegar, como el reproductor -->
+    <!-- Privacy notice (DG-44): a vinyl record instead of dgonmej's cookie. It persists across navigation, like the player -->
     <dgonmej-ui-cookie-notice
       transition:persist="cookie-notice"
       shape="vinyl"
@@ -153,7 +153,7 @@ const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredD
 </html>
 
 <style>
-  /* Vista previa de un borrador (RAD-17): banda fija bajo la navegación, imposible de confundir con la web publicada */
+  /* Preview of a draft (RAD-17): fixed banner under the navigation, impossible to mistake for the published website */
   .preview-band {
     position: sticky;
     top: 0;
@@ -163,7 +163,7 @@ const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredD
     justify-content: center;
     gap: var(--ui-space-1) var(--ui-space-2);
     padding: var(--ui-space-2) var(--ui-space-4);
-    /* Franjas de la marca, como una cinta de «en obras»; mismo color en claro y oscuro */
+    /* Brand stripes, like «work in progress» tape; same colour in light and dark */
     background: repeating-linear-gradient(-45deg, var(--brand-mango), var(--brand-mango) 16px, color-mix(in srgb, var(--brand-mango) 86%, var(--brand-orange)) 16px, color-mix(in srgb, var(--brand-mango) 86%, var(--brand-orange)) 32px);
     color: var(--brand-mango-ink);
     font-size: var(--ui-font-size-subhead);

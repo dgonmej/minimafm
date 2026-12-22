@@ -4,7 +4,7 @@ import { airingsOfDay } from '../lib/schedule';
 import { getPrograms } from '../lib/api';
 
 interface Props {
-  /** Solo el dia de hoy (portada) o la semana entera (pagina de horarios) */
+  /** Only today (home page) or the whole week (schedule page) */
   todayOnly?: boolean;
 }
 
@@ -76,11 +76,11 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
     return hh * 60 + mm;
   };
 
-  /** «a las 17:00», «mañana a las 07:00» o «el lunes a las 07:00» */
+  /** «a las 17:00», «mañana a las 07:00» or «el lunes a las 07:00» */
   const whenIs = (e: Airing, today: number) =>
     e.day === today ? `a las ${e.start}` : e.day === (today + 1) % 7 ? `mañana a las ${e.start}` : `el ${DAY_NAMES[e.day].toLowerCase()} a las ${e.start}`;
 
-  // Muestra el dia elegido (o el de hoy) y marca lo que suena ahora y lo siguiente
+  // Shows the chosen day (or today) and marks what's playing now and what's next
   const setup = () => {
     document.querySelectorAll<HTMLElement>('[data-schedule]').forEach((schedule) => {
       const days = [...schedule.querySelectorAll<HTMLElement>('.day')];
@@ -97,7 +97,7 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
         days.forEach((el) => {
           const isToday = Number(el.dataset.day) === day;
           el.querySelector<HTMLElement>('.today-badge')!.hidden = !isToday;
-          // Entre programas no hay ninguno que marcar: se dice qué suena y qué viene después
+          // Between programmes there is none to mark: it says what's playing and what comes next
           el.querySelector<HTMLElement>('.filler')!.textContent =
             isToday && !current && next
               ? `Ahora suena música continua. A continuación, ${next.program.name}, ${whenIs(next, day)}.`
@@ -158,7 +158,7 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
     max-width: 100%;
   }
 
-  /* Sin JavaScript se ven todos los dias; con JavaScript, solo el elegido */
+  /* Without JavaScript every day shows; with JavaScript, only the chosen one */
   .schedule:not(.enhanced) .day[hidden] {
     display: block;
   }
@@ -214,13 +214,13 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
     border-top: 1px solid var(--ui-color-separator);
   }
 
-  /* El programa que suena ahora, resaltado */
+  /* The programme playing now, highlighted */
   .slot.on-air {
     background: color-mix(in srgb, var(--site-live) 7%, var(--ui-color-surface));
     box-shadow: inset 3px 0 0 var(--site-live);
   }
 
-  /* El siguiente: más discreto que el que suena */
+  /* The next one: more subdued than the one playing */
   .slot.up-next {
     box-shadow: inset 3px 0 0 var(--ui-color-primary);
   }

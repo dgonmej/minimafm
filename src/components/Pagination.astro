@@ -1,7 +1,7 @@
 ---
 /*
- * Paginación con enlaces de verdad (RAD-36): cada página tiene su dirección, mejor para los buscadores
- * que un «cargar más». `href(n)` da la dirección de la página n.
+ * Pagination with real links (RAD-36): each page has its own address, better for search engines
+ * than a «load more». `href(n)` gives the address of page n.
  */
 interface Props {
   page: number;
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { page, pages, href, label = 'Páginas' } = Astro.props;
-// Siempre la primera, la última y las vecinas de la actual, con «…» entre medias
+// Always the first, the last and the neighbours of the current one, with «…» in between
 const shown = [...new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages))].sort((a, b) => a - b);
 const items: (number | '…')[] = [];
 shown.forEach((n, i) => {
@@ -135,7 +135,7 @@ shown.forEach((n, i) => {
     font-size: var(--ui-font-size-subhead);
   }
 
-  /* En el móvil, en vez de los números, «Página 2 de 5» */
+  /* On mobile, instead of the numbers, «Página 2 de 5» */
   @media (max-width: 599px) {
     ol {
       display: none;

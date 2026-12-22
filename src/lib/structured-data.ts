@@ -1,7 +1,7 @@
 /*
- * Datos estructurados (JSON-LD, schema.org) para buscadores (RAD-77): la emisora en todas las páginas
- * y, además, NewsArticle en cada noticia y Event en cada evento. Solo se declara lo que hay en la API:
- * sin foto, «image» es la tarjeta generada (RAD-83), y los eventos no llevan «organizer» porque no se guarda quién los organiza.
+ * Structured data (JSON-LD, schema.org) for search engines (RAD-77): the station on every page
+ * and, on top of that, NewsArticle on each news item and Event on each event. Only what the API has is declared:
+ * without a photo, «image» is the generated card (RAD-83), and events have no «organizer» because who organises them isn't stored.
  */
 import type { EventEntry, NewsEntry, Radio } from './api';
 import { isoTimes } from './calendar';
@@ -12,7 +12,7 @@ export type JsonLd = { '@type': string; [property: string]: unknown };
 
 const stationId = (site: URL) => new URL('/#radio', site).href;
 
-/** Las de la foto o, sin foto, la tarjeta generada (RAD-83) */
+/** The photo's or, without a photo, the generated card (RAD-83) */
 const images = (image: Image | null, site: URL, card?: string) =>
   image ? [shareImageUrl(image), imageUrl(image, image.width)].map((path) => new URL(path, site).href) : card ? [new URL(card, site).href] : undefined;
 
@@ -31,7 +31,7 @@ export const stationData = (radio: Radio, site: URL): JsonLd => ({
   sameAs: radio.socials.map((r) => r.url),
 });
 
-/** Publicación (la hora programada si la tiene; si no, la fecha de la noticia) y último cambio, nunca anterior */
+/** Publication (the scheduled time if it has one; otherwise, the news item's date) and last change, never earlier */
 export function newsDates({ publishAt, date, updated }: NewsEntry['data']) {
   const published = publishAt ? new Date(publishAt) : date;
   return { published, modified: new Date(Math.max(published.getTime(), Date.parse(updated))) };
@@ -41,7 +41,7 @@ export function newsData({ id, data }: NewsEntry, radio: Radio, site: URL, card?
   const url = new URL(`/noticias/${id}/`, site).href;
   const { published, modified } = newsDates(data);
   const station = { '@type': 'RadioStation', '@id': stationId(site), name: radio.name, url: new URL('/', site).href };
-  // «Redacción» o la propia emisora no son una persona
+  // «Redacción» or the station itself are not a person
   const isStation = ['redacción', radio.name.toLowerCase()].includes(data.author.trim().toLowerCase());
   return {
     '@type': 'NewsArticle',
@@ -57,7 +57,7 @@ export function newsData({ id, data }: NewsEntry, radio: Radio, site: URL, card?
     inLanguage: 'es-ES',
     author: isStation ? station : { '@type': 'Person', name: data.author },
     publisher: station,
-    // La original, si sale de otro medio (RAD-81)
+    // The original, if it comes from another outlet (RAD-81)
     ...(data.sourceUrl && { isBasedOn: data.sourceUrl }),
   };
 }
@@ -74,7 +74,7 @@ export function eventData({ id, data }: EventEntry, site: URL, card?: string): J
     image: images(data.image, site, card),
     startDate: start,
     endDate: end,
-    // El lugar es texto libre en el panel; la agenda es de Canarias
+    // The place is free text in the panel; the events are in the Canary Islands
     location: {
       '@type': 'Place',
       name: data.place,
@@ -83,6 +83,6 @@ export function eventData({ id, data }: EventEntry, site: URL, card?: string): J
   };
 }
 
-/** Para incrustar en <script>: sin «<», un texto del panel no puede cerrar la etiqueta */
+/** For embedding in <script>: without «<», a text from the panel can't close the tag */
 export const serializeJsonLd = (items: JsonLd[]) =>
   JSON.stringify({ '@context': 'https://schema.org', '@graph': items }).replace(/</g, '\\u003c');

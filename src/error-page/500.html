@@ -1,10 +1,10 @@
 <!doctype html>
 <!--
-  Pagina de error 500 de Mínima FM. Es AUTONOMA: no usa la API, ni archivos externos, ni la
-  libreria de componentes, para que se vea aunque la web o la API esten caidas.
-  La usan Astro (src/pages/500.astro) y nginx (502, 503 y 504, ver minimafm-api/deploy/nginx.conf).
-  Los datos de contacto y la direccion del directo estan escritos aqui: al cambiarlos en el panel,
-  actualizalos tambien en este archivo.
+  Mínima FM's 500 error page. It is SELF-CONTAINED: it uses neither the API, nor external files, nor the
+  component library, so it shows even if the website or the API are down.
+  Used by Astro (src/pages/500.astro) and nginx (502, 503 and 504, see minimafm-api/deploy/nginx.conf).
+  The contact details and the live stream address are written here: when they change in the panel,
+  update them in this file too.
 -->
 <html lang="es">
   <head>
@@ -15,14 +15,14 @@
     <meta name="theme-color" content="#f7f5f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151210" media="(prefers-color-scheme: dark)" />
     <script>
-      // Mismo tema que la web: el elegido por la persona o, si no, el del sistema
+      // Same theme as the website: the one the person chose or, if none, the system's
       try {
         var t = localStorage.getItem('dgonmej-ui-theme');
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
     </script>
     <style>
-      /* Paleta de Mínima FM (la misma de la web, del manual de identidad) */
+      /* Mínima FM palette (the same as the website, from the brand manual) */
       :root {
         --bg: #f7f5f2;
         --surface: #ffffff;
@@ -98,7 +98,7 @@
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
       }
-      /* "hidden" no funciona en SVG sin esto */
+      /* "hidden" doesn't work on SVG without this */
       [hidden] {
         display: none !important;
       }
@@ -138,7 +138,7 @@
         white-space: nowrap;
       }
 
-      /* Cabecera con el logo sobre placa clara, como la web */
+      /* Header with the logo on a light plate, like the website */
       header {
         padding-block: 14px;
       }
@@ -206,7 +206,7 @@
         margin-top: 24px;
       }
 
-      /* Botones: mismo degradado y gesto de pulsación que los de la web */
+      /* Buttons: same gradient and press effect as the website's */
       .btn {
         display: inline-flex;
         align-items: center;
@@ -238,7 +238,7 @@
         background: var(--tint);
       }
 
-      /* Tarjetas: escuchar mientras tanto y contacto */
+      /* Cards: listen in the meantime and contact */
       .cards {
         display: grid;
         gap: 16px;
@@ -341,7 +341,7 @@
         }
       }
 
-      /* Ilustración: colores del tema */
+      /* Illustration: theme colours */
       .art .shadow {
         fill: var(--text);
         opacity: 0.08;
@@ -428,7 +428,7 @@
         fill: var(--live);
       }
 
-      /* Movimiento suave solo si la persona no pide reducirlo */
+      /* Gentle motion only if the person doesn't ask to reduce it */
       @media (prefers-reduced-motion: no-preference) {
         .art .noise {
           animation: flicker 0.5s steps(2) infinite;
@@ -515,7 +515,7 @@
 
   <ellipse class="shadow" cx="280" cy="348" rx="236" ry="10"/>
 
-  <!-- Antena torcida -->
+  <!-- Bent antenna -->
   <g class="mast"><line x1="404.0" y1="216" x2="382.0" y2="88.0"/><line x1="444.0" y1="216" x2="394.0" y2="88.0"/><line x1="404.0" y1="216.0" x2="431.5" y2="184.0"/><line x1="431.5" y1="184.0" x2="393.0" y2="152.0"/><line x1="393.0" y1="152.0" x2="406.5" y2="120.0"/><line x1="406.5" y1="120.0" x2="382.0" y2="88.0"/><line x1="398.5" y1="184.0" x2="431.5" y2="184.0"/><line x1="393.0" y1="152.0" x2="419.0" y2="152.0"/><line x1="387.5" y1="120.0" x2="406.5" y2="120.0"/></g>
   <rect class="base" x="394" y="212" width="62" height="8" rx="3"/>
   <path class="mast-top" d="M388.0 88 L366 62 L338 74"/>
@@ -525,7 +525,7 @@
     <path class="w1" d="M369.8 40.3 A22 22 0 0 1 387.7 58.2"/><path class="w2" d="M372.9 22.6 A40 40 0 0 1 405.4 55.1"/><path class="w3" d="M376.1 4.9 A58 58 0 0 1 423.1 51.9"/>
   </g>
 
-  <!-- Aparato -->
+  <!-- Radio set -->
   <rect class="device" x="70" y="222" width="420" height="116" rx="18"/>
   <rect class="stripe" x="70" y="222" width="420" height="8" rx="4"/>
   <rect class="screen" x="94" y="242" width="372" height="48" rx="10"/>
@@ -594,7 +594,7 @@
     </footer>
 
     <script>
-      // Reproductor mínimo para el directo: no depende de nada de nuestro servidor
+      // Minimal player for the live stream: it depends on nothing from our server
       (function () {
         var STREAM = 'https://stream-176.zeno.fm/fjmbxsddqv1uv';
         var btn = document.getElementById('play');
@@ -644,7 +644,7 @@
 
         btn.addEventListener('click', function () {
           if (audio) return stop();
-          // Cada vez se abre una conexión nueva para volver al directo y no a lo que quedó en memoria
+          // A new connection is opened every time to go back to the live stream and not to what was left in memory
           audio = new Audio(STREAM);
           show('loading');
           audio.addEventListener('playing', function () {
@@ -652,7 +652,7 @@
             show('playing');
           });
           audio.addEventListener('error', fail);
-          // Si el directo no responde en 12 segundos, se avisa en lugar de quedarse esperando
+          // If the live stream doesn't respond within 12 seconds, it says so instead of waiting forever
           timer = setTimeout(fail, 12000);
           audio.play().catch(fail);
         });

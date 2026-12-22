@@ -5,13 +5,13 @@ import { getRadio } from '../lib/api';
 
 const radio = await getRadio();
 
-// Portada del reproductor (tambien la usan los controles del sistema en el movil)
+// Player artwork (the system's media controls on mobile use it too)
 const artwork = await getImage({ src: logo, width: 500, format: 'png' });
 ---
 
 <!--
-  Reproductor fijo abajo. transition:persist lo mantiene vivo al navegar entre paginas,
-  asi que la radio no se corta. El subtitulo muestra lo que suena ahora (/api/now).
+  Player fixed at the bottom. transition:persist keeps it alive when navigating between pages,
+  so the radio doesn't cut out. The subtitle shows what's playing now (/api/now).
 -->
 <div class="player-bar" transition:persist="player">
   <dgonmej-ui-audio-player
@@ -32,7 +32,7 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
   import type { Now } from '../contract/types';
 
   type SleepOption = { label: string; minutes?: number; until?: number };
-  // Debajo del nombre: el directo, la canción que suena o, si la emisión no responde, el programa de la parrilla
+  // Below the name: the live show, the song playing or, if the stream doesn't respond, the scheduled programme
   const player = document.getElementById('player') as HTMLElement & { subheading: string; sleepOptions: SleepOption[] };
   let nowPlaying: Now | null = null;
 
@@ -41,7 +41,7 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
     return h * 60 + m;
   };
 
-  // Temporizador de apagado (RAD-13): 15, 30 o 60 minutos y, si hay un programa en antena, al acabar
+  // Sleep timer (RAD-13): 15, 30 or 60 minutes and, if a programme is on air, when it ends
   const sleepOptions = (current: ReturnType<typeof onAirNow>['current']): SleepOption[] => {
     const fixed = [15, 30, 60].map((n) => ({ label: `En ${n} minutos`, minutes: n }));
     if (!current) return fixed;
@@ -72,7 +72,7 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
   };
 
   render();
-  // Alto real del reproductor (cambia con el ancho y los textos), para que el aviso de cookies flote encima
+  // Actual height of the player (it changes with the width and the texts), so the cookie notice floats above it
   const bar = document.querySelector<HTMLElement>('.player-bar');
   if (bar) new ResizeObserver(() => document.documentElement.style.setProperty('--site-player-height', `${Math.ceil(bar.offsetHeight)}px`)).observe(bar);
 
@@ -91,7 +91,7 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
     transform: translateX(-50%);
   }
 
-  /* Material de vidrio sobre el reproductor compacto */
+  /* Glass material on the compact player */
   .player-bar dgonmej-ui-audio-player::part(player) {
     border: 1px solid var(--ui-material-border);
     background: var(--ui-material-bg);

@@ -3,9 +3,9 @@ import node from '@astrojs/node';
 import { request } from 'node:http';
 
 /*
- * La web se genera en el servidor en cada visita, con los datos de la API de Minima FM
- * (API_URL, por defecto http://localhost:3000). Asi lo publicado en el panel sale al momento.
- * SITE: direccion publica de la web (para enlaces canonicos y redes sociales).
+ * The website is rendered on the server on every visit, with data from the Mínima FM API
+ * (API_URL, by default http://localhost:3000), so whatever is published in the panel shows at once.
+ * SITE: public address of the website (for canonical links and social networks).
  */
 export default defineConfig({
   site: process.env.SITE ?? 'http://localhost:8080',
@@ -13,27 +13,27 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  // /legal/ no tiene página propia (DG-68): lleva al aviso legal
+  // /legal/ has no page of its own (DG-68): it leads to the legal notice
   redirects: { '/legal': '/legal/aviso-legal/' },
   security: { checkOrigin: true },
-  // Solo al desarrollar: el formulario de «Anúnciate» envía a /api/messages (RAD-21), que en el servidor
-  // es la API en el mismo dominio (nginx); aquí se reenvía a la API local
+  // Development only: the «Anúnciate» form posts to /api/messages (RAD-21), which on the server
+  // is the API on the same domain (nginx); here it is proxied to the local API
   vite: { plugins: [devApiProxy()] },
 });
 
-/** Reenvía /api/* a la API local mientras se desarrolla (en producción lo hace nginx) */
+/** Proxies /api/* to the local API during development (in production nginx does it) */
 function devApiProxy() {
   const target = (process.env.API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
   return {
     name: 'minimafm-dev-api-proxy',
     apply: 'serve',
     enforce: 'post',
-    // Delante de todo, y después de que Astro ponga los suyos: si no, su comprobación de la barra final
-    // (trailingSlash) respondería 404
+    // In front of everything, and after Astro adds its own: otherwise its trailing slash check
+    // (trailingSlash) would answer 404
     configureServer: (server) => () => {
       server.middlewares.stack.unshift({
         route: '/api',
-        // Con la cabecera Host original, como hace nginx: la API ve la petición como del mismo origen
+        // With the original Host header, as nginx does: the API sees the request as same-origin
         handle: (req, res) => {
           const upstream = request(new URL(`/api${req.url}`, target), { method: req.method, headers: req.headers }, (answer) => {
             res.writeHead(answer.statusCode ?? 502, answer.headers);

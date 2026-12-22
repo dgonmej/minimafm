@@ -2,7 +2,7 @@
 import NewsArchive from '../../../components/NewsArchive.astro';
 import { archivePath, newsPage, pageNumber } from '../../../lib/news';
 
-// La 1 es la portada (/noticias/); una página que no existe, 404
+// Page 1 is the front page (/noticias/); a page that doesn't exist, 404
 const page = pageNumber(Astro.params.n);
 if (page === 1) return Astro.redirect(archivePath(1), 301);
 if (!(page > 1)) return Astro.rewrite('/404/');

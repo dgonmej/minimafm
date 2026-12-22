@@ -7,16 +7,16 @@ const dayOfMonthFormat = new Intl.DateTimeFormat('es-ES', { day: 'numeric', time
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "sábado, 19 de diciembre de 2026" -> con mayuscula inicial */
+/** "sábado, 19 de diciembre de 2026" -> with an initial capital */
 export const formatLongDate = (d: Date) => capitalize(longDateFormat.format(d));
 /** "19 de diciembre de 2026" */
 export const formatDate = (d: Date) => shortDateFormat.format(d);
-/** Para el bloque de fecha de los eventos: { dia: '19', mes: 'dic' } */
+/** For the events' date block: { dia: '19', mes: 'dic' } */
 export const dateParts = (d: Date) => ({ day: dayOfMonthFormat.format(d), month: shortMonthFormat.format(d).replace('.', '') });
-/** Fecha ISO (AAAA-MM-DD) para el atributo datetime */
+/** ISO date (YYYY-MM-DD) for the datetime attribute */
 export const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Dias de una franja en lenguaje natural: "De lunes a viernes", "Lunes, miércoles y viernes" */
+/** Days of a time slot in natural language: "De lunes a viernes", "Lunes, miércoles y viernes" */
 export function describeDays(days: number[]) {
   const sorted = [...days].sort((a, b) => a - b);
   const consecutive = sorted.every((d, i) => i === 0 || d === sorted[i - 1] + 1);
@@ -30,7 +30,7 @@ export function describeDays(days: number[]) {
 /** "De lunes a viernes, de 07:00 a 10:00" */
 export const describeSlot = (f: Slot) => `${describeDays(f.days)}, de ${f.start} a ${f.end}`;
 
-/** Icono (de Icon.astro) para cada categoria de evento */
+/** Icon (from Icon.astro) for each event category */
 export const EVENT_ICONS = {
   Fiestas: 'party-popper',
   Música: 'headphones',
@@ -43,7 +43,7 @@ export const EVENT_ICONS = {
   Cultura: 'landmark',
 } as const;
 
-/** Icono para cada categoria de programa */
+/** Icon for each programme category */
 export const PROGRAM_ICONS = {
   Actualidad: 'newspaper',
   Música: 'headphones',
@@ -52,7 +52,7 @@ export const PROGRAM_ICONS = {
   Comunidad: 'users',
 } as const;
 
-/** Tono de color (clase .tone-* de global.css) para cada categoria de programa */
+/** Colour tone (.tone-* class in global.css) for each programme category */
 export const PROGRAM_TONES = {
   Actualidad: 'tone-indigo',
   Música: 'tone-sunset',

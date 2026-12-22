@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL;
 
 const [radio, programs, history, staff] = await Promise.all([getRadio(), getPrograms(), getHistory(), getTeam()]);
 
-// Presentadores sacados de la parrilla, con sus programas
+// Hosts taken from the schedule, with their programmes
 const hosts = [...new Set(programs.map((p) => p.host))]
   .filter((n) => n !== 'Equipo de redacción')
   .map((name) => ({
@@ -16,14 +16,14 @@ const hosts = [...new Set(programs.map((p) => p.host))]
     programs: programs.filter((p) => p.host === name),
   }));
 
-// Posicion del 97.9 en el dial de FM (87,5 a 108 MHz)
+// Position of 97.9 on the FM dial (87.5 to 108 MHz)
 const dialPosition = ((Number(radio.frequency) - 87.5) / (108 - 87.5)) * 100;
 const DIAL_MARKS = [88, 92, 96, 100, 104, 108];
 const digits = (n: string) => n.replace(/\s/g, '');
 ---
 
 <Layout title="La Radio" description="Quiénes somos: la historia, el equipo y cómo escuchar Mínima FM en el Valle de Güímar.">
-  <!-- Apertura: declaracion y dial de FM -->
+  <!-- Opening: statement and FM dial -->
   <section class="container intro">
     <p class="eyebrow">La Radio</p>
     <h1>Una radio pequeña para un valle con mucho que contar.</h1>
@@ -42,7 +42,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </div>
   </section>
 
-  <!-- Historia: recorrido horizontal por los anos -->
+  <!-- History: horizontal journey through the years -->
   <section class="history" aria-labelledby="history-title">
     <div class="container">
       <h2 id="history-title" class="title">Nuestra historia</h2>
@@ -60,7 +60,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </ol>
   </section>
 
-  <!-- Equipo -->
+  <!-- Team -->
   <section class="container team-section" aria-labelledby="team-title">
     <div class="team-head">
       <h2 id="team-title" class="title">Quién hace la radio</h2>
@@ -95,7 +95,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </ul>
   </section>
 
-  <!-- Como escucharnos -->
+  <!-- How to listen -->
   <section class="container listen" aria-labelledby="listen-title">
     <h2 id="listen-title" class="title">Cómo escucharnos</h2>
     <div class="ways">
@@ -120,7 +120,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </div>
   </section>
 
-  <!-- Visitanos -->
+  <!-- Visit us -->
   <section class="container visit" aria-labelledby="visit-title">
     <div>
       <h2 id="visit-title" class="title">Ven a vernos</h2>
@@ -138,7 +138,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
 </Layout>
 
 <script>
-  // "Escuchar ahora" controla el reproductor fijo de abajo
+  // "Escuchar ahora" controls the fixed player at the bottom
   const setup = () => {
     const button = document.getElementById('listen-here');
     const player = document.getElementById('player') as (HTMLElement & { toggle: () => void }) | null;
@@ -176,7 +176,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     line-height: 1.1;
   }
 
-  /* ---------- Apertura ---------- */
+  /* ---------- Opening ---------- */
   .intro {
     padding-block: calc(var(--ui-space-8) * 1.5) var(--ui-space-8);
   }
@@ -205,7 +205,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     line-height: 1.5;
   }
 
-  /* Dial de FM: escala con marcas y la aguja en el 97.9 */
+  /* FM dial: scale with ticks and the needle at 97.9 */
   .dial {
     position: relative;
     height: 96px;
@@ -260,7 +260,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     white-space: nowrap;
   }
 
-  /* ---------- Historia ---------- */
+  /* ---------- History ---------- */
   .history {
     padding-block: var(--ui-space-8);
     background: var(--ui-color-surface);
@@ -291,7 +291,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     scroll-snap-align: start;
   }
 
-  /* Punto sobre la linea del tiempo */
+  /* Dot on the timeline */
   .years li::before {
     content: '';
     position: absolute;
@@ -324,7 +324,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     color: var(--ui-color-text-muted);
   }
 
-  /* ---------- Equipo ---------- */
+  /* ---------- Team ---------- */
   .team-section {
     padding-block: calc(var(--ui-space-8) * 1.5) var(--ui-space-8);
   }
@@ -372,7 +372,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     }
   }
 
-  /* ---------- Como escucharnos ---------- */
+  /* ---------- How to listen ---------- */
   .listen {
     padding-block: var(--ui-space-8);
   }
@@ -422,7 +422,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     margin-top: var(--ui-space-3);
   }
 
-  /* ---------- Visitanos ---------- */
+  /* ---------- Visit us ---------- */
   .visit {
     display: grid;
     gap: var(--ui-space-6);

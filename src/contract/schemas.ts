@@ -1,7 +1,7 @@
 // Copia de minimafm-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en minimafm-api.
 /*
- * Cómo se valida lo que llega del panel para cada contenido y para la emisora (zod). Lo usa la API
- * (resources.ts) y de aquí salen los tipos del panel y de la web (types.ts). Parte del contrato (ver README.md).
+ * How what comes from the panel is validated for each content type and for the station (zod). Used by the API
+ * (resources.ts), and the panel and website types come from here (types.ts). Part of the contract (see README.md).
  */
 import { z } from 'zod';
 import { eventCategories, newsCategories, programCategories, formatIcons, socialNetworks } from './catalogs.ts';
@@ -15,13 +15,13 @@ const slug = z
   .max(80);
 const position = z.number().int().default(0);
 const published = z.boolean().default(true);
-/** Publicación programada (RAD-18): fecha y hora ISO con zona; vacía, se publica al guardar */
+/** Scheduled publishing (RAD-18): ISO date and time with zone; empty, it is published on saving */
 const publishAt = z.iso.datetime({ offset: true, message: 'Fecha y hora no válidas' }).nullable().default(null);
-/** De dónde sale la información, si no es propia (RAD-82 y RAD-81): nombre y enlace */
+/** Where the information comes from, if it is not our own (RAD-82 and RAD-81): name and link */
 const source = z.string().trim().max(120, 'Máximo 120 caracteres').default('');
 const sourceUrl = z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Dirección web no válida' }).max(500, 'Máximo 500 caracteres')]).default('');
 
-/** Imagen de un contenido, tal como la envía el panel: la ya subida y su texto alternativo */
+/** A content's image, as the panel sends it: the already uploaded one and its alt text */
 export const image = z
   .object({
     id: z.string().regex(/^[a-f0-9]{24}$/, 'Imagen no válida'),
@@ -34,7 +34,7 @@ export const image = z
   .nullable()
   .default(null);
 
-/** Horario semanal de un programa: días (0 lunes … 6 domingo) y horas HH:MM */
+/** A show's weekly schedule: days (0 Monday … 6 Sunday) and HH:MM times */
 export const slot = z
   .object({
     days: z.array(z.number().int().min(0).max(6)).min(1, 'Elige al menos un día'),
@@ -43,7 +43,7 @@ export const slot = z
   })
   .refine((f) => f.start < f.end, { message: 'La hora de fin debe ser posterior a la de inicio', path: ['end'] });
 
-/** Un esquema por contenido, con el nombre que lleva en la URL (/api/{nombre}) */
+/** One schema per content type, with the name it has in the URL (/api/{name}) */
 export const schemas = {
   programs: z.object({
     id: slug.optional(),
@@ -51,13 +51,13 @@ export const schemas = {
     host: text(120),
     category: z.enum(programCategories),
     description: text(2000),
-    /** Texto largo de su página, en Markdown (RAD-78) */
+    /** Long text of its page, in Markdown (RAD-78) */
     body: z.string().max(20000).default(''),
-    /** Presentación de quien lo conduce (RAD-78) */
+    /** Introduction of whoever hosts it (RAD-78) */
     hostBio: z.string().trim().max(600).default(''),
     sections: z.array(text(120)).max(10),
     slots: z.array(slot).min(1, 'Añade al menos un horario'),
-    /** Lista de música del AutoDJ durante su horario (RAD-56); sin lista, suena la de por defecto */
+    /** AutoDJ playlist during its time slot (RAD-56); without one, the default plays */
     playlistId: z.number().int().positive().nullable().default(null),
     position,
     image,
@@ -72,7 +72,7 @@ export const schemas = {
     category: z.enum(eventCategories),
     summary: text(400),
     body: z.string().max(20000).default(''),
-    /** De dónde sale la información (RAD-82): nombre y enlace. Vacíos, es propia */
+    /** Where the information comes from (RAD-82): name and link. Empty, it is our own */
     source,
     sourceUrl,
     image,
@@ -87,7 +87,7 @@ export const schemas = {
     author: text(120),
     summary: text(400),
     body: z.string().max(40000).default(''),
-    /** De dónde sale la noticia (RAD-81), como en los eventos */
+    /** Where the news item comes from (RAD-81), as in events */
     source,
     sourceUrl,
     image,
@@ -124,19 +124,19 @@ export const schemas = {
   }),
 };
 
-/** Lo que suena ahora en la emisión (/api/now) */
+/** What is playing now on the broadcast (/api/now) */
 export const nowSchema = z.object({
-  /** La emisión funciona: si es false, el resto no dice nada */
+  /** The broadcast is working: if false, the rest says nothing */
   streaming: z.boolean(),
-  /** Hay un locutor conectado en directo */
+  /** A host is connected live */
   live: z.boolean(),
-  /** Nombre de quien está en directo (su cuenta del panel), si lo hay */
+  /** Name of whoever is live (their panel account), if anyone */
   speaker: z.string().nullable(),
   title: z.string().nullable(),
   artist: z.string().nullable(),
 });
 
-/** Datos de la emisora (una sola fila) */
+/** Station data (a single row) */
 export const radioSchema = z.object({
   name: text(80),
   frequency: text(10),
@@ -154,9 +154,9 @@ export const radioSchema = z.object({
     .default([]),
 });
 
-// ---------- Emisión: biblioteca de música y listas (RAD-55) ----------
+// ---------- Broadcast: music library and playlists (RAD-55) ----------
 
-/** Lo que se puede corregir de una canción ya subida */
+/** What can be corrected on an already uploaded song */
 export const songSchema = z.object({
   title: text(200),
   artist: z.string().trim().max(200, 'Máximo 200 caracteres').default(''),
@@ -165,7 +165,7 @@ export const songSchema = z.object({
 
 export const playlistModes = ['shuffle', 'ordered'] as const;
 
-/** Una lista: su nombre, si suena en orden o al azar, y sus canciones (ids) en orden */
+/** A playlist: its name, whether it plays in order or shuffled, and its songs (ids) in order */
 export const playlistSchema = z.object({
   name: text(80),
   mode: z.enum(playlistModes, 'Elige un modo').default('shuffle'),
@@ -178,7 +178,7 @@ export const playlistSchema = z.object({
 
 const playlistId = z.number().int().positive().nullable().default(null);
 
-/** Qué suena: la lista del AutoDJ, la de cuñas (cada cuántas canciones) y la de reserva */
+/** What plays: the AutoDJ playlist, the jingles one (every how many songs) and the fallback one */
 export const broadcastSchema = z.object({
   playlistId: playlistId,
   adsPlaylistId: playlistId,
@@ -186,11 +186,11 @@ export const broadcastSchema = z.object({
   fallbackPlaylistId: playlistId,
 });
 
-// ---------- Mensajes de la web (RAD-21) ----------
+// ---------- Website messages (RAD-21) ----------
 
 const optional = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`).default('');
 
-/** Mensaje del formulario de la web (POST /api/messages) */
+/** Message from the website form (POST /api/messages) */
 export const messageSchema = z
   .object({
     name: text(120),

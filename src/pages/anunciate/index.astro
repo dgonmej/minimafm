@@ -34,7 +34,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     </div>
   </header>
 
-  <!-- Tarifario por franjas, como el de una emisora -->
+  <!-- Rate card by time slot, like a station's -->
   <section class="container rates" aria-labelledby="rates-title">
     <div class="rates-head">
       <h2 id="rates-title" class="title">Tarifas por cuña</h2>
@@ -77,7 +77,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     </div>
   </section>
 
-  <!-- Otros formatos -->
+  <!-- Other formats -->
   <section class="container formats-section" aria-labelledby="formats-title">
     <h2 id="formats-title" class="title">Otros formatos</h2>
     <ul class="formats">
@@ -101,7 +101,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     </ul>
   </section>
 
-  <!-- Como funciona -->
+  <!-- How it works -->
   <section class="steps-section" aria-labelledby="steps-title">
     <div class="container">
       <h2 id="steps-title" class="title">Cómo funciona</h2>
@@ -119,7 +119,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     </div>
   </section>
 
-  <!-- Contacto -->
+  <!-- Contact -->
   <section class="container contact" id="contacto" aria-labelledby="contact-title">
     <div class="contact-text">
       <h2 id="contact-title" class="title">Pide tu presupuesto</h2>
@@ -150,7 +150,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
           rows="4"
           required
         ></dgonmej-ui-textarea>
-        <!-- Contra el spam (RAD-21): campo que una persona no ve ni rellena -->
+        <!-- Against spam (RAD-21): a field a person neither sees nor fills in -->
         <div class="trap" aria-hidden="true">
           <label for="ad-web">No rellenes este campo</label>
           <input id="ad-web" name="web" type="text" tabindex="-1" autocomplete="off" />
@@ -172,8 +172,8 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
 </Layout>
 
 <script>
-  // El formulario envía el mensaje a la bandeja del panel (RAD-21). Contra el spam, va también cuándo se
-  // abrió el formulario y un campo trampa que una persona deja vacío.
+  // The form sends the message to the panel's inbox (RAD-21). Against spam, it also sends when the form
+  // was opened and a honeypot field that a person leaves empty.
   type Field = HTMLElement & { value: string; error: string; options?: unknown; focus: () => void };
 
   const setup = () => {
@@ -241,7 +241,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
           return;
         }
         const data = await res.json().catch(() => ({}));
-        // Errores de un campo, en su campo; el resto, encima del botón
+        // A field's errors, on its field; the rest, above the button
         const errors: Record<string, string> = data.fields ?? {};
         for (const [name, message] of Object.entries(errors)) {
           const field = form.querySelector(`[name="${name}"]`) as Field | null;
@@ -257,7 +257,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
       }
     };
 
-    // El aviso de error desaparece en cuanto se empieza a escribir
+    // The error message disappears as soon as typing starts
     form.addEventListener('ui-input', (e) => {
       const field = e.target as Field;
       if (field.error) field.error = '';
@@ -289,7 +289,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     line-height: 1.1;
   }
 
-  /* ---------- Cabecera ---------- */
+  /* ---------- Header ---------- */
   .head {
     padding-block: calc(var(--ui-space-8) * 1.5) var(--ui-space-8);
   }
@@ -325,7 +325,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     margin-top: var(--ui-space-6);
   }
 
-  /* ---------- Tarifario ---------- */
+  /* ---------- Rate card ---------- */
   .rates {
     padding-block: var(--ui-space-8);
   }
@@ -352,7 +352,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
       var(--ui-shadow-sm);
   }
 
-  /* Franja de color del logo arriba del tarifario */
+  /* Logo colour strip above the rate card */
   .rate-card::before {
     content: '';
     display: block;
@@ -443,7 +443,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     color: var(--ui-color-primary-text);
   }
 
-  /* ---------- Formatos ---------- */
+  /* ---------- Formats ---------- */
   .formats-section {
     padding-block: var(--ui-space-8);
   }
@@ -519,7 +519,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     }
   }
 
-  /* ---------- Pasos ---------- */
+  /* ---------- Steps ---------- */
   .steps-section {
     margin-block: var(--ui-space-8);
     padding-block: var(--ui-space-8);
@@ -566,7 +566,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     color: var(--ui-color-text-muted);
   }
 
-  /* ---------- Contacto ---------- */
+  /* ---------- Contact ---------- */
   .contact {
     display: grid;
     gap: var(--ui-space-8);
@@ -642,7 +642,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     display: none !important;
   }
 
-  /* Campo trampa: fuera de la vista, sin display:none (algunos programas de spam se lo saltan) */
+  /* Honeypot field: out of sight, without display:none (some spam bots skip those) */
   .trap {
     position: absolute;
     left: -10000px;

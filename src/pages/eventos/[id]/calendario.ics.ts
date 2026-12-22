@@ -1,4 +1,4 @@
-// Archivo de calendario de un evento (/eventos/<id>/calendario.ics, RAD-14): Apple, Outlook y casi todos
+// Calendar file for an event (/eventos/<id>/calendario.ics, RAD-14): Apple, Outlook and almost all others
 import type { APIContext } from 'astro';
 import { getEvent, getRadio } from '../../../lib/api';
 import { ics } from '../../../lib/calendar';

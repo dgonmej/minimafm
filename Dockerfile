@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
-# Web de Minima FM (Astro en modo servidor). Se construye desde el docker-compose.yml de
-# minimafm-api; dgonmej-ui se instala desde npm.
+# Mínima FM website (Astro in server mode). Built from minimafm-api's docker-compose.yml;
+# dgonmej-ui is installed from npm.
 
 FROM node:24-alpine AS build
-# Direccion publica de la web: Astro la usa al compilar (enlaces canonicos y redes sociales)
+# Public address of the website: Astro uses it at build time (canonical links and social networks)
 ARG SITE=http://localhost:8080
 ENV SITE=$SITE
 WORKDIR /src/minimafm

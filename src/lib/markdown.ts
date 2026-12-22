@@ -1,7 +1,7 @@
 /*
- * Markdown del contenido (cuerpo de noticias, eventos y paginas) a HTML.
- * El HTML escrito a mano se muestra como texto y solo se permiten enlaces http(s), mailto y tel:
- * aunque lo escriba alguien del equipo, una cuenta robada no puede meter codigo en la web.
+ * Content Markdown (body of news, events and pages) to HTML.
+ * Hand-written HTML is shown as text and only http(s), mailto and tel links are allowed:
+ * even though it is written by someone on the team, a stolen account can't inject code into the website.
  */
 import { Marked, type Tokens } from 'marked';
 

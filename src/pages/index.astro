@@ -13,7 +13,7 @@ const [radio, programs, allEvents, allNews] = await Promise.all([getRadio(), get
 const base = import.meta.env.BASE_URL;
 const today = new Date(new Date().toDateString());
 
-// Proximos eventos
+// Upcoming events
 const events = allEvents
   .filter((e) => e.data.date >= today)
   .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
@@ -23,7 +23,7 @@ const [featured, ...others] = allNews
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
-// Cuatro programas destacados: los de esta lista y, si falta alguno, los primeros del resto
+// Four featured programmes: those in this list and, if any is missing, the first of the rest
 const preferred = ['buenos-dias-valle', 'raices', 'voces-del-valle', 'sabado-de-parranda'];
 const highlighted = [
   ...preferred.map((id) => programs.find((p) => p.id === id)).filter((p) => p !== undefined),
@@ -36,7 +36,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
 <Layout>
   <Hero />
 
-  <!-- Hoy en la radio -->
+  <!-- Today on the radio -->
   <section class="section container" aria-labelledby="today-title">
     <div class="today">
       <div>
@@ -66,7 +66,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </div>
   </section>
 
-  <!-- Programas -->
+  <!-- Programmes -->
   <section class="section container" aria-labelledby="programs-title">
     <div class="section-head">
       <div>
@@ -80,7 +80,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </ul>
   </section>
 
-  <!-- Eventos -->
+  <!-- Events -->
   <section class="section container" aria-labelledby="events-title">
     <div class="section-head">
       <div>
@@ -94,7 +94,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </ul>
   </section>
 
-  <!-- Noticias -->
+  <!-- News -->
   <section class="section container" aria-labelledby="news-title">
     <div class="section-head">
       <div>
@@ -115,7 +115,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
 <style>
   .today {
     display: grid;
-    /* La columna se ajusta al ancho disponible, no al boton mas largo */
+    /* The column fits the available width, not the longest button */
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ui-space-6);
     align-items: start;
@@ -127,7 +127,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     }
   }
 
-  /* Tarjeta para participar, con el degradado del logo de fondo muy suave */
+  /* Card for taking part, with a very soft logo gradient in the background */
   .join {
     display: grid;
     gap: var(--ui-space-3);
@@ -172,7 +172,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     margin-top: var(--ui-space-2);
   }
 
-  /* En pantallas muy estrechas el texto de los botones puede partirse */
+  /* On very narrow screens the button text may wrap */
   @media (max-width: 374px) {
     .join-actions dgonmej-ui-button::part(control) {
       white-space: normal;

@@ -38,7 +38,7 @@ const categories = [...new Set(programs.map((p) => p.category))];
   import { onAirNow, scheduleFromPage } from '../../lib/schedule';
 
   const setup = () => {
-    // Marca "En antena" el programa que suena ahora
+    // Marks the programme playing now as "En antena"
     const { current } = onAirNow(scheduleFromPage());
     document.querySelectorAll<HTMLElement>('[data-program]').forEach((card) => {
       const badge = card.querySelector<HTMLElement>('.on-air');
@@ -53,7 +53,7 @@ const categories = [...new Set(programs.map((p) => p.category))];
     margin-bottom: var(--ui-space-6);
   }
 
-  /* Pocas fichas y anchas: una columna en movil y tablet, dos en escritorio */
+  /* Few, wide cards: one column on mobile and tablet, two on desktop */
   .programs {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -73,7 +73,7 @@ const categories = [...new Set(programs.map((p) => p.category))];
     display: none;
   }
 
-  /* Al llegar desde la parrilla (#programa), la ficha se resalta */
+  /* When arriving from the schedule (#programa), the card is highlighted */
   .programs :global(dgonmej-ui-card:target)::part(card) {
     box-shadow:
       inset 0 0 0 2px var(--ui-color-primary),

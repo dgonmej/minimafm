@@ -1,8 +1,8 @@
-# Despliega la web de Mínima FM en el servidor, a mano: pestaña Actions, «Deploy», «Run workflow» (RAD-66).
-# Solo el último commit de main y con «Check» en verde. El servidor hace el resto, sin tocar la emisión:
-# deploy/radio-deploy/README.md en minimafm-api.
-# Secretos del repo: DEPLOY_SSH_KEY (clave solo para esto: no abre una terminal, solo lanza el script de
-# despliegue de la web), DEPLOY_HOST y DEPLOY_KNOWN_HOSTS.
+# Deploys the Mínima FM website to the server, by hand: Actions tab, «Deploy», «Run workflow» (RAD-66).
+# Only the latest commit on main, with «Check» green. The server does the rest, without touching the broadcast:
+# deploy/radio-deploy/README.md in minimafm-api.
+# Repo secrets: DEPLOY_SSH_KEY (a key just for this: it opens no shell, it only runs the website's deploy
+# script), DEPLOY_HOST and DEPLOY_KNOWN_HOSTS.
 name: Deploy
 
 on:
@@ -14,7 +14,7 @@ on:
         options: [desplegar, simulacro]
         default: desplegar
 
-# De uno en uno, y sin cancelar el que esté en marcha
+# One at a time, without cancelling the one in progress
 concurrency:
   group: desplegar
   cancel-in-progress: false
@@ -34,7 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # «Re-run jobs» repite el commit de entonces: sin esto, volvería a publicar una versión antigua
+          # «Re-run jobs» repeats the commit of that run: without this, it would publish an old version again
           latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           [ "$latest" = "$GITHUB_SHA" ] || { echo "::error::main ha cambiado: lanza «Deploy» de nuevo con «Run workflow»"; exit 1; }
           result=$(gh run list --workflow check.yml --branch main --event push --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')

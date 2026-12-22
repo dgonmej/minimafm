@@ -17,7 +17,7 @@ const telHref = (n: string) => n.replace(/\s/g, '');
   <div class="sunset" aria-hidden="true"></div>
   <div class="container grid">
     <div class="about">
-      <!-- Logo horizontal sin placa, sobre el mismo fondo del pie; en oscuro, con el morado aclarado -->
+      <!-- Horizontal logo without a plate, on the footer's own background; in dark, with the purple lightened -->
       <Image class="logo logo-light" src={logoLight} alt={`${radio.name} ${radio.frequency}, ${radio.slogan}`} width={720} />
       <Image class="logo logo-dark" src={logoDark} alt={`${radio.name} ${radio.frequency}, ${radio.slogan}`} width={720} />
       <p>{radio.description}</p>
@@ -79,7 +79,7 @@ const telHref = (n: string) => n.replace(/\s/g, '');
     box-shadow: inset 0 1px 0 var(--ui-color-separator);
   }
 
-  /* Franja con el degradado del logo */
+  /* Strip with the logo's gradient */
   .sunset {
     height: 4px;
     background: var(--brand-sunset);
@@ -170,7 +170,7 @@ const telHref = (n: string) => n.replace(/\s/g, '');
     color: var(--ui-color-primary-text);
   }
 
-  /* Selector de tema en el pie: solo en moviles muy estrechos, donde no cabe en la barra */
+  /* Theme switcher in the footer: only on very narrow phones, where it doesn't fit in the bar */
   .appearance {
     display: none;
     align-items: center;
@@ -193,7 +193,7 @@ const telHref = (n: string) => n.replace(/\s/g, '');
     align-items: center;
     justify-content: space-between;
     gap: var(--ui-space-3);
-    /* Abajo, hueco para el reproductor fijo: asi no tapa el pie y el fondo del pie llega al final */
+    /* Space at the bottom for the fixed player: so it doesn't cover the footer and the footer background reaches the end */
     padding-block: var(--ui-space-5) calc(var(--ui-space-5) + 88px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--ui-color-separator);
     color: var(--ui-color-text-muted);

@@ -1,7 +1,7 @@
 ---
 /*
- * Ficha ancha de un programa para la pagina de Programas: franja de color segun el tipo,
- * presentador, descripcion, secciones y horario. Si esta sonando, se marca "En antena".
+ * Wide card of a programme for the Programas page: colour strip by type,
+ * host, description, sections and schedule. If it's playing, it's marked "En antena".
  */
 import Icon from './Icon.astro';
 import { describeSlot, PROGRAM_ICONS, PROGRAM_TONES } from '../lib/format';
@@ -77,8 +77,8 @@ const programUrl = `${base}programas/${program.id}/`;
     }
   }
 
-  /* Franja de color segun el tipo de programa (colores del logo) */
-  /* Foto del programa en lugar del panel de color: llena el lateral (o una franja si va apilada) */
+  /* Colour strip by programme type (logo colours) */
+  /* Programme photo instead of the colour panel: it fills the side (or a strip when stacked) */
   .feature :global(.panel-photo) {
     height: 100%;
     min-height: 200px;
