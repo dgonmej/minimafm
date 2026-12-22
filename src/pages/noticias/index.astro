@@ -32,18 +32,18 @@ const url = (id: string) => `${base}noticias/${id}/`;
       lead && (
         <section class="front" aria-label="Portada">
           <article class="lead">
-            {lead.data.imagen && (
+            {lead.data.image && (
               <a class="photo-link" href={url(lead.id)} tabindex="-1" aria-hidden="true">
-                <Photo class="lead-photo" image={lead.data.imagen} priority sizes="(min-width: 1000px) 720px, 100vw" />
+                <Photo class="lead-photo" image={lead.data.image} priority sizes="(min-width: 1000px) 720px, 100vw" />
               </a>
             )}
-            <p class="kicker">{lead.data.categoria}</p>
+            <p class="kicker">{lead.data.category}</p>
             <h2>
-              <a href={url(lead.id)}>{lead.data.titulo}</a>
+              <a href={url(lead.id)}>{lead.data.title}</a>
             </h2>
-            <p class="lead-summary">{lead.data.resumen}</p>
+            <p class="lead-summary">{lead.data.summary}</p>
             <p class="byline">
-              {lead.data.autor}, <time datetime={iso(lead.data.fecha)}>{formatDate(lead.data.fecha)}</time>
+              {lead.data.author}, <time datetime={iso(lead.data.date)}>{formatDate(lead.data.date)}</time>
             </p>
           </article>
 
@@ -53,11 +53,11 @@ const url = (id: string) => `${base}noticias/${id}/`;
               <ol>
                 {latest.map((n) => (
                   <li>
-                    <p class="kicker small">{n.data.categoria}</p>
+                    <p class="kicker small">{n.data.category}</p>
                     <h3>
-                      <a href={url(n.id)}>{n.data.titulo}</a>
+                      <a href={url(n.id)}>{n.data.title}</a>
                     </h3>
-                    <time datetime={iso(n.data.fecha)}>{formatDate(n.data.fecha)}</time>
+                    <time datetime={iso(n.data.date)}>{formatDate(n.data.date)}</time>
                   </li>
                 ))}
               </ol>

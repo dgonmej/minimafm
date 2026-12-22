@@ -1,4 +1,4 @@
-// Copia de minimafm-api/api/src/contract: no se edita aquí, se actualiza con «npm run contrato» en minimafm-api.
+// Copia de minimafm-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en minimafm-api.
 /*
  * Listas cerradas que comparten la API, el panel y la web: categorías, redes, iconos, roles…
  * Sin dependencias, para poder usarse también en el navegador. Parte del contrato (ver README.md).
@@ -7,11 +7,11 @@
 export const roles = ['admin', 'editor'] as const;
 
 /** Redes sociales y plataformas de audio que se pueden enlazar desde la web */
-export const redesSociales = ['facebook', 'instagram', 'youtube', 'tiktok', 'x', 'threads', 'bluesky', 'spotify', 'ivoox', 'apple-podcasts', 'soundcloud', 'twitch'] as const;
-export type RedSocial = (typeof redesSociales)[number];
+export const socialNetworks = ['facebook', 'instagram', 'youtube', 'tiktok', 'x', 'threads', 'bluesky', 'spotify', 'ivoox', 'apple-podcasts', 'soundcloud', 'twitch'] as const;
+export type SocialNetwork = (typeof socialNetworks)[number];
 
 /** Nombre visible de cada red */
-export const nombresRedes = {
+export const networkNames = {
   facebook: 'Facebook',
   instagram: 'Instagram',
   youtube: 'YouTube',
@@ -24,12 +24,35 @@ export const nombresRedes = {
   'apple-podcasts': 'Apple Podcasts',
   soundcloud: 'SoundCloud',
   twitch: 'Twitch',
-} as const satisfies Record<RedSocial, string>;
+} as const satisfies Record<SocialNetwork, string>;
 
-export const categoriasPrograma = ['Actualidad', 'Música', 'Deportes', 'Tradición', 'Comunidad'] as const;
-export const categoriasEvento = ['Fiestas', 'Música', 'Mercado', 'Naturaleza', 'Solidario', 'Cultura', 'Deportes', 'Talleres', 'Religión'] as const;
-export const categoriasNoticia = ['La radio', 'Municipio', 'Deportes', 'Cultura', 'Solidaridad'] as const;
-export const iconosFormato = ['shopping-basket', 'mic', 'message-circle', 'party-popper'] as const;
+/** Categorías: el valor que guarda la API y, en categoryNames, el nombre que se ve en el panel y en la web */
+export const programCategories = ['current-affairs', 'music', 'sports', 'tradition', 'community'] as const;
+export const eventCategories = ['festivities', 'music', 'market', 'nature', 'charity', 'culture', 'sports', 'workshops', 'religion'] as const;
+export const newsCategories = ['station', 'town', 'sports', 'culture', 'solidarity'] as const;
+export type Category = (typeof programCategories)[number] | (typeof eventCategories)[number] | (typeof newsCategories)[number];
+
+export const categoryNames = {
+  'current-affairs': 'Actualidad',
+  music: 'Música',
+  sports: 'Deportes',
+  tradition: 'Tradición',
+  community: 'Comunidad',
+  festivities: 'Fiestas',
+  market: 'Mercado',
+  nature: 'Naturaleza',
+  charity: 'Solidario',
+  culture: 'Cultura',
+  workshops: 'Talleres',
+  religion: 'Religión',
+  station: 'La radio',
+  town: 'Municipio',
+  solidarity: 'Solidaridad',
+} as const satisfies Record<Category, string>;
+
+/** Nombre visible de una categoría (el propio valor si no se conoce) */
+export const categoryName = (value: string): string => (categoryNames as Record<string, string>)[value] ?? value;
+export const formatIcons = ['shopping-basket', 'mic', 'message-circle', 'party-popper'] as const;
 
 /** Anchos en los que se guarda cada imagen subida (/media/{id}-{ancho}.webp) */
-export const anchosImagen = [480, 960, 1600] as const;
+export const imageWidths = [480, 960, 1600] as const;

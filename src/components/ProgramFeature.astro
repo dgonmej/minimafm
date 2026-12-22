@@ -19,40 +19,40 @@ const programUrl = `${base}programas/${program.id}/`;
 
 <dgonmej-ui-card class="feature" id={program.id} layout="horizontal" data-program={program.id}>
   {
-    program.imagen ? (
-      <Photo slot="media" class="panel-photo" image={program.imagen} ratio="auto" sizes="(min-width: 900px) 400px, 100vw" />
+    program.image ? (
+      <Photo slot="media" class="panel-photo" image={program.image} ratio="auto" sizes="(min-width: 900px) 400px, 100vw" />
     ) : (
-      <div slot="media" class:list={['panel', PROGRAM_TONES[program.categoria]]} aria-hidden="true">
-        <Icon name={PROGRAM_ICONS[program.categoria]} size={56} />
+      <div slot="media" class:list={['panel', PROGRAM_TONES[program.category]]} aria-hidden="true">
+        <Icon name={PROGRAM_ICONS[program.category]} size={56} />
       </div>
     )
   }
 
   <div slot="header" class="host">
-    <dgonmej-ui-avatar size="md" name={program.presentador}></dgonmej-ui-avatar>
+    <dgonmej-ui-avatar size="md" name={program.host}></dgonmej-ui-avatar>
     <span>
       <span class="host-label">Presenta</span>
-      <strong>{program.presentador}</strong>
+      <strong>{program.host}</strong>
     </span>
     <dgonmej-ui-badge class="on-air" variant="danger" dot size="small" hidden>En antena</dgonmej-ui-badge>
   </div>
 
   <p class="category">
-    <Icon name={PROGRAM_ICONS[program.categoria]} size={16} />
-    {program.categoria}
+    <Icon name={PROGRAM_ICONS[program.category]} size={16} />
+    {program.category}
   </p>
-  <h2><a href={programUrl}>{program.nombre}</a></h2>
-  <p class="text">{program.descripcion}</p>
+  <h2><a href={programUrl}>{program.name}</a></h2>
+  <p class="text">{program.description}</p>
 
   <h3 class="sub">En el programa</h3>
   <div class="tags">
-    {program.secciones.map((s) => <dgonmej-ui-badge>{s}</dgonmej-ui-badge>)}
+    {program.sections.map((s) => <dgonmej-ui-badge>{s}</dgonmej-ui-badge>)}
   </div>
 
   <div slot="footer" class="footer">
     <ul class="slots">
       {
-        program.franjas.map((f) => (
+        program.slots.map((f) => (
           <li>
             <Icon name="clock" size={16} />
             {describeSlot(f)}

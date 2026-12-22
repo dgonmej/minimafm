@@ -18,9 +18,9 @@ const telHref = (n: string) => n.replace(/\s/g, '');
   <div class="container grid">
     <div class="about">
       <!-- Logo horizontal sin placa, sobre el mismo fondo del pie; en oscuro, con el morado aclarado -->
-      <Image class="logo logo-light" src={logoLight} alt={`${radio.nombre} ${radio.frecuencia}, ${radio.lema}`} width={720} />
-      <Image class="logo logo-dark" src={logoDark} alt={`${radio.nombre} ${radio.frecuencia}, ${radio.lema}`} width={720} />
-      <p>{radio.descripcion}</p>
+      <Image class="logo logo-light" src={logoLight} alt={`${radio.name} ${radio.frequency}, ${radio.slogan}`} width={720} />
+      <Image class="logo logo-dark" src={logoDark} alt={`${radio.name} ${radio.frequency}, ${radio.slogan}`} width={720} />
+      <p>{radio.description}</p>
     </div>
 
     <nav aria-label="Secciones del pie">
@@ -38,10 +38,10 @@ const telHref = (n: string) => n.replace(/\s/g, '');
     <div>
       <h2>Contacto</h2>
       <ul class="contact">
-        <li><Icon name="phone" size={16} /><a href={`tel:${telHref(radio.telefono)}`}>{radio.telefono}</a></li>
+        <li><Icon name="phone" size={16} /><a href={`tel:${telHref(radio.phone)}`}>{radio.phone}</a></li>
         <li><Icon name="message-circle" size={16} /><a href={`https://wa.me/34${telHref(radio.whatsapp)}`} rel="noopener noreferrer">WhatsApp {radio.whatsapp}</a></li>
-        <li><Icon name="mail" size={16} /><a href={`mailto:${radio.correo}`}>{radio.correo}</a></li>
-        <li><Icon name="map-pin" size={16} /><span>{radio.direccion}</span></li>
+        <li><Icon name="mail" size={16} /><a href={`mailto:${radio.email}`}>{radio.email}</a></li>
+        <li><Icon name="map-pin" size={16} /><span>{radio.address}</span></li>
       </ul>
     </div>
   </div>
@@ -53,7 +53,7 @@ const telHref = (n: string) => n.replace(/\s/g, '');
 
   <div class="container bottom">
     <div class="legal">
-      <p>© {year} {radio.nombre} {radio.frecuencia}. {radio.zona}.</p>
+      <p>© {year} {radio.name} {radio.frequency}. {radio.area}.</p>
       <nav aria-label="Información legal">
         <a href={`${base}legal/aviso-legal/`}>Aviso legal</a>
         <a href={`${base}legal/privacidad/`}>Privacidad</a>
@@ -62,9 +62,9 @@ const telHref = (n: string) => n.replace(/\s/g, '');
     </div>
     <p class="socials">
       {
-        radio.redes.map((link) => (
-          <a href={link.url} rel="noopener noreferrer" aria-label={link.nombre} title={link.nombre}>
-            <SocialIcon network={link.red} />
+        radio.socials.map((link) => (
+          <a href={link.url} rel="noopener noreferrer" aria-label={link.name} title={link.name}>
+            <SocialIcon network={link.network} />
           </a>
         ))
       }

@@ -9,15 +9,15 @@ const base = import.meta.env.BASE_URL;
 const [radio, programs, history, staff] = await Promise.all([getRadio(), getPrograms(), getHistory(), getTeam()]);
 
 // Presentadores sacados de la parrilla, con sus programas
-const hosts = [...new Set(programs.map((p) => p.presentador))]
+const hosts = [...new Set(programs.map((p) => p.host))]
   .filter((n) => n !== 'Equipo de redacción')
   .map((name) => ({
     name,
-    programs: programs.filter((p) => p.presentador === name),
+    programs: programs.filter((p) => p.host === name),
   }));
 
 // Posicion del 97.9 en el dial de FM (87,5 a 108 MHz)
-const dialPosition = ((Number(radio.frecuencia) - 87.5) / (108 - 87.5)) * 100;
+const dialPosition = ((Number(radio.frequency) - 87.5) / (108 - 87.5)) * 100;
 const DIAL_MARKS = [88, 92, 96, 100, 104, 108];
 const digits = (n: string) => n.replace(/\s/g, '');
 ---
@@ -32,12 +32,12 @@ const digits = (n: string) => n.replace(/\s/g, '');
       que pasa en Güímar, Arafo y Candelaria y ponemos la música que nos pedís.
     </p>
 
-    <div class="dial" role="img" aria-label={`Dial de FM sintonizado en el ${radio.frecuencia}`}>
+    <div class="dial" role="img" aria-label={`Dial de FM sintonizado en el ${radio.frequency}`}>
       <div class="scale">
         {DIAL_MARKS.map((m) => <span style={`left: ${((m - 87.5) / 20.5) * 100}%`}>{m}</span>)}
       </div>
       <div class="needle" style={`left: ${dialPosition}%`}>
-        <span>{radio.frecuencia}</span>
+        <span>{radio.frequency}</span>
       </div>
     </div>
   </section>
@@ -51,9 +51,9 @@ const digits = (n: string) => n.replace(/\s/g, '');
       {
         history.map((h) => (
           <li>
-            <span class="year">{h.anio}</span>
-            <h3>{h.titulo}</h3>
-            <p>{h.texto}</p>
+            <span class="year">{h.year}</span>
+            <h3>{h.title}</h3>
+            <p>{h.text}</p>
           </li>
         ))
       }
@@ -70,9 +70,9 @@ const digits = (n: string) => n.replace(/\s/g, '');
       {
         staff.map((p) => (
           <li>
-            <dgonmej-ui-avatar size="xl" name={p.nombre} src={p.imagen ? imageUrl(p.imagen, 480) : undefined}></dgonmej-ui-avatar>
-            <strong>{p.nombre}</strong>
-            <span>{p.papel}</span>
+            <dgonmej-ui-avatar size="xl" name={p.name} src={p.image ? imageUrl(p.image, 480) : undefined}></dgonmej-ui-avatar>
+            <strong>{p.name}</strong>
+            <span>{p.role}</span>
           </li>
         ))
       }
@@ -84,7 +84,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
             <span>
               {p.programs.map((pr, i) => (
                 <>
-                  <a href={`${base}programas/${pr.id}/`}>{pr.nombre}</a>
+                  <a href={`${base}programas/${pr.id}/`}>{pr.name}</a>
                   {i < p.programs.length - 1 ? ' y ' : ''}
                 </>
               ))}
@@ -101,7 +101,7 @@ const digits = (n: string) => n.replace(/\s/g, '');
     <div class="ways">
       <div class="way">
         <dgonmej-ui-icon name="radio" size="28"></dgonmej-ui-icon>
-        <h3>En el {radio.frecuencia} de la FM</h3>
+        <h3>En el {radio.frequency} de la FM</h3>
         <p>Desde Güímar, Arafo y Candelaria, y en buena parte de la costa entre El Tablero y Fasnia.</p>
       </div>
       <div class="way">
@@ -130,9 +130,9 @@ const digits = (n: string) => n.replace(/\s/g, '');
       </p>
     </div>
     <ul class="contact">
-      <li><Icon name="map-pin" /><span>{radio.direccion}</span></li>
-      <li><Icon name="phone" /><a href={`tel:${digits(radio.telefono)}`}>{radio.telefono}</a></li>
-      <li><Icon name="mail" /><a href={`mailto:${radio.correo}`}>{radio.correo}</a></li>
+      <li><Icon name="map-pin" /><span>{radio.address}</span></li>
+      <li><Icon name="phone" /><a href={`tel:${digits(radio.phone)}`}>{radio.phone}</a></li>
+      <li><Icon name="mail" /><a href={`mailto:${radio.email}`}>{radio.email}</a></li>
     </ul>
   </section>
 </Layout>

@@ -15,12 +15,12 @@ const today = new Date(new Date().toDateString());
 
 // Proximos eventos
 const events = allEvents
-  .filter((e) => e.data.fecha >= today)
-  .sort((a, b) => a.data.fecha.getTime() - b.data.fecha.getTime())
+  .filter((e) => e.data.date >= today)
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
   .slice(0, 3);
 
 const [featured, ...others] = allNews
-  .sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime())
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
 // Cuatro programas destacados: los de esta lista y, si falta alguno, los primeros del resto
@@ -58,8 +58,8 @@ const digits = (n: string) => n.replace(/\s/g, '');
           <dgonmej-ui-button variant="primary" block href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank">
             <Icon name="message-circle" />Escríbenos por WhatsApp
           </dgonmej-ui-button>
-          <dgonmej-ui-button variant="secondary" block href={`tel:${digits(radio.telefono)}`}>
-            <Icon name="phone" />Llama al {radio.telefono}
+          <dgonmej-ui-button variant="secondary" block href={`tel:${digits(radio.phone)}`}>
+            <Icon name="phone" />Llama al {radio.phone}
           </dgonmej-ui-button>
         </div>
       </aside>

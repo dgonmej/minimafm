@@ -8,7 +8,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import PlayerBar from '../components/PlayerBar.astro';
 import { getPrograms, getRadio } from '../lib/api';
-import { shareImageUrl, type Imagen } from '../lib/image';
+import { shareImageUrl, type Image } from '../lib/image';
 import { serializeJsonLd, stationData, type JsonLd } from '../lib/structured-data';
 import type { PreviewInfo } from '../lib/api';
 
@@ -16,7 +16,7 @@ interface Props {
   title?: string;
   description?: string;
   /** Foto de la página (p. ej. la de una noticia): se usa al compartir en lugar de la general */
-  image?: Imagen | null;
+  image?: Image | null;
   /** Noticia o evento: al compartir, og:type article con su fecha y sección (RAD-69) */
   article?: { published: Date; modified?: Date; section?: string };
   /** Datos estructurados propios de la página (RAD-77), además de los de la emisora */
@@ -28,13 +28,13 @@ interface Props {
 }
 
 const radio = await getRadio();
-const { title, description = radio.descripcion, image, article, structuredData, preview, card } = Astro.props;
+const { title, description = radio.description, image, article, structuredData, preview, card } = Astro.props;
 // Programas para calcular en el navegador lo que suena ahora (ver parrilla() en lib/schedule.ts)
-const scheduleData = (await getPrograms()).map(({ id, nombre, presentador, franjas }) => ({ id, nombre, presentador, franjas }));
-const fullTitle = title ? `${title} | ${radio.nombre} ${radio.frecuencia}` : `${radio.nombre} ${radio.frecuencia} | La voz del Valle`;
+const scheduleData = (await getPrograms()).map(({ id, name, host, slots }) => ({ id, name, host, slots }));
+const fullTitle = title ? `${title} | ${radio.name} ${radio.frequency}` : `${radio.name} ${radio.frequency} | La voz del Valle`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const siteName = `${radio.nombre} ${radio.frecuencia}`;
+const siteName = `${radio.name} ${radio.frequency}`;
 
 // Imagen al compartir (RAD-69): la de la página, recortada a 1200 x 630 por la API al subirla (JPEG, que lo
 // entienden todas las redes); sin foto, la tarjeta de ese evento o noticia (RAD-83) o la general (public/og.png).
@@ -43,12 +43,12 @@ const share = {
   type: image ? 'image/jpeg' : 'image/png',
   width: 1200,
   height: 630,
-  alt: image?.alt ?? (card && title ? `${title}, en ${siteName}` : `${siteName}, la radio del ${radio.zona}`),
+  alt: image?.alt ?? (card && title ? `${title}, en ${siteName}` : `${siteName}, la radio del ${radio.area}`),
 };
 const previewUntil = preview
-  ? preview.estado === 'programado' && preview.publicarEl
-    ? `Saldrá en la web el ${new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Atlantic/Canary' }).format(new Date(preview.publicarEl))}.`
-    : preview.estado === 'borrador'
+  ? preview.status === 'scheduled' && preview.publishAt
+    ? `Saldrá en la web el ${new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Atlantic/Canary' }).format(new Date(preview.publishAt))}.`
+    : preview.status === 'draft'
       ? 'Es un borrador: no se ve en la web hasta que lo publiques.'
       : 'Ya está publicado: así se ve en la web.'
   : '';
@@ -63,7 +63,7 @@ const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredD
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title={`Noticias de ${radio.nombre}`} href={new URL(`${base}/noticias/rss.xml`, Astro.site).href} />
+    <link rel="alternate" type="application/rss+xml" title={`Noticias de ${radio.name}`} href={new URL(`${base}/noticias/rss.xml`, Astro.site).href} />
     {preview && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content={article ? 'article' : 'website'} />
     {article && <meta property="article:published_time" content={article.published.toISOString()} />}
@@ -95,8 +95,8 @@ const jsonLd = serializeJsonLd([stationData(radio, Astro.site!), ...(structuredD
     <meta name="theme-color" content="#151210" media="(prefers-color-scheme: dark)" />
 
     <!--
-      Tema guardado aplicado antes de pintar (sin destello) y otra vez tras cada cambio de
-      pagina: la navegacion sin recarga sustituye los atributos de <html>.
+      Tema guardado aplicado before de pintar (sin destello) y otra vez tras cada cambio de
+      page: la navegacion sin recarga sustituye los atributos de <html>.
     -->
     <script is:inline>
       (() => {

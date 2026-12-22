@@ -2,10 +2,10 @@
  * Secciones, páginas y búsqueda de noticias (RAD-36): /noticias/seccion/{sección}/, /noticias/pagina/{n}/
  * y /noticias/buscar/?q=… Las páginas las pide a la API ya cortadas, sin cargar todas las noticias.
  */
-import { categoriasNoticia } from '../contract/catalogs';
+import { categoryNames, type newsCategories } from '../contract/catalogs';
 import { getNewsPage } from './api';
 
-export type Section = (typeof categoriasNoticia)[number];
+export type Section = (typeof categoryNames)[(typeof newsCategories)[number]];
 
 /** Noticias por página en los listados */
 export const NEWS_PER_PAGE = 12;
@@ -34,7 +34,7 @@ export const searchPath = (q: string, page = 1) => `${base}noticias/buscar/?q=${
 export const pageNumber = (param: string | undefined) => (param && /^[1-9]\d*$/.test(param) ? Number(param) : NaN);
 
 /** Una página de noticias (de una sección, de una búsqueda o de todas) */
-export async function newsPage(page: number, filters: { categoria?: string; q?: string } = {}) {
-  const res = await getNewsPage({ pagina: page, porPagina: NEWS_PER_PAGE, ...filters });
+export async function newsPage(page: number, filters: { category?: string; q?: string } = {}) {
+  const res = await getNewsPage({ page: page, perPage: NEWS_PER_PAGE, ...filters });
   return { ...res, pages: Math.max(1, Math.ceil(res.total / NEWS_PER_PAGE)) };
 }

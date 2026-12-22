@@ -17,14 +17,14 @@ import {
   siX,
   siYoutube,
 } from 'simple-icons';
-import type { RedSocial } from '../lib/api';
+import type { SocialNetwork } from '../lib/api';
 
 interface Props {
-  network: RedSocial;
+  network: SocialNetwork;
   size?: number;
 }
 
-const BRANDS: Partial<Record<RedSocial, { path: string }>> = {
+const BRANDS: Partial<Record<SocialNetwork, { path: string }>> = {
   facebook: siFacebook,
   instagram: siInstagram,
   youtube: siYoutube,

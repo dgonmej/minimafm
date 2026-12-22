@@ -4,10 +4,10 @@
  * proporción que pida cada sitio. Lleva su texto alternativo y reserva su hueco al cargar.
  *   <Photo image={noticia.data.imagen} sizes="(min-width: 900px) 720px, 100vw" ratio="16 / 9" />
  */
-import { heightFor, imageSrcset, imageUrl, type Imagen } from '../lib/image';
+import { heightFor, imageSrcset, imageUrl, type Image } from '../lib/image';
 
 interface Props {
-  image: Imagen;
+  image: Image;
   /** Qué ancho ocupa en pantalla, para que el navegador elija el archivo justo */
   sizes: string;
   ratio?: string;

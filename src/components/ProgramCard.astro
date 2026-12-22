@@ -13,18 +13,18 @@ const { program } = Astro.props;
 
 <dgonmej-ui-card class="program" id={program.id}>
   <div slot="header" class="host">
-    <dgonmej-ui-avatar size="sm" name={program.presentador} src={program.imagen ? imageUrl(program.imagen, 480) : undefined}></dgonmej-ui-avatar>
-    <span>{program.presentador}</span>
+    <dgonmej-ui-avatar size="sm" name={program.host} src={program.image ? imageUrl(program.image, 480) : undefined}></dgonmej-ui-avatar>
+    <span>{program.host}</span>
   </div>
   <p class="category">
-    <Icon name={PROGRAM_ICONS[program.categoria]} size={16} />
-    {program.categoria}
+    <Icon name={PROGRAM_ICONS[program.category]} size={16} />
+    {program.category}
   </p>
-  <h3><a href={`${import.meta.env.BASE_URL}programas/${program.id}/`}>{program.nombre}</a></h3>
-  <p class="text">{program.descripcion}</p>
+  <h3><a href={`${import.meta.env.BASE_URL}programas/${program.id}/`}>{program.name}</a></h3>
+  <p class="text">{program.description}</p>
   <ul slot="footer" class="slots">
     {
-      program.franjas.map((f) => (
+      program.slots.map((f) => (
         <li>
           <Icon name="clock" size={16} />
           {describeSlot(f)}

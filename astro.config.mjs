@@ -16,7 +16,7 @@ export default defineConfig({
   // /legal/ no tiene página propia (DG-68): lleva al aviso legal
   redirects: { '/legal': '/legal/aviso-legal/' },
   security: { checkOrigin: true },
-  // Solo al desarrollar: el formulario de «Anúnciate» envía a /api/mensajes (RAD-21), que en el servidor
+  // Solo al desarrollar: el formulario de «Anúnciate» envía a /api/messages (RAD-21), que en el servidor
   // es la API en el mismo dominio (nginx); aquí se reenvía a la API local
   vite: { plugins: [devApiProxy()] },
 });

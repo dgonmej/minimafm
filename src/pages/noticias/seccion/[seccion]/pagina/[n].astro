@@ -6,7 +6,7 @@ const section = sectionBySlug(Astro.params.seccion!);
 const page = pageNumber(Astro.params.n);
 if (!section || !(page >= 1)) return Astro.rewrite('/404/');
 if (page === 1) return Astro.redirect(sectionPath(section.name), 301);
-const { items, pages } = await newsPage(page, { categoria: section.name });
+const { items, pages } = await newsPage(page, { category: section.name });
 if (page > pages) return Astro.rewrite('/404/');
 ---
 

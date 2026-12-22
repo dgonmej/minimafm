@@ -45,9 +45,9 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
               </time>
               <div class="info">
                 <a class="name" href={`${base}programas/${e.program.id}/`}>
-                  {e.program.nombre}
+                  {e.program.name}
                 </a>
-                <span class="host">{e.program.presentador}</span>
+                <span class="host">{e.program.host}</span>
                 <dgonmej-ui-badge class="next" variant="accent" size="small" hidden>
                   A continuación
                 </dgonmej-ui-badge>
@@ -100,7 +100,7 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
           // Entre programas no hay ninguno que marcar: se dice qué suena y qué viene después
           el.querySelector<HTMLElement>('.filler')!.textContent =
             isToday && !current && next
-              ? `Ahora suena música continua. A continuación, ${next.program.nombre}, ${whenIs(next, day)}.`
+              ? `Ahora suena música continua. A continuación, ${next.program.name}, ${whenIs(next, day)}.`
               : 'El resto del día, música continua.';
           const is = (slot: HTMLElement, e: Airing | null) =>
             e !== null && Number(el.dataset.day) === e.day && slot.dataset.program === e.program.id && slot.dataset.start === e.start;
