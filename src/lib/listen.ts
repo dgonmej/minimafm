@@ -1,7 +1,7 @@
 /*
- * Botones de «Escuchar en directo» (solo en el navegador): controlan el reproductor fijo de abajo y
- * cambian a «Pausar la radio» mientras suena.
- * El botón lleva dentro un dgonmej-ui-icon y un elemento .listen-label con el texto.
+ * «Escuchar en directo» buttons (browser only): they control the fixed player at the bottom and
+ * change to «Pausar la radio» while it plays.
+ * The button holds a dgonmej-ui-icon and a .listen-label element with the text.
  */
 type Player = HTMLElement & { toggle: () => void };
 
@@ -17,7 +17,7 @@ export function bindListenButton(button: HTMLElement) {
   button.addEventListener('ui-click', () => player.toggle());
   player.addEventListener('ui-play', sync);
   player.addEventListener('ui-pause', sync);
-  // El reproductor sigue vivo al cambiar de página: se sueltan sus avisos
+  // The player stays alive when the page changes: its listeners are released
   document.addEventListener(
     'astro:before-swap',
     () => {

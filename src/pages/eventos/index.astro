@@ -10,10 +10,10 @@ const today = new Date(new Date().toDateString());
 const all = (await getEvents()).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 const upcoming = all.filter((e) => e.data.date >= today);
 const past = all.filter((e) => e.data.date < today).reverse();
-// Los más recientes aquí; todos, por páginas, en /eventos/pasados/ (RAD-36)
+// The most recent ones here; all of them, by page, at /eventos/pasados/ (RAD-36)
 const PAST_SHOWN = 10;
 
-// Agenda agrupada por meses
+// Agenda grouped by month
 const TZ = 'Atlantic/Canary';
 const monthFormat = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: TZ });
 const yearFormat = new Intl.DateTimeFormat('es-ES', { year: 'numeric', timeZone: TZ });
@@ -122,7 +122,7 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
 </Layout>
 
 <script>
-  // Marca el titulo del mes que esta fijo arriba, para darle fondo y sombra solo entonces
+  // Marks the month heading that is stuck at the top, to give it background and shadow only then
   const setup = () => {
     const titles = [...document.querySelectorAll<HTMLElement>('.month-title')];
     if (!titles.length) return;
@@ -157,7 +157,7 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
 </script>
 
 <style>
-  /* Indice de meses */
+  /* Month index */
   .months {
     display: flex;
     flex-wrap: wrap;
@@ -199,8 +199,8 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
   }
 
   /*
-   * Titulo del mes fijo arriba mientras se recorre ese mes. Es una barra de cristal algo mas
-   * ancha que la lista (el texto queda alineado con ella) para taparla del todo al pasar por debajo.
+   * Month heading stuck at the top while scrolling through that month. It's a glass bar slightly
+   * wider than the list (the text stays aligned with it) so it covers it fully as it passes underneath.
    */
   .month-title {
     position: sticky;
@@ -221,7 +221,7 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
       box-shadow var(--ui-duration-base) var(--ui-ease-standard);
   }
 
-  /* Al quedarse fijo: material translucido, borde fino y sombra */
+  /* Once stuck: translucent material, thin border and shadow */
   .month-title.stuck {
     background: var(--ui-material-bg);
     box-shadow:
@@ -251,7 +251,7 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
     letter-spacing: 0;
   }
 
-  /* Filas de agenda dentro de una sola superficie */
+  /* Agenda rows inside a single surface */
   .rows {
     margin: 0;
     padding: 0;
@@ -279,7 +279,7 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
     transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
-  /* Con cartel: miniatura vertical antes de la flecha */
+  /* With a poster: portrait thumbnail before the arrow */
   .row.with-photo {
     grid-template-columns: 64px minmax(0, 1fr) 96px auto;
   }

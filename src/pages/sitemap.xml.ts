@@ -1,4 +1,4 @@
-// Sitemap con las paginas fijas y el contenido publicado en la API (programas, noticias, eventos y legales)
+// Sitemap with the fixed pages and the content published in the API (programmes, news, events and legal pages)
 import { getEvents, getNews, getPages, getPrograms } from '../lib/api';
 import { SECTIONS } from '../lib/news';
 

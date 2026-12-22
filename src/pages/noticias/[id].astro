@@ -9,7 +9,7 @@ import { sectionPath } from '../../lib/news';
 import { newsData, newsDates } from '../../lib/structured-data';
 import { cardPath, newsCard } from '../../lib/card';
 
-// Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
+// With ?vista-previa=… (link from the panel, RAD-17), also a draft
 const token = previewToken(Astro.url);
 const { item: newsItem, preview } = await getNewsForPage(Astro.params.id!, token);
 if (token) markAsPreview(Astro.response.headers);
@@ -18,7 +18,7 @@ const { html } = renderMarkdown(newsItem.body);
 const { title, date, category, author, summary, image, source, sourceUrl } = newsItem.data;
 const base = import.meta.env.BASE_URL;
 const url = new URL(`/noticias/${newsItem.id}/`, Astro.site).href;
-// Sin foto, su tarjeta para compartir (RAD-83); un borrador aún no la tiene
+// Without a photo, its card for sharing (RAD-83); a draft doesn't have one yet
 const card = image || preview ? undefined : cardPath('noticias', newsItem.id, newsCard(newsItem));
 const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
 ---
@@ -49,7 +49,7 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
       <Fragment set:html={html} />
     </div>
 
-    {/* De qué medio sale, si no es propia (RAD-81) */}
+    {/* Which outlet it comes from, if it isn't our own (RAD-81) */}
     {
       (source || sourceUrl) && (
         <p class="source">
@@ -160,7 +160,7 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
     margin: 0 0 var(--ui-space-4);
   }
 
-  /* Títulos del texto (los que se ponen con el selector de estilo del panel, RAD-16) */
+  /* Headings in the text (the ones set with the panel's style picker, RAD-16) */
   .prose :global(:is(h2, h3, h4)) {
     margin: var(--ui-space-8) 0 var(--ui-space-3);
     font-family: var(--ui-font-family-display);

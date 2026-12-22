@@ -1,16 +1,16 @@
 ---
 /*
- * Botón «Compartir» (RAD-69). Con la hoja nativa del sistema si el navegador la tiene (móviles, Safari…);
- * si no, un menú con WhatsApp, X, Facebook, Telegram, correo y «Copiar enlace». Puede haber varios en la
- * misma página (junto al título y al final de la noticia).
+ * «Compartir» button (RAD-69). With the system's native share sheet if the browser has it (phones, Safari…);
+ * if not, a menu with WhatsApp, X, Facebook, Telegram, email and «Copiar enlace». There can be several on the
+ * same page (next to the title and at the end of the news item).
  */
 interface Props {
   title: string;
-  /** Texto que acompaña al enlace (la entradilla) */
+  /** Text that goes with the link (the standfirst) */
   text?: string;
-  /** Dirección pública de la página */
+  /** Public address of the page */
   url: string;
-  /** Texto del botón */
+  /** Button text */
   label?: string;
   variant?: 'secondary' | 'ghost';
   size?: 'small' | 'medium';
@@ -71,7 +71,7 @@ const { title, text = '', url, label = 'Compartir', variant = 'ghost', size = 'm
       const menu = box.querySelector<Menu>('.share-menu')!;
       const native = box.querySelector<HTMLElement>('.share-native')!;
 
-      // Hoja nativa del sistema: en lugar del menú
+      // The system's native share sheet: instead of the menu
       if (typeof navigator.share === 'function') {
         menu.hidden = true;
         native.hidden = false;
@@ -79,7 +79,7 @@ const { title, text = '', url, label = 'Compartir', variant = 'ghost', size = 'm
           try {
             await navigator.share({ title, text, url });
           } catch {
-            /* cancelado: no pasa nada */
+            /* cancelled: nothing happens */
           }
         });
         continue;
@@ -103,7 +103,7 @@ const { title, text = '', url, label = 'Compartir', variant = 'ghost', size = 'm
       });
     }
   };
-  // Con las transiciones de página, astro:page-load llega al cargar y tras cada navegación
+  // With page transitions, astro:page-load fires on load and after every navigation
   document.addEventListener('astro:page-load', setup);
 </script>
 
@@ -118,7 +118,7 @@ const { title, text = '', url, label = 'Compartir', variant = 'ghost', size = 'm
     display: none;
   }
 
-  /* El menú se abre sobre el texto: opaco, para que se lea bien */
+  /* The menu opens over the text: opaque, so it reads well */
   .share :global(dgonmej-ui-menu)::part(menu) {
     background: var(--ui-color-surface);
     -webkit-backdrop-filter: none;

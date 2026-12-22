@@ -1,22 +1,22 @@
 /*
- * Cada página de la web carga con datos de la API, sin errores en la consola y sin desbordar a lo
- * ancho, en móvil, tableta y escritorio, en claro y en oscuro (RAD-47).
+ * Every page of the website loads with data from the API, with no console errors and no horizontal
+ * overflow, on mobile, tablet and desktop, in light and dark (RAD-47).
  */
 import { expect, test, type Page } from '@playwright/test';
 
 const WIDTHS = [320, 375, 768, 1280];
 const THEMES = ['light', 'dark'] as const;
 
-/** Un elemento publicado de cada tipo, para probar las páginas de detalle */
+/** One published item of each type, to test the detail pages */
 async function firstId(request: import('@playwright/test').APIRequestContext, type: string) {
   const res = await request.get(`/api/${type}?limit=1`);
-  expect(res.ok(), `La API no responde en /api/${type}`).toBeTruthy();
+  expect(res.ok(), `The API does not respond at /api/${type}`).toBeTruthy();
   const [row] = await res.json();
-  expect(row, `No hay ${type} publicados para probar`).toBeTruthy();
+  expect(row, `No published ${type} to test`).toBeTruthy();
   return row.id as string;
 }
 
-/** Lo que sobresale a lo ancho (0 si nada) y el elemento responsable, para el mensaje de error */
+/** How far the page overflows horizontally (0 if not at all) and the element to blame, for the error message */
 async function overflow(page: Page) {
   return page.evaluate(() => {
     const width = document.documentElement.clientWidth;
@@ -36,7 +36,7 @@ test.beforeAll(async ({ request }) => {
 
 for (const theme of THEMES)
   for (const width of WIDTHS)
-    test(`todas las páginas a ${width} px en ${theme === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
+    test(`every page at ${width} px in ${theme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme });
       await page.setViewportSize({ width, height: 800 });
       const errors: string[] = [];
@@ -48,18 +48,18 @@ for (const theme of THEMES)
         expect(res?.status(), route).toBe(200);
         await expect(page.locator('main')).toBeVisible();
         const { excess, culprit } = await overflow(page);
-        expect(excess, `${route} desborda ${excess} px por ${culprit}`).toBe(0);
+        expect(excess, `${route} overflows by ${excess} px because of ${culprit}`).toBe(0);
       }
       expect(errors).toEqual([]);
     });
 
-test('una dirección que no existe da la página 404', async ({ page }) => {
+test('an address that does not exist gives the 404 page', async ({ page }) => {
   const res = await page.goto('/no-existe-esta-pagina/');
   expect(res?.status()).toBe(404);
   await expect(page.locator('main')).toBeVisible();
 });
 
-test('la comprobación de desbordes detecta uno puesto a propósito', async ({ page }) => {
+test('the overflow check detects one added on purpose', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
   expect((await overflow(page)).excess).toBe(0);
@@ -75,17 +75,17 @@ test('la comprobación de desbordes detecta uno puesto a propósito', async ({ p
   expect(culprit).toContain('too-wide');
 });
 
-test('sin foto, eventos y noticias se comparten con su propia tarjeta (RAD-83)', async ({ page, request }) => {
+test('without a photo, events and news are shared with their own card (RAD-83)', async ({ page, request }) => {
   for (const [type, path] of [['events', 'eventos'], ['news', 'noticias']]) {
     const res = await request.get(`/api/${type}?limit=50`);
     const item = (await res.json()).find((r: { image: unknown }) => !r.image);
     if (!item) continue;
     await page.goto(`/${path}/${item.id}/`);
     const og = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(og, `og:image de /${path}/${item.id}/`).toMatch(new RegExp(`/og/${path}/${item.id}\\.png\\?v=[0-9a-f]{10}$`));
+    expect(og, `og:image of /${path}/${item.id}/`).toMatch(new RegExp(`/og/${path}/${item.id}\\.png\\?v=[0-9a-f]{10}$`));
     const image = await request.get(new URL(og!).pathname + new URL(og!).search);
     expect(image.headers()['content-type']).toBe('image/png');
-    // Ancho y alto, de la cabecera del PNG
+    // Width and height, from the PNG header
     const png = await image.body();
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);

@@ -1,8 +1,8 @@
 /*
- * Añadir un evento al calendario (RAD-14): el archivo .ics (Apple, Outlook y casi todos) y el enlace de
- * Google Calendar. La hora del evento es texto libre en el panel («20:30», «18:00 - 21:00», «Todo el día»):
- * se toman las horas que aparezcan. Con una sola hora, el evento dura 2 horas; sin ninguna, es de día
- * completo. Las horas son de Canarias y se pasan a UTC teniendo en cuenta el horario de verano.
+ * Add an event to the calendar (RAD-14): the .ics file (Apple, Outlook and almost all others) and the
+ * Google Calendar link. The event time is free text in the panel («20:30», «18:00 - 21:00», «Todo el día»):
+ * whatever times appear are taken. With a single time, the event lasts 2 hours; with none, it is all
+ * day. Times are Canary Islands time and are converted to UTC taking summer time into account.
  */
 const TIME_ZONE = 'Atlantic/Canary';
 const DEFAULT_DURATION_MS = 2 * 3_600_000;
@@ -10,7 +10,7 @@ const DEFAULT_DURATION_MS = 2 * 3_600_000;
 export type CalendarEvent = {
   id: string;
   title: string;
-  /** AAAA-MM-DD */
+  /** YYYY-MM-DD */
   day: string;
   time: string;
   place: string;
@@ -18,18 +18,18 @@ export type CalendarEvent = {
   url: string;
 };
 
-/** Horas «HH:MM» (o «H:MM», «20h», «20.30») que aparezcan en el texto, como minutos del día */
+/** «HH:MM» times (or «H:MM», «20h», «20.30») that appear in the text, as minutes of the day */
 export function timesIn(text: string): number[] {
   const times: number[] = [];
   for (const m of text.matchAll(/\b([01]?\d|2[0-3])(?:[:.h]\s?([0-5]\d))?\s*h?\b/gi)) {
-    // Un número suelto solo cuenta como hora si lleva minutos o una «h» detrás («20h»)
+    // A bare number only counts as a time if it has minutes or an «h» after it («20h»)
     if (m[2] === undefined && !/h/i.test(m[0])) continue;
     times.push(Number(m[1]) * 60 + Number(m[2] ?? 0));
   }
   return times;
 }
 
-/** Diferencia de Canarias con UTC en ese momento, en minutos (0 en invierno, 60 en verano) */
+/** Canary Islands offset from UTC at that moment, in minutes (0 in winter, 60 in summer) */
 function utcOffset(utc: number) {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(utc);
   const v = (t: string) => Number(parts.find((p) => p.type === t)?.value);
@@ -37,31 +37,31 @@ function utcOffset(utc: number) {
   return Math.round((local - utc) / 60_000);
 }
 
-/** Instante UTC de una hora de Canarias en un día */
+/** UTC instant of a Canary Islands time on a day */
 function toUtc(day: string, minutes: number) {
   const [a, m, d] = day.split('-').map(Number);
   const guess = Date.UTC(a, m - 1, d, 0, minutes);
   return guess - utcOffset(guess) * 60_000;
 }
 
-/** Inicio y fin en UTC, o null si es de día completo */
+/** Start and end in UTC, or null if it's all day */
 export function timeRange(event: Pick<CalendarEvent, 'day' | 'time'>): { start: number; end: number } | null {
   const [from, to] = timesIn(event.time);
   if (from === undefined) return null;
   const start = toUtc(event.day, from);
   let end = to === undefined ? start + DEFAULT_DURATION_MS : toUtc(event.day, to);
-  // «22:00 - 02:00»: acaba al día siguiente
+  // «22:00 - 02:00»: it ends the next day
   if (end <= start) end += 24 * 3_600_000;
   return { start, end };
 }
 
-/** Instante en hora de Canarias con su diferencia: «2026-07-12T20:30:00+01:00» */
+/** Instant in Canary Islands time with its offset: «2026-07-12T20:30:00+01:00» */
 function localIso(ms: number) {
   const offset = utcOffset(ms);
   return `${new Date(ms + offset * 60_000).toISOString().slice(0, 19)}+${String(offset / 60).padStart(2, '0')}:00`;
 }
 
-/** Inicio y fin en ISO 8601 (RAD-77): solo el día si no hay hora, y sin fin si no se indica */
+/** Start and end in ISO 8601 (RAD-77): only the day if there's no time, and no end if none is given */
 export function isoTimes(event: Pick<CalendarEvent, 'day' | 'time'>): { start: string; end?: string } {
   const range = timeRange(event);
   if (!range) return { start: event.day };
@@ -71,7 +71,7 @@ export function isoTimes(event: Pick<CalendarEvent, 'day' | 'time'>): { start: s
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10).replace(/-/g, '');
 
-/** Texto para el .ics: escapes del formato y líneas de 75 octetos como mucho */
+/** Text for the .ics: the format's escapes and lines of 75 octets at most */
 const escapeText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function foldLine(line: string) {
   const bytes = new TextEncoder().encode(line);
@@ -114,7 +114,7 @@ export function ics(event: CalendarEvent, radioName: string, now = Date.now()) {
   return lines.map(foldLine).join('\r\n') + '\r\n';
 }
 
-/** Enlace para crear el evento en Google Calendar */
+/** Link to create the event in Google Calendar */
 export function googleCalendarLink(event: CalendarEvent) {
   const range = timeRange(event);
   const dates = range ? `${stamp(range.start)}/${stamp(range.end)}` : `${event.day.replace(/-/g, '')}/${nextDay(event.day)}`;
@@ -122,7 +122,7 @@ export function googleCalendarLink(event: CalendarEvent) {
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
-/** El evento ya ha terminado (o, si es de día completo, ya pasó su día) */
+/** The event has already ended (or, if it's all day, its day has passed) */
 export function isPast(event: Pick<CalendarEvent, 'day' | 'time'>, now = Date.now()) {
   const range = timeRange(event);
   return range ? range.end < now : toUtc(event.day, 24 * 60) < now;

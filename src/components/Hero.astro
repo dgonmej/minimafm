@@ -28,7 +28,7 @@ const base = import.meta.env.BASE_URL;
       </div>
     </div>
 
-    <!-- Lo que suena ahora (se calcula en el navegador, en hora canaria) -->
+    <!-- What's playing now (worked out in the browser, in Canary Islands time) -->
     <article class="on-air" aria-labelledby="on-air-title" aria-live="polite">
       <div class="on-air-head">
         <span class="live-dot" aria-hidden="true"></span>
@@ -92,7 +92,7 @@ const base = import.meta.env.BASE_URL;
     const timer = setInterval(update, 60_000);
     document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
 
-    // "Escuchar en directo" controla el reproductor fijo de abajo
+    // "Escuchar en directo" controls the fixed player at the bottom
     bindListenButton(document.getElementById('listen')!);
   };
 
@@ -100,7 +100,7 @@ const base = import.meta.env.BASE_URL;
 </script>
 
 <style>
-  /* Fondo con el degradado «Atardecer» del manual */
+  /* Background with the brand manual's «Atardecer» gradient */
   .hero {
     position: relative;
     overflow: hidden;
@@ -138,7 +138,7 @@ const base = import.meta.env.BASE_URL;
     height: auto;
   }
 
-  /* En una sola columna (móvil y tableta) el logo va centrado */
+  /* In a single column (mobile and tablet) the logo is centred */
   @media (max-width: 899px) {
     .logo-plate {
       display: block;
@@ -170,7 +170,7 @@ const base = import.meta.env.BASE_URL;
     gap: var(--ui-space-3);
   }
 
-  /* Tarjeta de vidrio "Ahora en antena" */
+  /* "Ahora en antena" glass card */
   .on-air {
     padding: var(--ui-space-6);
     border-radius: var(--ui-radius-lg);
@@ -209,7 +209,7 @@ const base = import.meta.env.BASE_URL;
     background: var(--site-live);
   }
 
-  /* Anillo que late (solo transform y opacity) */
+  /* Pulsing ring (transform and opacity only) */
   .live-dot::after {
     content: '';
     position: absolute;
@@ -231,7 +231,7 @@ const base = import.meta.env.BASE_URL;
     }
   }
 
-  /* La frecuencia, en el añil de la marca (lavanda en oscuro) */
+  /* The frequency, in the brand's indigo (lavender in dark) */
   .frequency {
     padding: 4px 12px;
     border-radius: 999px;
@@ -286,7 +286,7 @@ const base = import.meta.env.BASE_URL;
     font-weight: 400;
   }
 
-  /* Entrada escalonada: el unico momento orquestado de la portada */
+  /* Staggered entrance: the only orchestrated moment on the home page */
   @media (prefers-reduced-motion: no-preference) {
     .intro > *,
     .on-air {

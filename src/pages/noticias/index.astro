@@ -8,8 +8,8 @@ import { formatDate, formatLongDate, iso } from '../../lib/format';
 import { archivePath, newsPage } from '../../lib/news';
 
 const base = import.meta.env.BASE_URL;
-// Portada (página 1 del archivo, RAD-36): la más reciente en grande, las cuatro siguientes en «Lo último»
-// y el resto de la página debajo. Las anteriores, en /noticias/pagina/2/ y siguientes.
+// Front page (page 1 of the archive, RAD-36): the most recent one large, the next four in «Lo último»
+// and the rest of the page below. Older ones, at /noticias/pagina/2/ onwards.
 const { items, pages } = await newsPage(1);
 const [lead, ...rest] = items;
 const latest = rest.slice(0, 4);
@@ -21,7 +21,7 @@ const url = (id: string) => `${base}noticias/${id}/`;
 
 <Layout title="Noticias" description="La actualidad de Tenerife, Canarias y España contada desde Mínima FM, con el Valle de Güímar muy presente.">
   <div class="container">
-    <!-- Cabecera de periodico: titulo, fecha de hoy, secciones y buscador -->
+    <!-- Newspaper header: title, today's date, sections and search box -->
     <header class="masthead">
       <p class="today">{today}</p>
       <h1 class="page-title">Noticias</h1>
@@ -83,11 +83,11 @@ const url = (id: string) => `${base}noticias/${id}/`;
 </Layout>
 
 <style>
-  /* ---------- Cabecera ---------- */
+  /* ---------- Header ---------- */
   .masthead {
     display: grid;
-    /* Una columna que no crece con su contenido: los chips de secciones se desplazan dentro de su fila
-       en vez de ensanchar la página en el móvil */
+    /* A column that doesn't grow with its content: the section chips scroll within their row
+       instead of widening the page on mobile */
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ui-space-2);
     padding-block: var(--ui-space-8) var(--ui-space-4);
@@ -115,8 +115,8 @@ const url = (id: string) => `${base}noticias/${id}/`;
     }
   }
 
-  /* Fotos: la de portada y la de cada noticia de sección, con el mismo enlace que su titular
-     (fuera del orden de tabulación para no repetirlo) */
+  /* Photos: the lead one and each section item's, with the same link as its headline
+     (out of the tab order so it isn't repeated) */
   .photo-link {
     display: block;
     overflow: hidden;
@@ -160,7 +160,7 @@ const url = (id: string) => `${base}noticias/${id}/`;
     font-size: var(--ui-font-size-footnote);
   }
 
-  /* ---------- Portada ---------- */
+  /* ---------- Front page ---------- */
   .front {
     display: grid;
     gap: var(--ui-space-8);
@@ -229,7 +229,7 @@ const url = (id: string) => `${base}noticias/${id}/`;
     font-size: var(--ui-font-size-footnote);
   }
 
-  /* ---------- Secciones ---------- */
+  /* ---------- Sections ---------- */
   .section-block {
     padding-block: var(--ui-space-8) 0;
   }

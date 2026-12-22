@@ -1,9 +1,9 @@
 /*
- * Datos de la web: se leen de la API de Minima FM (repositorio minimafm-api) en el servidor,
- * en cada peticion, con una cache corta en memoria para no repetir llamadas en la misma pagina.
+ * Website data: read from the Mínima FM API (minimafm-api repository) on the server,
+ * on every request, with a short in-memory cache so calls aren't repeated on the same page.
  *
- * Eventos, noticias y paginas se devuelven con la misma forma que tenian las colecciones de
- * contenido de Astro ({ id, data, cuerpo }), asi las plantillas apenas cambian.
+ * Events, news and pages are returned with the same shape Astro's content collections
+ * had ({ id, data, cuerpo }), so the templates barely change.
  */
 import type { Program } from '../data/radio';
 import { categoryName, categoryNames, networkNames, type SocialNetwork } from '../contract/catalogs';
@@ -15,7 +15,7 @@ const cache = new Map<string, { at: number; value: Promise<unknown> }>();
 
 export class ApiUnavailable extends Error {}
 
-/** Lee la API sin la caché (vista previa: cada enlace es distinto y no se guarda) */
+/** Reads the API without the cache (preview: every link is different and isn't kept) */
 async function getFresh<T>(path: string): Promise<T | null> {
   const res = await fetch(`${API_URL}/api${path}`, { headers: { accept: 'application/json' } }).catch(() => {
     throw new ApiUnavailable(`No se puede conectar con la API en ${API_URL}`);
@@ -41,23 +41,23 @@ async function get<T>(path: string): Promise<T> {
   return value as Promise<T>;
 }
 
-// ---------- Emisora ----------
+// ---------- Station ----------
 
-/** La emisora, con el nombre visible de cada red */
+/** The station, with each network's visible name */
 export type Radio = Omit<CurrentRadioApi, 'socials'> & { socials: { network: SocialNetwork; name: string; url: string }[] };
 
-/** Nombre visible de cada red (el del contrato de la API) */
+/** Visible name of each network (the one in the API contract) */
 export const NETWORK_NAMES = networkNames;
 export type { SocialNetwork };
 
-// Una API anterior a la lista de redes solo tenía Facebook e Instagram sueltos
+// An API older than the list of networks only had Facebook and Instagram as separate fields
 type RadioApi = Omit<CurrentRadioApi, 'socials'> & { socials?: CurrentRadioApi['socials']; facebook?: string | null; instagram?: string | null };
 
 export async function getRadio(): Promise<Radio> {
   const r = await get<RadioApi>('/radio');
   if (!r) throw new ApiUnavailable('Faltan los datos de la emisora');
   const { facebook, instagram, socials, ...rest } = r;
-  // Una API anterior a la lista de redes solo tenía Facebook e Instagram sueltos
+  // An API older than the list of networks only had Facebook and Instagram as separate fields
   const networks =
     socials ??
     [
@@ -70,9 +70,9 @@ export async function getRadio(): Promise<Radio> {
   };
 }
 
-/** La API guarda la categoría en inglés (RAD-100); la web la usa ya con su nombre visible («Música») */
+/** The API stores the category in English (RAD-100); the website uses it with its visible name («Música») */
 const withCategoryName = <T extends { category: string }>(x: T): T => ({ ...x, category: categoryName(x.category) });
-/** Al revés, para filtrar: del nombre visible al valor de la API */
+/** The other way round, for filtering: from the visible name to the API value */
 const categoryValue = (name: string) => Object.entries(categoryNames).find(([, n]) => n === name)?.[0] ?? name;
 
 export const getPrograms = async () => ((await get<Program[]>('/programs')) ?? []).map(withCategoryName);
@@ -81,21 +81,21 @@ export const getProgram = async (id: string) => {
   return r ? withCategoryName(r) : null;
 };
 
-// ---------- Contenido con forma de coleccion ----------
+// ---------- Content shaped as a collection ----------
 
-/** Las fechas AAAA-MM-DD se convierten en Date a medianoche UTC, como hacian las colecciones */
+/** YYYY-MM-DD dates become a Date at UTC midnight, as the collections did */
 const toDate = (s: string) => new Date(`${s}T00:00:00Z`);
 
 type Entry<D> = { id: string; data: D; body: string };
 
-/** Lo que la web usa de cada contenido: los campos de la API (ver src/contract) con las fechas como Date */
+/** What the website uses from each piece of content: the API fields (see src/contract) with dates as Date */
 type EntryData<R extends 'events' | 'news'> = Omit<Public<R>, 'id' | 'body' | 'date' | 'category'> & { date: Date; category: string };
 
 export type EventEntry = Entry<EntryData<'events'>>;
 export type NewsEntry = Entry<EntryData<'news'>>;
 export type PageEntry = Entry<Omit<Public<'pages'>, 'id' | 'body' | 'updated'> & { updated: Date }>;
 
-// La imagen puede faltar si la API es anterior a las imágenes
+// The image may be missing if the API predates images
 const toEventEntry = ({ id, body, ...d }: Public<'events'>): EventEntry => ({ id, body, data: { ...d, category: categoryName(d.category), date: toDate(d.date), image: d.image ?? null } });
 const toNewsEntry = ({ id, body, ...d }: Public<'news'>): NewsEntry => ({ id, body, data: { ...d, category: categoryName(d.category), date: toDate(d.date), image: d.image ?? null } });
 const toPageEntry = ({ id, body, ...d }: Public<'pages'>): PageEntry => ({ id, body, data: { ...d, updated: new Date(d.updated) } });
@@ -112,18 +112,18 @@ export const getNewsItem = async (id: string) => {
   return r ? toNewsEntry(r) : null;
 };
 
-/** Respuesta paginada de la API pública (RAD-36) */
+/** Paginated response of the public API (RAD-36) */
 type ApiPage<T> = { items: T[]; total: number; page: number; perPage: number };
 const query = (params: Record<string, string | number | undefined>) =>
   new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString();
 
-/** Una página de noticias, de la más reciente a la más antigua (con búsqueda o sección opcionales) */
+/** A page of news, newest to oldest (with optional search or section) */
 export async function getNewsPage(params: { page: number; perPage: number; category?: string; q?: string }) {
   const r = await get<ApiPage<Public<'news'>>>(`/news?${query({ ...params, category: params.category && categoryValue(params.category) })}`);
   return { items: (r?.items ?? []).map(toNewsEntry), total: r?.total ?? 0 };
 }
 
-/** Una página de eventos pasados (antes de una fecha), del más reciente al más antiguo */
+/** A page of past events (before a date), newest to oldest */
 export async function getPastEventsPage(params: { page: number; perPage: number; before: string }) {
   const r = await get<ApiPage<Public<'events'>>>(`/events?${query(params)}`);
   return { items: (r?.items ?? []).map(toEventEntry), total: r?.total ?? 0 };
@@ -131,7 +131,7 @@ export async function getPastEventsPage(params: { page: number; perPage: number;
 
 export const getPages = async () => ((await get<Public<'pages'>[]>('/pages')) ?? []).map(toPageEntry);
 
-// ---------- La radio y publicidad ----------
+// ---------- About the radio and advertising ----------
 
 export type TeamMember = Public<'team'>;
 export type Milestone = Public<'history'>;
@@ -143,22 +143,22 @@ export const getHistory = async () => (await get<Milestone[]>('/history')) ?? []
 export const getRates = async () => (await get<Rate[]>('/rates')) ?? [];
 export const getAdFormats = async () => (await get<AdFormat[]>('/formats')) ?? [];
 
-// ---------- Vista previa de borradores (RAD-17) ----------
+// ---------- Draft preview (RAD-17) ----------
 
-/** En qué estado está lo que se ve en una vista previa */
+/** The status of what is shown in a preview */
 export type PreviewInfo = { status: 'draft' | 'scheduled' | 'published'; publishAt: string | null };
 type Preview<T> = T & { preview: PreviewInfo };
 type PreviewResource = 'news' | 'events' | 'programs' | 'pages';
 
-/** Token de vista previa de la dirección (?vista-previa=…), si lo hay */
+/** Preview token from the address (?vista-previa=…), if any */
 export const previewToken = (url: URL) => url.searchParams.get('vista-previa');
 
 const getPreview = <T>(resource: PreviewResource, id: string, token: string) =>
   getFresh<Preview<T>>(`/preview/${resource}/${encodeURIComponent(id)}?token=${encodeURIComponent(token)}`);
 
 /**
- * Un contenido para su página: el publicado o, con un token de vista previa válido, el guardado aunque sea
- * un borrador (con su estado en `preview`). Con un token que no vale, la página da 404 como un borrador.
+ * A piece of content for its page: the published one or, with a valid preview token, the saved one even if it's
+ * a draft (with its status in `preview`). With an invalid token, the page gives 404 like a draft.
  */
 export async function getNewsForPage(id: string, token: string | null) {
   if (!token) return { item: await getNewsItem(id), preview: null };
@@ -182,7 +182,7 @@ export async function getPagePreview(id: string, token: string) {
   return r ? { item: toPageEntry(r), preview: r.preview } : { item: null, preview: null };
 }
 
-/** Respuesta de una vista previa: que no la guarde nadie (ni nginx) ni la indexen los buscadores */
+/** Response of a preview: nobody caches it (not even nginx) and search engines don't index it */
 export function markAsPreview(headers: Headers) {
   headers.set('Cache-Control', 'private, no-store');
   headers.set('X-Robots-Tag', 'noindex, nofollow');

@@ -5,7 +5,7 @@ import Layout from '../../layouts/Layout.astro';
 import { formatDate, iso } from '../../lib/format';
 
 const docs = (await getPages()).sort((a, b) => a.data.position - b.data.position);
-// Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
+// With ?vista-previa=… (link from the panel, RAD-17), also a draft
 const token = previewToken(Astro.url);
 const previewed = token ? await getPagePreview(Astro.params.id!, token) : null;
 if (token) markAsPreview(Astro.response.headers);
@@ -19,7 +19,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
 <Layout title={doc.data.title} description={doc.data.summary} preview={preview}>
   <div class="container legal">
-    <!-- Lateral: los tres documentos y el indice del actual -->
+    <!-- Sidebar: the three documents and the table of contents of the current one -->
     <aside class="side">
       <nav aria-label="Información legal">
         <p class="side-title">Información legal</p>
@@ -107,7 +107,7 @@ const toc = headings.filter((h) => h.depth === 2);
     list-style: none;
   }
 
-  /* En movil los documentos van en fila, como pestañas */
+  /* On mobile the documents go in a row, like tabs */
   @media (max-width: 899px) {
     .docs {
       display: flex;
@@ -167,7 +167,7 @@ const toc = headings.filter((h) => h.depth === 2);
     }
   }
 
-  /* ---------- Documento ---------- */
+  /* ---------- Document ---------- */
   .doc {
     max-width: 720px;
   }
@@ -236,7 +236,7 @@ const toc = headings.filter((h) => h.depth === 2);
     font-size: 0.9em;
   }
 
-  /* Tabla de cookies: se desplaza sola si no cabe en movil */
+  /* Cookie table: it scrolls on its own if it doesn't fit on mobile */
   .prose :global(table) {
     display: block;
     width: 100%;

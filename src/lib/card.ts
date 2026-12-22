@@ -1,8 +1,8 @@
 /*
- * Tarjetas para compartir eventos y noticias sin foto (RAD-83): 1200 × 630, con la marca de la radio, como la
- * imagen general (public/og.png, hecha con brand-generator). Se dibujan al vuelo en SVG, con el texto convertido en
- * trazados (fontkit) para no depender de las fuentes del servidor, y sharp las pasa a PNG.
- * En los eventos, un calendario con el día; en las noticias, el logo.
+ * Cards for sharing events and news without a photo (RAD-83): 1200 × 630, with the radio's brand, like the
+ * general image (public/og.png, made with brand-generator). They are drawn on the fly in SVG, with the text turned into
+ * paths (fontkit) so they don't depend on the server's fonts, and sharp turns them into PNG.
+ * On events, a calendar with the day; on news, the logo.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -14,15 +14,15 @@ import { ApiUnavailable, type EventEntry, type NewsEntry } from './api';
 export const W = 1200;
 export const H = 630;
 
-/** Paleta del manual de la radio (brand/minimafm) */
+/** Palette from the radio's brand manual (brand/minimafm) */
 const R = { anil: '#38197a', ciruela: '#91247b', naranja: '#fa681c', mango: '#febb08', mangoTinta: '#4a2c00', vinilo: '#121016', role: '#f7f5f2', texto2: '#5f5850' };
 
 type Font = fontkit.Font;
 
-// ---------- Fuentes y logo, una vez por proceso ----------
+// ---------- Fonts and logo, once per process ----------
 
 const fontCache: Record<string, Font> = {};
-/** Las fuentes variables de la web (las mismas que usa en pantalla) en un peso concreto */
+/** The website's variable fonts (the same it uses on screen) at a given weight */
 function font(name: 'bricolage-grotesque' | 'dm-sans', weight: number): Font {
   const key = `${name}${weight}`;
   if (!fontCache[key]) {
@@ -34,7 +34,7 @@ function font(name: 'bricolage-grotesque' | 'dm-sans', weight: number): Font {
 }
 
 let logoData: string | undefined;
-/** El logo cuadrado (public/android-chrome-512x512.png); en el servidor, la carpeta pública está en dist/client */
+/** The square logo (public/android-chrome-512x512.png); on the server, the public folder is in dist/client */
 function logo() {
   if (logoData) return logoData;
   const name = 'android-chrome-512x512.png';
@@ -43,7 +43,7 @@ function logo() {
   return (logoData = `data:image/png;base64,${readFileSync(file).toString('base64')}`);
 }
 
-// ---------- Texto en trazados ----------
+// ---------- Text as paths ----------
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -52,7 +52,7 @@ function width(f: Font, t: string, size: number, ls = 0) {
   return (p.reduce((w, g) => w + g.xAdvance, 0) + ls * f.unitsPerEm * Math.max(0, p.length - 1)) * (size / f.unitsPerEm);
 }
 
-/** Una línea con la base en y */
+/** A line with its baseline at y */
 function line(f: Font, t: string, size: number, x: number, y: number, fill: string, { ls = 0, anchor = 'start' }: { ls?: number; anchor?: 'start' | 'middle' } = {}) {
   const run = f.layout(t);
   const s = size / f.unitsPerEm;
@@ -65,7 +65,7 @@ function line(f: Font, t: string, size: number, x: number, y: number, fill: stri
   return out + '</g>';
 }
 
-/** El texto en líneas de como mucho «max» de ancho */
+/** The text in lines at most «max» wide */
 export function wrap(f: Font, t: string, size: number, max: number, ls = 0) {
   const lines: string[] = [];
   let cur = '';
@@ -80,10 +80,10 @@ export function wrap(f: Font, t: string, size: number, max: number, ls = 0) {
   return lines;
 }
 
-/** Recorta con «…» lo que no cabe */
+/** Cuts with «…» whatever doesn't fit */
 export function fit(f: Font, t: string, size: number, max: number, ls = 0) {
   if (width(f, t, size, ls) <= max) return t;
-  // Búsqueda binaria del corte más largo que cabe: pocas medidas aunque el texto sea largo
+  // Binary search for the longest cut that fits: few measurements even if the text is long
   let [lo, hi] = [1, t.length - 1];
   while (lo < hi) {
     const mid = Math.ceil((lo + hi) / 2);
@@ -93,13 +93,13 @@ export function fit(f: Font, t: string, size: number, max: number, ls = 0) {
   return `${t.slice(0, lo).trimEnd().replace(/[,.;:]$/, '')}…`;
 }
 
-/** Base de una línea de alto lh que empieza en top, con el texto centrado en ella */
+/** Baseline of a line of height lh starting at top, with the text centred in it */
 const baseline = (f: Font, size: number, lh: number, top: number) => {
   const s = size / f.unitsPerEm;
   return top + (lh - (f.ascent - f.descent) * s) / 2 + f.ascent * s;
 };
 
-/** Pastilla de una línea; devuelve su SVG y su tamaño */
+/** One-line pill; returns its SVG and its size */
 function pill(f: Font, t: string, size: number, x: number, y: number, fill: string, color: string) {
   const [pt, px] = [9, 20];
   const lh = size * 1.2;
@@ -110,19 +110,19 @@ function pill(f: Font, t: string, size: number, x: number, y: number, fill: stri
 
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// ---------- La tarjeta ----------
+// ---------- The card ----------
 
 export type CardData = {
-  /** La pastilla de arriba: la categoría */
+  /** The pill at the top: the category */
   tag: string;
   title: string;
-  /** Una o dos líneas debajo del título */
+  /** One or two lines below the title */
   info: string[];
-  /** Calendario (eventos) o logo (noticias) */
+  /** Calendar (events) or logo (news) */
   side: { day: string; month: string; weekday: string } | 'logo';
 };
 
-/** Tamaño del título: el mayor con el que cabe en tres líneas, o en cuatro si es muy largo */
+/** Title size: the largest that fits in three lines, or in four if it's very long */
 const TITLE_SIZES: [size: number, lines: number][] = [[76, 3], [66, 3], [58, 3], [54, 4], [50, 4]];
 const COLUMN = 600;
 
@@ -142,7 +142,7 @@ export function cardSvg({ tag, title, info, side }: CardData) {
   const infoLines = info.filter(Boolean).slice(0, 2).map((l) => fit(dm5, l, iSize, COLUMN));
   const domain = pill(dm6, 'minimafm.com', 26, 72, 0, R.anil, '#ffffff');
   const domainTop = 614 - 56 - domain.h;
-  // El bloque de título e información, centrado entre la pastilla de arriba y la de abajo
+  // The title and info block, centred between the top pill and the bottom one
   const blockH = lines.length * tLh + (infoLines.length ? 22 + infoLines.length * iLh : 0);
   const space = [64 + tagPill.h + 28, domainTop - 28];
   const top = Math.max(space[0], space[0] + (space[1] - space[0] - blockH) / 2);
@@ -156,7 +156,7 @@ export function cardSvg({ tag, title, info, side }: CardData) {
   if (side === 'logo') {
     sideSvg = `<image href="${logo()}" x="${px + 40}" y="${py + 40}" width="340" height="340"/>`;
   } else {
-    // Hoja de calendario: el mes en la franja de arriba, el día grande y el día de la semana
+    // Calendar page: the month in the top strip, the big day and the day of the week
     const band = 112;
     sideSvg =
       `<rect x="${px}" y="${py}" width="420" height="${band}" fill="url(#sun)" clip-path="url(#tile)"/>` +
@@ -184,12 +184,12 @@ ${sideSvg}
 </svg>`;
 }
 
-// ---------- De un evento o una noticia ----------
+// ---------- From an event or a news item ----------
 
 const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-ES', { ...options, timeZone: 'UTC' });
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** «18:00» → «A las 18:00»; «18:00 - 21:00» → «De 18:00 a 21:00»; lo demás, tal cual */
+/** «18:00» → «A las 18:00»; «18:00 - 21:00» → «De 18:00 a 21:00»; anything else, as is */
 export function describeTime(hour: string) {
   const range = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(hour.trim());
   if (range) return `De ${range[1]} a ${range[2]}`;
@@ -197,7 +197,7 @@ export function describeTime(hour: string) {
   return /^por confirmar$/i.test(hour.trim()) ? 'Hora por confirmar' : hour;
 }
 
-/** Lo que no cabe en la tarjeta ni con la letra más pequeña se corta antes de medir */
+/** What doesn't fit on the card even at the smallest size is cut before measuring */
 const clamp = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 
 export const eventCard = ({ data }: EventEntry): CardData => ({
@@ -214,13 +214,13 @@ export const newsCard = ({ data }: NewsEntry): CardData => ({
   side: 'logo',
 });
 
-/** Dirección de la tarjeta; cambia si cambia lo que se dibuja, así las redes no se quedan con la vieja */
+/** Address of the card; it changes if what is drawn changes, so networks don't keep the old one */
 export const cardPath = (kind: 'eventos' | 'noticias', id: string, card: CardData) =>
   `/og/${kind}/${encodeURIComponent(id)}.png?v=${createHash('sha256').update(JSON.stringify(card)).digest('hex').slice(0, 10)}`;
 
 /**
- * Las últimas dibujadas, para no repetir el trabajo con cada visita de un robot. Se guarda la promesa, así
- * varias peticiones a la vez de la misma tarjeta esperan al mismo dibujo; la que se usa pasa al final.
+ * The last ones drawn, so the work isn't repeated on every bot visit. The promise is stored, so
+ * several simultaneous requests for the same card wait for the same drawing; the one used moves to the end.
  */
 const rendered = new Map<string, Promise<Buffer>>();
 const MAX_CACHED = 200;
@@ -238,7 +238,7 @@ export function renderCard(card: CardData): Promise<Buffer> {
   return png;
 }
 
-/** La respuesta de una ruta de tarjeta: 404 si no existe y 503, sin detalles, si la API no responde */
+/** The response of a card route: 404 if it doesn't exist and 503, with no details, if the API doesn't respond */
 export async function cardResponse(load: () => Promise<CardData | null>) {
   let card: CardData | null;
   try {
@@ -249,6 +249,6 @@ export async function cardResponse(load: () => Promise<CardData | null>) {
   }
   if (!card) return new Response('No encontrado', { status: 404 });
   const png = await renderCard(card);
-  // La dirección lleva una huella de lo que se dibuja (?v=): si cambia el título, cambia la dirección
+  // The address carries a fingerprint of what is drawn (?v=): if the title changes, the address changes
   return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
 }

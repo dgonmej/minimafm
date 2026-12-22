@@ -43,14 +43,14 @@ const menuItems = links.map((l) => ({ value: l.href, label: l.label, icon: l.ico
     </dgonmej-ui-button>
   </dgonmej-ui-menu>
 
-  <!-- En pantallas de menos de 360px no cabe: se muestra en el pie -->
+  <!-- It doesn't fit on screens under 360px: it shows in the footer -->
   <dgonmej-ui-theme-toggle slot="trailing" class="nav-theme" compact></dgonmej-ui-theme-toggle>
 </dgonmej-ui-nav-bar>
 
 <script>
   import { navigate } from 'astro:transitions/client';
 
-  // Menu movil: rellenar opciones y navegar sin recargar (el reproductor sigue sonando)
+  // Mobile menu: fill in the options and navigate without reloading (the player keeps playing)
   const setup = () => {
     const menu = document.getElementById('site-menu') as (HTMLElement & { items: unknown }) | null;
     if (!menu || menu.dataset.ready) return;
@@ -66,7 +66,7 @@ const menuItems = links.map((l) => ({ value: l.href, label: l.label, icon: l.ico
     display: inline-flex;
     align-items: center;
     padding: 4px 10px;
-    /* Placa clara: el logo (añil y atardecer) se lee igual en tema claro y oscuro */
+    /* Light plate: the logo (indigo and sunset) reads the same in light and dark themes */
     border-radius: var(--ui-radius-md);
     background: #fffdfb;
     box-shadow: inset 0 0 0 1px rgb(80 60 45 / 0.1);
@@ -83,7 +83,7 @@ const menuItems = links.map((l) => ({ value: l.href, label: l.label, icon: l.ico
     }
   }
 
-  /* Moviles estrechos: menu solo con icono (el texto queda para lectores de pantalla) y logo mas pequeno */
+  /* Narrow phones: icon-only menu (the text stays for screen readers) and a smaller logo */
   @media (max-width: 479px) {
     .menu-label {
       position: absolute;

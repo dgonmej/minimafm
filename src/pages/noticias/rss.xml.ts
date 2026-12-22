@@ -1,4 +1,4 @@
-// Feed RSS de noticias (/noticias/rss.xml): las 30 más recientes, para lectores de feeds y agregadores
+// News RSS feed (/noticias/rss.xml): the 30 most recent, for feed readers and aggregators
 import { getNews, getRadio } from '../../lib/api';
 
 const escapeXml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!);

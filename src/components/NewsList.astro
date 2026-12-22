@@ -1,12 +1,12 @@
 ---
-/* Rejilla de noticias en columnas de periódico (RAD-36): archivo, secciones y búsqueda */
+/* News grid in newspaper columns (RAD-36): archive, sections and search */
 import Photo from './Photo.astro';
 import { formatDate, iso } from '../lib/format';
 import type { NewsEntry } from '../lib/api';
 
 interface Props {
   items: NewsEntry[];
-  /** Enseña la sección de cada noticia (no hace falta dentro de una sección) */
+  /** Shows each news item's section (not needed inside a section) */
   showSection?: boolean;
   headingLevel?: 2 | 3;
 }

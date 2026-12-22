@@ -1,7 +1,7 @@
 ---
 /*
- * Página de un listado de noticias (RAD-36): el archivo (/noticias/pagina/n/), una sección
- * (/noticias/seccion/x/) o una búsqueda. Cabecera de periódico, rejilla y paginación.
+ * Page of a news list (RAD-36): the archive (/noticias/pagina/n/), a section
+ * (/noticias/seccion/x/) or a search. Newspaper header, grid and pagination.
  */
 import Layout from '../layouts/Layout.astro';
 import NewsNav from './NewsNav.astro';
@@ -10,17 +10,17 @@ import Pagination from './Pagination.astro';
 import type { NewsEntry } from '../lib/api';
 
 interface Props {
-  /** Título de la pestaña y al compartir */
+  /** Title of the tab and when sharing */
   title: string;
   description: string;
-  /** Título visible */
+  /** Visible title */
   heading: string;
   intro?: string;
   items: NewsEntry[];
   page: number;
   pages: number;
   href: (page: number) => string;
-  /** Sección actual ('' para todas, undefined en la búsqueda) */
+  /** Current section ('' for all, undefined in search) */
   current?: string;
   query?: string;
   empty?: string;

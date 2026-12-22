@@ -10,7 +10,7 @@ import { renderMarkdown } from '../../lib/markdown';
 import { describeSlot, PROGRAM_ICONS, PROGRAM_TONES } from '../../lib/format';
 
 const [programs, radio] = await Promise.all([getPrograms(), getRadio()]);
-// Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador (sin anterior ni siguiente si no está en la lista)
+// With ?vista-previa=… (link from the panel, RAD-17), also a draft (with no previous or next if it isn't in the list)
 const token = previewToken(Astro.url);
 let program: Program | undefined;
 let preview: PreviewInfo | null = null;
@@ -28,15 +28,15 @@ const airDays = new Set(program.slots.flatMap((f) => f.days));
 const INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const digits = (n: string) => n.replace(/\s/g, '');
 const sameCategory = programs.filter((p) => p.category === program.category && p.id !== program.id);
-// Textos opcionales (RAD-78): sin ellos (o con una API anterior) su apartado no sale
+// Optional texts (RAD-78): without them (or with an older API) their section doesn't show
 const about = program.body?.trim() ? renderMarkdown(program.body).html : '';
 const sameHost = programs.filter((p) => p.host === program.host && p.id !== program.id);
-// La presentación de quien conduce varios programas basta con escribirla en uno
+// For a host of several programmes, writing their bio in one of them is enough
 const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '';
 ---
 
 <Layout title={program.name} description={program.description} image={program.image} preview={preview}>
-  <!-- Cabecera a todo lo ancho con el color del tipo de programa -->
+  <!-- Full-width header in the programme type's colour -->
   <header class:list={['band', PROGRAM_TONES[program.category]]}>
     <div class:list={['container band-inner', { 'with-photo': program.image }]}>
       <div class="band-text">
@@ -199,7 +199,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
   import { DAY_NAMES } from '../../data/radio';
   import { bindListenButton } from '../../lib/listen';
 
-  // Proxima emision en lenguaje natural y aviso si esta sonando ahora
+  // Next broadcast in natural language and a notice if it's playing now
   const update = (box: HTMLElement) => {
     const p = nextAiring(box.dataset.program!, scheduleFromPage());
     const next = box.querySelector<HTMLElement>('[data-next]')!;
@@ -229,7 +229,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
 </script>
 
 <style>
-  /* Blanco sobre la banda de color, en claro y en oscuro */
+  /* White on the colour band, in light and dark */
   .band-share :global(dgonmej-ui-button) {
     --ui-color-primary-text: #fff;
     --ui-color-primary: #fff;
@@ -242,14 +242,14 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
     margin-top: var(--ui-space-4);
   }
 
-  /* ---------- Cabecera de color ---------- */
+  /* ---------- Colour header ---------- */
   .band {
     position: relative;
     overflow: hidden;
     color: #fff;
   }
 
-  /* Velo oscuro detras del texto: el blanco cumple AA tambien sobre los tonos claros (ocre, platanera) */
+  /* Dark veil behind the text: white passes AA also on the light tones (ochre, banana) */
   .band::before {
     content: '';
     position: absolute;
@@ -271,7 +271,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
     justify-items: start;
   }
 
-  /* Con foto: texto a la izquierda y la foto cuadrada a la derecha (debajo en móvil) */
+  /* With a photo: text on the left and the square photo on the right (below on mobile) */
   .band-inner.with-photo {
     align-items: center;
   }
@@ -280,7 +280,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
     .band-inner.with-photo {
       grid-template-columns: minmax(0, 1fr) 280px;
       gap: var(--ui-space-8);
-      /* La ficha «Cuándo escucharlo» sube sobre la banda: hueco para que no tape la foto */
+      /* The «Cuándo escucharlo» card rises over the band: space so it doesn't cover the photo */
       padding-bottom: calc(var(--ui-space-8) * 3.5);
     }
   }
@@ -302,7 +302,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
     display: none;
   }
 
-  /* Icono enorme de fondo, como una marca de agua */
+  /* Huge background icon, like a watermark */
   .band-inner > :global(.icon:last-child) {
     position: absolute;
     right: var(--ui-space-4);
@@ -413,7 +413,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
     font-size: var(--ui-font-size-footnote);
   }
 
-  /* ---------- Cuerpo ---------- */
+  /* ---------- Body ---------- */
   .layout {
     display: grid;
     gap: var(--ui-space-8);
@@ -425,7 +425,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
       grid-template-columns: minmax(0, 1fr) 340px;
       align-items: start;
     }
-    /* La ficha de horario sube y se solapa con la cabecera */
+    /* The schedule card rises and overlaps the header */
     .main {
       grid-area: 1 / 1;
     }
@@ -654,7 +654,7 @@ const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '
     display: none;
   }
 
-  /* ---------- Mas programas ---------- */
+  /* ---------- More programmes ---------- */
   .more {
     display: grid;
     gap: var(--ui-space-5);

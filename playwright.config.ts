@@ -1,9 +1,9 @@
 /*
- * Tests de la web con Playwright (RAD-47): npm run test:e2e
- * Se lanzan contra el entorno completo de Docker de minimafm-api (web, API y datos de prueba):
+ * Website tests with Playwright (RAD-47): npm run test:e2e
+ * They run against minimafm-api's full Docker environment (website, API and test data):
  *   cd ../minimafm-api && docker compose up -d --build
- * Otra dirección: WEB_URL=https://... npm run test:e2e
- * Navegador: WebKit (el de Safari). La primera vez: npx playwright install webkit
+ * Another address: WEB_URL=https://... npm run test:e2e
+ * Browser: WebKit (Safari's). The first time: npx playwright install webkit
  */
 import { defineConfig, devices } from '@playwright/test';
 

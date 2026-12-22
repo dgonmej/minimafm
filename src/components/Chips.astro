@@ -1,15 +1,15 @@
 ---
 /*
- * Chips de filtro: una fila de botones para elegir una categoría y ver solo lo suyo.
- * Lo usan Programas y Noticias, y cualquier listado que necesite filtrar por categoría.
+ * Filter chips: a row of buttons to pick a category and see only what belongs to it.
+ * Used by Programas and Noticias, and by any list that needs to filter by category.
  *
  *   <Chips label="Filtrar por tipo de programa" options={['Música', 'Deportes']} allLabel="Todos" target=".programs > li" />
  *
- * - options: las categorías (sin la de «todos», que se añade al principio).
- * - target: selector de los elementos que se filtran. Cada uno lleva data-category con la suya;
- *   los que la tienen vacía (data-category="") solo se ven con «todos», por ejemplo una portada.
- * - En móvil la fila se desplaza en horizontal hasta el borde; en pantallas anchas pasa de línea.
- * - Al cambiar lanza el evento 'chips-change' con detail = { value } (value vacío = todos).
+ * - options: the categories (without the «all» one, which is added first).
+ * - target: selector of the elements being filtered. Each one carries its own in data-category;
+ *   those with an empty one (data-category="") only show with «all», for example a front page.
+ * - On mobile the row scrolls horizontally up to the edge; on wide screens it wraps.
+ * - On change it fires the 'chips-change' event with detail = { value } (empty value = all).
  */
 interface Props {
   label: string;
@@ -55,15 +55,15 @@ const { label, options, allLabel = 'Todos', target } = Astro.props;
 </script>
 
 <style is:global>
-  /* Lo que el filtro oculta (con !important por si el elemento tiene su propio display) */
+  /* What the filter hides (with !important in case the element has its own display) */
   [data-chips-hidden] {
     display: none !important;
   }
 </style>
 
 <style>
-  /* Fila de chips. En móvil se desplaza en horizontal y llega hasta el borde de la pantalla;
-     en pantallas anchas, si no caben, pasan a la línea siguiente */
+  /* Row of chips. On mobile it scrolls horizontally and reaches the edge of the screen;
+     on wide screens, if they don't fit, they wrap to the next line */
   .chips {
     display: flex;
     gap: var(--ui-space-2);

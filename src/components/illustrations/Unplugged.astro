@@ -1,7 +1,7 @@
 ---
 /*
- * Ilustracion de la pagina 404: un radiocasete con los cascos desconectados.
- * Colores de los tokens del sitio: se adapta al tema claro y oscuro.
+ * Illustration for the 404 page: a radio cassette player with the headphones unplugged.
+ * Colours from the site's tokens: it adapts to light and dark theme.
  */
 ---
 
@@ -24,23 +24,23 @@
     </linearGradient>
   </defs>
 
-  <!-- Sombra en el suelo -->
+  <!-- Shadow on the floor -->
   <ellipse class="u-shadow" cx="290" cy="296" rx="250" ry="12" />
 
-  <!-- Antena -->
+  <!-- Antenna -->
   <g class="u-line">
     <line x1="318" y1="78" x2="388" y2="18" />
   </g>
   <circle class="u-knob" cx="388" cy="18" r="6" />
 
-  <!-- Asa -->
+  <!-- Handle -->
   <path class="u-handle" d="M118 82 V60 a14 14 0 0 1 14 -14 H306 a14 14 0 0 1 14 14 V82" />
 
-  <!-- Cuerpo -->
+  <!-- Body -->
   <rect class="u-body" x="60" y="78" width="320" height="200" rx="22" fill="url(#u-body)" />
   <rect x="60" y="78" width="320" height="10" rx="5" fill="url(#u-sunset)" opacity="0.9" />
 
-  <!-- Teclas -->
+  <!-- Keys -->
   <g class="u-keys">
     <rect x="160" y="96" width="22" height="10" rx="3" />
     <rect x="188" y="96" width="22" height="10" rx="3" />
@@ -48,7 +48,7 @@
     <rect x="244" y="96" width="22" height="10" rx="3" />
   </g>
 
-  <!-- Altavoces -->
+  <!-- Speakers -->
   <g class="u-speaker">
     <circle cx="124" cy="192" r="50" class="u-ring-1" />
     <circle cx="124" cy="192" r="34" class="u-ring-2" />
@@ -58,7 +58,7 @@
     <circle cx="316" cy="192" r="12" class="u-ring-3" />
   </g>
 
-  <!-- Ventana del casete -->
+  <!-- Cassette window -->
   <rect class="u-window" x="182" y="120" width="76" height="52" rx="8" />
   <rect x="190" y="126" width="60" height="9" rx="3" fill="url(#u-sunset)" />
   <g class="u-reels">
@@ -67,33 +67,33 @@
   </g>
   <rect class="u-tape" x="204" y="150" width="32" height="6" rx="1" />
 
-  <!-- Dial y piloto apagado -->
+  <!-- Dial and light off -->
   <rect class="u-dial" x="182" y="186" width="76" height="10" rx="5" />
   <line class="u-needle" x1="214" y1="183" x2="214" y2="199" />
   <circle class="u-led" cx="220" cy="222" r="5" />
   <text class="u-label" x="220" y="250" text-anchor="middle">97.9</text>
 
-  <!-- Clavija de auriculares en el lateral -->
+  <!-- Headphone socket on the side -->
   <circle class="u-jack" cx="380" cy="236" r="6" />
   <circle class="u-jack-glow" cx="380" cy="236" r="12" />
 
-  <!-- Cable: sale de los cascos, recorre el suelo y termina en la clavija, suelta -->
+  <!-- Cable: it comes out of the headphones, runs along the floor and ends in the plug, loose -->
   <path class="u-cable" d="M464 278 C 462 300, 440 298, 424 292" />
 
-  <!-- Clavija desenchufada en el suelo, apuntando a su conector -->
+  <!-- Unplugged jack on the floor, pointing at its socket -->
   <g class="u-plug">
     <rect x="408" y="285" width="18" height="12" rx="3" class="u-plug-body" />
     <rect x="394" y="288.5" width="16" height="5" rx="2" class="u-plug-tip" />
   </g>
 
-  <!-- Destellos de "sin conexion" junto al conector -->
+  <!-- "No connection" sparks next to the socket -->
   <g class="u-sparks">
     <line x1="392" y1="226" x2="398" y2="220" />
     <line x1="394" y1="238" x2="402" y2="238" />
     <line x1="392" y1="250" x2="398" y2="256" />
   </g>
 
-  <!-- Cascos en el suelo -->
+  <!-- Headphones on the floor -->
   <g class="u-phones">
     <path class="u-band" d="M462 250 C 462 196, 534 196, 534 250" />
     <rect x="450" y="236" width="26" height="40" rx="11" fill="url(#u-cups)" />
@@ -102,7 +102,7 @@
     <rect class="u-pad" x="518" y="244" width="8" height="24" rx="4" />
   </g>
 
-  <!-- Nota musical que se desvanece -->
+  <!-- Musical note fading away -->
   <g class="u-note">
     <path d="M482 150 v-34 l22 -6 v30" />
     <circle cx="476" cy="152" r="7" />
@@ -269,7 +269,7 @@
     opacity: 0.6;
   }
 
-  /* Un solo movimiento: la clavija se balancea, la clavija hembra busca senal y la nota se apaga */
+  /* A single motion: the jack swings, the socket looks for a signal and the note fades out */
   @media (prefers-reduced-motion: no-preference) {
     .u-plug {
       animation: u-swing 2.8s cubic-bezier(0.32, 0.72, 0, 1) infinite alternate;

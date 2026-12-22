@@ -10,7 +10,7 @@ import { googleCalendarLink, isPast } from '../../lib/calendar';
 import { eventData } from '../../lib/structured-data';
 import { cardPath, eventCard } from '../../lib/card';
 
-// Con ?vista-previa=… (enlace del panel, RAD-17), también un borrador
+// With ?vista-previa=… (link from the panel, RAD-17), also a draft
 const token = previewToken(Astro.url);
 const { item: event, preview } = await getEventForPage(Astro.params.id!, token);
 if (token) markAsPreview(Astro.response.headers);
@@ -18,11 +18,11 @@ if (!event) return Astro.rewrite('/404/');
 const { html } = renderMarkdown(event.body);
 const { title, date, hour, place, category, summary, image, source, sourceUrl } = event.data;
 const base = import.meta.env.BASE_URL;
-// Añadir al calendario y compartir (RAD-14); un evento que ya pasó no se ofrece para el calendario
+// Add to calendar and share (RAD-14); an event that has already passed isn't offered for the calendar
 const url = new URL(`/eventos/${event.id}/`, Astro.site).href;
 const entry = { id: event.id, title: title, day: iso(date), time: hour, place: place, summary: summary, url };
 const isOver = isPast(entry);
-// Sin foto, su tarjeta para compartir (RAD-83); un borrador aún no la tiene
+// Without a photo, its card for sharing (RAD-83); a draft doesn't have one yet
 const card = image || preview ? undefined : cardPath('eventos', event.id, eventCard(event));
 ---
 
@@ -63,7 +63,7 @@ const card = image || preview ? undefined : cardPath('eventos', event.id, eventC
       <Fragment set:html={html} />
     </div>
 
-    {/* De dónde sale la información, si no es propia (RAD-82) */}
+    {/* Where the information comes from, if it isn't our own (RAD-82) */}
     {
       (source || sourceUrl) && (
         <p class="source">
@@ -75,8 +75,8 @@ const card = image || preview ? undefined : cardPath('eventos', event.id, eventC
 </Layout>
 
 <script>
-  // Calendario: Apple y Outlook descargan el .ics; Google abre su página con el evento ya rellenado.
-  // Compartir: ver components/ShareButton.astro (RAD-69).
+  // Calendar: Apple and Outlook download the .ics; Google opens its page with the event already filled in.
+  // Share: see components/ShareButton.astro (RAD-69).
   const setup = () => {
     const box = document.querySelector<HTMLElement>('.actions');
     if (!box) return;
@@ -94,7 +94,7 @@ const card = image || preview ? undefined : cardPath('eventos', event.id, eventC
       });
     }
   };
-  // Con las transiciones de página, astro:page-load llega al cargar y tras cada navegación
+  // With page transitions, astro:page-load fires on load and after every navigation
   document.addEventListener('astro:page-load', setup);
 </script>
 
@@ -107,14 +107,14 @@ const card = image || preview ? undefined : cardPath('eventos', event.id, eventC
     margin: calc(var(--ui-space-2) * -1) 0 var(--ui-space-6);
   }
 
-  /* El menú se abre sobre el texto del evento: opaco, para que se lea bien */
+  /* The menu opens over the event text: opaque, so it reads well */
   .actions :global(dgonmej-ui-menu)::part(menu) {
     background: var(--ui-color-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
-  /* Cartel del evento: estrecho y centrado, que no ocupe toda la pantalla al ser vertical */
+  /* Event poster: narrow and centred, so being portrait it doesn't take up the whole screen */
   .article :global(.poster) {
     max-width: 360px;
     margin: 0 auto var(--ui-space-6);
@@ -188,7 +188,7 @@ const card = image || preview ? undefined : cardPath('eventos', event.id, eventC
     margin: 0 0 var(--ui-space-4);
   }
 
-  /* Títulos del texto (los que se ponen con el selector de estilo del panel, RAD-16) */
+  /* Headings in the text (the ones set with the panel's style picker, RAD-16) */
   .prose :global(:is(h2, h3, h4)) {
     margin: var(--ui-space-8) 0 var(--ui-space-3);
     font-family: var(--ui-font-family-display);

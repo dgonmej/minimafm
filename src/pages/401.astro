@@ -1,7 +1,7 @@
 ---
 /*
- * Pagina para accesos no autorizados. La web es estatica y no tiene zona privada:
- * queda lista por si se anade una (o un servidor que devuelva 401 con esta pagina).
+ * Page for unauthorised access. The website is static and has no private area:
+ * it's ready in case one is added (or a server that returns 401 with this page).
  */
 import Layout from '../layouts/Layout.astro';
 import OnAir from '../components/illustrations/OnAir.astro';
@@ -41,7 +41,7 @@ Astro.response.status = 401;
     padding-block: calc(var(--ui-space-8) * 1.5);
   }
 
-  /* Dos columnas en escritorio y en pantallas apaisadas (movil en horizontal) */
+  /* Two columns on desktop and on landscape screens (phone held sideways) */
   @media (min-width: 900px), (orientation: landscape) and (min-width: 600px) {
     .error {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -49,7 +49,7 @@ Astro.response.status = 401;
     }
   }
 
-  /* En movil la ilustracion va primero */
+  /* On mobile the illustration goes first */
   @media (max-width: 899px) and (orientation: portrait), (max-width: 599px) {
     .art {
       order: -1;

@@ -1,5 +1,5 @@
-# Comprueba que el proyecto compila (y pasa tipos y tests donde los hay) en cada pull request y en cada
-# push a main. Se trabaja con una rama por tarea y un PR a main, que se fusiona con esta comprobación en verde.
+# Checks that the project builds (and passes types and tests where there are any) on every pull request and
+# every push to main. Work goes in one branch per task and a PR to main, merged with this check green.
 name: Check
 
 on:
