@@ -53,6 +53,8 @@
   /* The manual's «Rojo directo»: only for what's playing. The text tone is darker to pass AA */
   --site-live: #f12228;
   --site-live-text: #c8101a;
+  /* «En antena» badge over the reddish row of the programme on air: the theme's red stays at 4.5:1, this one 5.3:1 (RAD-101) */
+  --site-live-badge: #b00018;
 
   /* Squarer corners than dgonmej-ui's default */
   --ui-radius-sm: 4px;
@@ -89,6 +91,8 @@
   --ui-material-bg-translucent: rgb(28 25 34 / 0.62);
   --site-live: #ff4d52;
   --site-live-text: #ff6b6f;
+  /* Lighter: over the reddish row the theme's red stays at 4.4:1; this one reaches 5.3:1 */
+  --site-live-badge: #ff8680;
   --ui-color-vinyl: #2c2734;
 
   --ui-gradient-ambient:
@@ -125,6 +129,8 @@
     --ui-material-bg-translucent: rgb(28 25 34 / 0.62);
     --site-live: #ff4d52;
     --site-live-text: #ff6b6f;
+    /* Lighter: over the reddish row the theme's red stays at 4.4:1; this one reaches 5.3:1 */
+    --site-live-badge: #ff8680;
     --ui-color-vinyl: #2c2734;
 
     --ui-gradient-ambient:
