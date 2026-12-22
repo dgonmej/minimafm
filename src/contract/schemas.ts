@@ -4,7 +4,7 @@
  * (resources.ts), and the panel and website types come from here (types.ts). Part of the contract (see README.md).
  */
 import { z } from 'zod';
-import { eventCategories, newsCategories, programCategories, formatIcons, socialNetworks } from './catalogs.ts';
+import { eventCategories, newsCategories, programCategories, formatIcons, socialNetworks, adPicks, adModes, adEntries } from './catalogs.ts';
 
 const text = (max: number) => z.string().trim().min(1, 'Este campo es obligatorio').max(max, `Máximo ${max} caracteres`);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha con formato AAAA-MM-DD');
@@ -107,6 +107,8 @@ export const schemas = {
   rates: z.object({
     name: text(80),
     schedule: text(160),
+    /** The time slot as days and hours (RAD-96); the website still shows «schedule» */
+    slots: z.array(slot).default([]),
     price20: z.number().int().min(0),
     price30: z.number().int().min(0),
     featured: z.boolean().default(false),
@@ -181,10 +183,42 @@ const playlistId = z.number().int().positive().nullable().default(null);
 /** What plays: the AutoDJ playlist, the jingles one (every how many songs) and the fallback one */
 export const broadcastSchema = z.object({
   playlistId: playlistId,
-  adsPlaylistId: playlistId,
-  adsEvery: z.number().int().min(0, 'Mínimo 0 (sin cuñas)').max(20, 'Máximo 20').default(4),
   fallbackPlaylistId: playlistId,
 });
+
+// ---------- Scheduled jingles (RAD-96) ----------
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha con formato AAAA-MM-DD');
+
+/** A jingle schedule, as the panel sends it. Times in Canary time; days 0 = Monday. */
+export const adScheduleSchema = z
+  .object({
+    name: text(80),
+    playlistId: z.number({ error: 'Elige una lista' }).int().positive('Elige una lista'),
+    pick: z.enum(adPicks).default('all'),
+    mode: z.enum(adModes, 'Elige cuándo suena'),
+    times: z
+      .array(hour)
+      .max(96, 'Máximo 96 horas')
+      .refine((list) => new Set(list).size === list.length, 'Hay horas repetidas')
+      .default([]),
+    intervalMinutes: z.number().int().min(5, 'Mínimo cada 5 minutos').max(720, 'Máximo cada 12 horas').default(60),
+    windowStart: hour.default('00:00'),
+    windowEnd: hour.default('23:59'),
+    everySongs: z.number().int().min(1, 'Mínimo 1').max(50, 'Máximo 50').default(4),
+    days: z.array(z.number().int().min(0).max(6)).min(1, 'Elige al menos un día'),
+    startDate: isoDate.nullable().default(null),
+    endDate: isoDate.nullable().default(null),
+    entry: z.enum(adEntries).default('after_song'),
+    maxWait: z.number().int().min(30, 'Mínimo 30 segundos').max(3600, 'Máximo una hora').default(300),
+    priority: z.number().int().min(0).max(10).default(0),
+    paused: z.boolean().default(false),
+  })
+  .superRefine((v, ctx) => {
+    if (v.mode === 'times' && !v.times.length) ctx.addIssue({ code: 'custom', path: ['times'], message: 'Añade al menos una hora' });
+    if (v.mode === 'interval' && v.windowStart >= v.windowEnd) ctx.addIssue({ code: 'custom', path: ['windowEnd'], message: 'La hora de fin debe ser posterior a la de inicio' });
+    if (v.startDate && v.endDate && v.startDate > v.endDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'La fecha de fin debe ser posterior a la de inicio' });
+  });
 
 // ---------- Website messages (RAD-21) ----------
 
