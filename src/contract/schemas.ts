@@ -217,6 +217,8 @@ export const adScheduleSchema = z
   .superRefine((v, ctx) => {
     if (v.mode === 'times' && !v.times.length) ctx.addIssue({ code: 'custom', path: ['times'], message: 'Añade al menos una hora' });
     if (v.mode === 'interval' && v.windowStart >= v.windowEnd) ctx.addIssue({ code: 'custom', path: ['windowEnd'], message: 'La hora de fin debe ser posterior a la de inicio' });
+    // It is due when a song starts: cutting would end the song that has just begun
+    if (v.mode === 'songs' && v.entry === 'cut') ctx.addIssue({ code: 'custom', path: ['entry'], message: 'Las que van cada tantas canciones entran al acabar la canción' });
     if (v.startDate && v.endDate && v.startDate > v.endDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'La fecha de fin debe ser posterior a la de inicio' });
   });
 
