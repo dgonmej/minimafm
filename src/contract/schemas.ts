@@ -1,4 +1,4 @@
-// Copia de minimafm-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en minimafm-api.
+// Copy of minimafm-api/api/src/contract: not edited here, it is updated with «npm run contract» in minimafm-api.
 /*
  * How what comes from the panel is validated for each content type and for the station (zod). Used by the API
  * (resources.ts), and the panel and website types come from here (types.ts). Part of the contract (see README.md).

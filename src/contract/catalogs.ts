@@ -1,4 +1,4 @@
-// Copia de minimafm-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en minimafm-api.
+// Copy of minimafm-api/api/src/contract: not edited here, it is updated with «npm run contract» in minimafm-api.
 /*
  * Closed lists shared by the API, the panel and the website: categories, networks, icons, roles…
  * No dependencies, so they can also be used in the browser. Part of the contract (see README.md).
