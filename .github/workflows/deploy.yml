@@ -56,6 +56,6 @@ jobs:
       - name: La web pública responde
         if: inputs.mode == 'desplegar'
         run: |
-          for path in / /api/ahora; do
+          for path in / /api/now; do
             curl -fsS --retry 3 --retry-delay 5 -m 20 -o /dev/null -w "%{http_code} $path\n" "https://minimafm.com$path"
           done

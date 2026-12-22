@@ -32,12 +32,12 @@ const href = (n: number) => `${base}eventos/pasados/${n > 1 ? `pagina/${n}/` : '
             <li>
               <a href={`${base}eventos/${e.id}/`}>
                 <span class="category">
-                  <Icon name={EVENT_ICONS[e.data.categoria]} size={16} />
-                  {e.data.categoria}
+                  <Icon name={EVENT_ICONS[e.data.category]} size={16} />
+                  {e.data.category}
                 </span>
-                <strong>{e.data.titulo}</strong>
+                <strong>{e.data.title}</strong>
                 <span class="meta">
-                  <time datetime={iso(e.data.fecha)}>{formatLongDate(e.data.fecha)}</time> · {e.data.lugar}
+                  <time datetime={iso(e.data.date)}>{formatLongDate(e.data.date)}</time> · {e.data.place}
                 </span>
               </a>
             </li>

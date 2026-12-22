@@ -15,7 +15,7 @@ export const W = 1200;
 export const H = 630;
 
 /** Paleta del manual de la radio (brand/minimafm) */
-const R = { anil: '#38197a', ciruela: '#91247b', naranja: '#fa681c', mango: '#febb08', mangoTinta: '#4a2c00', vinilo: '#121016', papel: '#f7f5f2', texto2: '#5f5850' };
+const R = { anil: '#38197a', ciruela: '#91247b', naranja: '#fa681c', mango: '#febb08', mangoTinta: '#4a2c00', vinilo: '#121016', role: '#f7f5f2', texto2: '#5f5850' };
 
 type Font = fontkit.Font;
 
@@ -175,7 +175,7 @@ ${glow('g1', 1, 0, 0.7, 0.9, R.mango, 0.3)}${glow('g2', 0, 0, 0.6, 0.7, R.anil, 
 <filter id="ps" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="${R.anil}" flood-opacity="0.08"/><feDropShadow dx="0" dy="28" stdDeviation="32" flood-color="${R.anil}" flood-opacity="0.18"/></filter>
 <clipPath id="tile"><rect x="${px}" y="${py}" width="420" height="420" rx="40"/></clipPath>
 </defs>
-<rect width="${W}" height="${H}" fill="${R.papel}"/>${['g1', 'g2', 'g3'].map((g) => `<rect width="${W}" height="${H}" fill="url(#${g})"/>`).join('')}
+<rect width="${W}" height="${H}" fill="${R.role}"/>${['g1', 'g2', 'g3'].map((g) => `<rect width="${W}" height="${H}" fill="url(#${g})"/>`).join('')}
 <rect x="0" y="614" width="${W}" height="16" fill="url(#sun)"/>
 ${tagPill.svg}${titleSvg}${infoSvg}
 <g transform="translate(0 ${r2(domainTop)})">${domain.svg}</g>
@@ -190,27 +190,27 @@ const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** «18:00» → «A las 18:00»; «18:00 - 21:00» → «De 18:00 a 21:00»; lo demás, tal cual */
-export function describeTime(hora: string) {
-  const range = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(hora.trim());
+export function describeTime(hour: string) {
+  const range = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(hour.trim());
   if (range) return `De ${range[1]} a ${range[2]}`;
-  if (/^\d{1,2}:\d{2}$/.test(hora.trim())) return `A las ${hora.trim()}`;
-  return /^por confirmar$/i.test(hora.trim()) ? 'Hora por confirmar' : hora;
+  if (/^\d{1,2}:\d{2}$/.test(hour.trim())) return `A las ${hour.trim()}`;
+  return /^por confirmar$/i.test(hour.trim()) ? 'Hora por confirmar' : hour;
 }
 
 /** Lo que no cabe en la tarjeta ni con la letra más pequeña se corta antes de medir */
 const clamp = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 
 export const eventCard = ({ data }: EventEntry): CardData => ({
-  tag: clamp(data.categoria, 60),
-  title: clamp(data.titulo, 240),
-  info: [clamp(describeTime(data.hora), 160), clamp(data.lugar, 160)],
-  side: { day: String(data.fecha.getUTCDate()), month: capitalize(fmt({ month: 'long' }).format(data.fecha)), weekday: fmt({ weekday: 'long' }).format(data.fecha) },
+  tag: clamp(data.category, 60),
+  title: clamp(data.title, 240),
+  info: [clamp(describeTime(data.hour), 160), clamp(data.place, 160)],
+  side: { day: String(data.date.getUTCDate()), month: capitalize(fmt({ month: 'long' }).format(data.date)), weekday: fmt({ weekday: 'long' }).format(data.date) },
 });
 
 export const newsCard = ({ data }: NewsEntry): CardData => ({
-  tag: clamp(data.categoria, 60),
-  title: clamp(data.titulo, 240),
-  info: [capitalize(fmt({ day: 'numeric', month: 'long', year: 'numeric' }).format(data.fecha)), data.fuente ? clamp(`Fuente: ${data.fuente}`, 160) : ''],
+  tag: clamp(data.category, 60),
+  title: clamp(data.title, 240),
+  info: [capitalize(fmt({ day: 'numeric', month: 'long', year: 'numeric' }).format(data.date)), data.source ? clamp(`Fuente: ${data.source}`, 160) : ''],
   side: 'logo',
 });
 

@@ -7,9 +7,9 @@ import { formatDate, formatLongDate, EVENT_ICONS, iso } from '../../lib/format';
 
 const base = import.meta.env.BASE_URL;
 const today = new Date(new Date().toDateString());
-const all = (await getEvents()).sort((a, b) => a.data.fecha.getTime() - b.data.fecha.getTime());
-const upcoming = all.filter((e) => e.data.fecha >= today);
-const past = all.filter((e) => e.data.fecha < today).reverse();
+const all = (await getEvents()).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const upcoming = all.filter((e) => e.data.date >= today);
+const past = all.filter((e) => e.data.date < today).reverse();
 // Los más recientes aquí; todos, por páginas, en /eventos/pasados/ (RAD-36)
 const PAST_SHOWN = 10;
 
@@ -23,9 +23,9 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const months = new Map<string, { id: string; name: string; year: string; events: EventEntry[] }>();
 for (const e of upcoming) {
-  const id = `mes-${iso(e.data.fecha).slice(0, 7)}`;
+  const id = `mes-${iso(e.data.date).slice(0, 7)}`;
   if (!months.has(id)) {
-    months.set(id, { id, name: capitalize(monthFormat.format(e.data.fecha)), year: yearFormat.format(e.data.fecha), events: [] });
+    months.set(id, { id, name: capitalize(monthFormat.format(e.data.date)), year: yearFormat.format(e.data.date), events: [] });
   }
   months.get(id)!.events.push(e);
 }
@@ -70,24 +70,24 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
             <ol class="rows">
               {g.events.map((e) => (
                 <li>
-                  <a class:list={['row', { 'with-photo': e.data.imagen }]} href={`${base}eventos/${e.id}/`}>
-                    <time class="date" datetime={iso(e.data.fecha)} aria-label={formatLongDate(e.data.fecha)}>
-                      <span class="weekday">{weekdayFormat.format(e.data.fecha).replace('.', '')}</span>
-                      <span class="day">{dayFormat.format(e.data.fecha)}</span>
+                  <a class:list={['row', { 'with-photo': e.data.image }]} href={`${base}eventos/${e.id}/`}>
+                    <time class="date" datetime={iso(e.data.date)} aria-label={formatLongDate(e.data.date)}>
+                      <span class="weekday">{weekdayFormat.format(e.data.date).replace('.', '')}</span>
+                      <span class="day">{dayFormat.format(e.data.date)}</span>
                     </time>
                     <div class="body">
                       <p class="category">
-                        <Icon name={EVENT_ICONS[e.data.categoria]} size={16} />
-                        {e.data.categoria}
+                        <Icon name={EVENT_ICONS[e.data.category]} size={16} />
+                        {e.data.category}
                       </p>
-                      <h3>{e.data.titulo}</h3>
-                      <p class="summary">{e.data.resumen}</p>
+                      <h3>{e.data.title}</h3>
+                      <p class="summary">{e.data.summary}</p>
                       <p class="meta">
-                        <span><Icon name="clock" size={16} />{e.data.hora}</span>
-                        <span><Icon name="map-pin" size={16} />{e.data.lugar}</span>
+                        <span><Icon name="clock" size={16} />{e.data.hour}</span>
+                        <span><Icon name="map-pin" size={16} />{e.data.place}</span>
                       </p>
                     </div>
-                    {e.data.imagen && <Photo class="thumbnail" image={e.data.imagen} ratio="4 / 5" decorative sizes="96px" />}
+                    {e.data.image && <Photo class="thumbnail" image={e.data.image} ratio="4 / 5" decorative sizes="96px" />}
                     <dgonmej-ui-icon class="chevron" name="chevron-right" size="20" />
                   </a>
                 </li>
@@ -105,8 +105,8 @@ const countLabel = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
           <ul>
             {past.slice(0, PAST_SHOWN).map((e) => (
               <li>
-                <a href={`${base}eventos/${e.id}/`}>{e.data.titulo}</a>
-                <time datetime={iso(e.data.fecha)}>{formatDate(e.data.fecha)}</time>
+                <a href={`${base}eventos/${e.id}/`}>{e.data.title}</a>
+                <time datetime={iso(e.data.date)}>{formatDate(e.data.date)}</time>
               </li>
             ))}
           </ul>

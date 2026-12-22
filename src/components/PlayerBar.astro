@@ -11,7 +11,7 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
 
 <!--
   Reproductor fijo abajo. transition:persist lo mantiene vivo al navegar entre paginas,
-  asi que la radio no se corta. El subtitulo muestra lo que suena ahora (/api/ahora).
+  asi que la radio no se corta. El subtitulo muestra lo que suena ahora (/api/now).
 -->
 <div class="player-bar" transition:persist="player">
   <dgonmej-ui-audio-player
@@ -20,8 +20,8 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
     live
     sleep
     volume-key="minimafm-volume"
-    heading={`${radio.nombre} ${radio.frecuencia}`}
-    subheading={radio.zona}
+    heading={`${radio.name} ${radio.frequency}`}
+    subheading={radio.area}
     src={radio.stream}
     artwork={artwork.src}
   ></dgonmej-ui-audio-player>
@@ -29,12 +29,12 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
 
 <script>
   import { nowInCanaries, onAirNow, scheduleFromPage } from '../lib/schedule';
-  import type { Ahora } from '../contract/types';
+  import type { Now } from '../contract/types';
 
   type SleepOption = { label: string; minutes?: number; until?: number };
   // Debajo del nombre: el directo, la canción que suena o, si la emisión no responde, el programa de la parrilla
   const player = document.getElementById('player') as HTMLElement & { subheading: string; sleepOptions: SleepOption[] };
-  let nowPlaying: Ahora | null = null;
+  let nowPlaying: Now | null = null;
 
   const minutesOf = (time: string) => {
     const [h, m] = time.split(':').map(Number);
@@ -48,23 +48,23 @@ const artwork = await getImage({ src: logo, width: 500, format: 'png' });
     const left = minutesOf(current.end) - nowInCanaries().minute;
     if (left <= 0) return fixed;
     const until = Math.floor(Date.now() / 60_000) * 60_000 + left * 60_000;
-    return [...fixed, { label: `Al acabar ${current.program.nombre} (${current.end})`, until }];
+    return [...fixed, { label: `Al acabar ${current.program.name} (${current.end})`, until }];
   };
 
   const render = () => {
     const { current, fallback } = onAirNow(scheduleFromPage());
-    const program = current ? current.program.nombre : fallback.nombre;
+    const program = current ? current.program.name : fallback.name;
     player.sleepOptions = sleepOptions(current);
-    if (nowPlaying?.emitiendo && nowPlaying.directo) player.subheading = `En directo: ${nowPlaying.locutor ?? program}`;
-    else if (nowPlaying?.emitiendo && nowPlaying.titulo) player.subheading = nowPlaying.artista ? `Suena: ${nowPlaying.titulo}, de ${nowPlaying.artista}` : `Suena: ${nowPlaying.titulo}`;
+    if (nowPlaying?.streaming && nowPlaying.live) player.subheading = `En directo: ${nowPlaying.speaker ?? program}`;
+    else if (nowPlaying?.streaming && nowPlaying.title) player.subheading = nowPlaying.artist ? `Suena: ${nowPlaying.title}, de ${nowPlaying.artist}` : `Suena: ${nowPlaying.title}`;
     else player.subheading = `Ahora: ${program}`;
   };
 
   const refresh = async () => {
     if (document.hidden) return;
     try {
-      const res = await fetch('/api/ahora', { headers: { accept: 'application/json' } });
-      nowPlaying = res.ok ? ((await res.json()) as Ahora) : null;
+      const res = await fetch('/api/now', { headers: { accept: 'application/json' } });
+      nowPlaying = res.ok ? ((await res.json()) as Now) : null;
     } catch {
       nowPlaying = null;
     }

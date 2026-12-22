@@ -30,7 +30,7 @@ export function scheduleFromPage(): Program[] {
 export function airingsOfDay(day: number, programs: Program[]): Airing[] {
   return programs
     .flatMap((program) =>
-      program.franjas.filter((f) => f.dias.includes(day)).map((f) => ({ program, day, start: f.inicio, end: f.fin }))
+      program.slots.filter((f) => f.days.includes(day)).map((f) => ({ program, day, start: f.start, end: f.end }))
     )
     .sort((a, b) => minutesOf(a.start) - minutesOf(b.start));
 }

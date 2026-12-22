@@ -9,29 +9,29 @@ interface Props {
 }
 
 const { event } = Astro.props;
-const { titulo, fecha, hora, lugar, categoria, resumen, imagen } = event.data;
-const { day, month } = dateParts(fecha);
+const { title, date, hour, place, category, summary, image } = event.data;
+const { day, month } = dateParts(date);
 const href = `${import.meta.env.BASE_URL}eventos/${event.id}/`;
 ---
 
 <dgonmej-ui-card class="event" href={href} interactive>
   {/* En la tarjeta, el cartel recortado a 16:9 (como las noticias) para que la fila no se descuadre */}
-  {imagen && <Photo slot="media" class="poster-crop" image={imagen} sizes="(min-width: 1100px) 340px, (min-width: 640px) 45vw, 100vw" />}
+  {image && <Photo slot="media" class="poster-crop" image={image} sizes="(min-width: 1100px) 340px, (min-width: 640px) 45vw, 100vw" />}
   <div slot="header" class="head">
-    <time class="date" datetime={iso(fecha)} aria-label={formatLongDate(fecha)}>
+    <time class="date" datetime={iso(date)} aria-label={formatLongDate(date)}>
       <span class="day">{day}</span>
       <span class="month">{month}</span>
     </time>
     <span class="category">
-      <Icon name={EVENT_ICONS[categoria]} size={16} />
-      {categoria}
+      <Icon name={EVENT_ICONS[category]} size={16} />
+      {category}
     </span>
   </div>
-  <h3>{titulo}</h3>
-  <p class="text">{resumen}</p>
+  <h3>{title}</h3>
+  <p class="text">{summary}</p>
   <ul slot="footer" class="meta">
-    <li><Icon name="clock" size={16} />{hora}</li>
-    <li><Icon name="map-pin" size={16} />{lugar}</li>
+    <li><Icon name="clock" size={16} />{hour}</li>
+    <li><Icon name="map-pin" size={16} />{place}</li>
   </ul>
 </dgonmej-ui-card>
 

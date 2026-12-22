@@ -6,8 +6,8 @@
  * contenido de Astro ({ id, data, cuerpo }), asi las plantillas apenas cambian.
  */
 import type { Program } from '../data/radio';
-import { nombresRedes, type RedSocial } from '../contract/catalogs';
-import type { Publico, Radio as CurrentRadioApi } from '../contract/types';
+import { categoryName, categoryNames, networkNames, type SocialNetwork } from '../contract/catalogs';
+import type { Public, Radio as CurrentRadioApi } from '../contract/types';
 
 const API_URL = (process.env.API_URL ?? import.meta.env.API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const TTL = 15_000;
@@ -44,109 +44,117 @@ async function get<T>(path: string): Promise<T> {
 // ---------- Emisora ----------
 
 /** La emisora, con el nombre visible de cada red */
-export type Radio = Omit<CurrentRadioApi, 'redes'> & { redes: { red: RedSocial; nombre: string; url: string }[] };
+export type Radio = Omit<CurrentRadioApi, 'socials'> & { socials: { network: SocialNetwork; name: string; url: string }[] };
 
 /** Nombre visible de cada red (el del contrato de la API) */
-export const NETWORK_NAMES = nombresRedes;
-export type { RedSocial };
+export const NETWORK_NAMES = networkNames;
+export type { SocialNetwork };
 
 // Una API anterior a la lista de redes solo tenía Facebook e Instagram sueltos
-type RadioApi = Omit<CurrentRadioApi, 'redes'> & { redes?: CurrentRadioApi['redes']; facebook?: string | null; instagram?: string | null };
+type RadioApi = Omit<CurrentRadioApi, 'socials'> & { socials?: CurrentRadioApi['socials']; facebook?: string | null; instagram?: string | null };
 
 export async function getRadio(): Promise<Radio> {
   const r = await get<RadioApi>('/radio');
   if (!r) throw new ApiUnavailable('Faltan los datos de la emisora');
-  const { facebook, instagram, redes, ...rest } = r;
+  const { facebook, instagram, socials, ...rest } = r;
   // Una API anterior a la lista de redes solo tenía Facebook e Instagram sueltos
   const networks =
-    redes ??
+    socials ??
     [
-      facebook ? { red: 'facebook' as const, url: facebook } : null,
-      instagram ? { red: 'instagram' as const, url: instagram } : null,
+      facebook ? { network: 'facebook' as const, url: facebook } : null,
+      instagram ? { network: 'instagram' as const, url: instagram } : null,
     ].filter((x) => x !== null);
   return {
     ...rest,
-    redes: networks.filter((x) => x.red in NETWORK_NAMES).map((x) => ({ ...x, nombre: NETWORK_NAMES[x.red] })),
+    socials: networks.filter((x) => x.network in NETWORK_NAMES).map((x) => ({ ...x, name: NETWORK_NAMES[x.network] })),
   };
 }
 
-export const getPrograms = async () => (await get<Program[]>('/programas')) ?? [];
-export const getProgram = (id: string) => get<Program | null>(`/programas/${encodeURIComponent(id)}`);
+/** La API guarda la categoría en inglés (RAD-100); la web la usa ya con su nombre visible («Música») */
+const withCategoryName = <T extends { category: string }>(x: T): T => ({ ...x, category: categoryName(x.category) });
+/** Al revés, para filtrar: del nombre visible al valor de la API */
+const categoryValue = (name: string) => Object.entries(categoryNames).find(([, n]) => n === name)?.[0] ?? name;
+
+export const getPrograms = async () => ((await get<Program[]>('/programs')) ?? []).map(withCategoryName);
+export const getProgram = async (id: string) => {
+  const r = await get<Program | null>(`/programs/${encodeURIComponent(id)}`);
+  return r ? withCategoryName(r) : null;
+};
 
 // ---------- Contenido con forma de coleccion ----------
 
 /** Las fechas AAAA-MM-DD se convierten en Date a medianoche UTC, como hacian las colecciones */
 const toDate = (s: string) => new Date(`${s}T00:00:00Z`);
 
-type Entry<D> = { id: string; data: D; cuerpo: string };
+type Entry<D> = { id: string; data: D; body: string };
 
 /** Lo que la web usa de cada contenido: los campos de la API (ver src/contract) con las fechas como Date */
-type EntryData<R extends 'eventos' | 'noticias'> = Omit<Publico<R>, 'id' | 'cuerpo' | 'fecha'> & { fecha: Date };
+type EntryData<R extends 'events' | 'news'> = Omit<Public<R>, 'id' | 'body' | 'date' | 'category'> & { date: Date; category: string };
 
-export type EventEntry = Entry<EntryData<'eventos'>>;
-export type NewsEntry = Entry<EntryData<'noticias'>>;
-export type PageEntry = Entry<Omit<Publico<'paginas'>, 'id' | 'cuerpo' | 'actualizado'> & { actualizado: Date }>;
+export type EventEntry = Entry<EntryData<'events'>>;
+export type NewsEntry = Entry<EntryData<'news'>>;
+export type PageEntry = Entry<Omit<Public<'pages'>, 'id' | 'body' | 'updated'> & { updated: Date }>;
 
 // La imagen puede faltar si la API es anterior a las imágenes
-const toEventEntry = ({ id, cuerpo, ...d }: Publico<'eventos'>): EventEntry => ({ id, cuerpo, data: { ...d, fecha: toDate(d.fecha), imagen: d.imagen ?? null } });
-const toNewsEntry = ({ id, cuerpo, ...d }: Publico<'noticias'>): NewsEntry => ({ id, cuerpo, data: { ...d, fecha: toDate(d.fecha), imagen: d.imagen ?? null } });
-const toPageEntry = ({ id, cuerpo, ...d }: Publico<'paginas'>): PageEntry => ({ id, cuerpo, data: { ...d, actualizado: new Date(d.actualizado) } });
+const toEventEntry = ({ id, body, ...d }: Public<'events'>): EventEntry => ({ id, body, data: { ...d, category: categoryName(d.category), date: toDate(d.date), image: d.image ?? null } });
+const toNewsEntry = ({ id, body, ...d }: Public<'news'>): NewsEntry => ({ id, body, data: { ...d, category: categoryName(d.category), date: toDate(d.date), image: d.image ?? null } });
+const toPageEntry = ({ id, body, ...d }: Public<'pages'>): PageEntry => ({ id, body, data: { ...d, updated: new Date(d.updated) } });
 
-export const getEvents = async () => ((await get<Publico<'eventos'>[]>('/eventos')) ?? []).map(toEventEntry);
+export const getEvents = async () => ((await get<Public<'events'>[]>('/events')) ?? []).map(toEventEntry);
 export const getEvent = async (id: string) => {
-  const r = await get<Publico<'eventos'> | null>(`/eventos/${encodeURIComponent(id)}`);
+  const r = await get<Public<'events'> | null>(`/events/${encodeURIComponent(id)}`);
   return r ? toEventEntry(r) : null;
 };
 
-export const getNews = async () => ((await get<Publico<'noticias'>[]>('/noticias')) ?? []).map(toNewsEntry);
+export const getNews = async () => ((await get<Public<'news'>[]>('/news')) ?? []).map(toNewsEntry);
 export const getNewsItem = async (id: string) => {
-  const r = await get<Publico<'noticias'> | null>(`/noticias/${encodeURIComponent(id)}`);
+  const r = await get<Public<'news'> | null>(`/news/${encodeURIComponent(id)}`);
   return r ? toNewsEntry(r) : null;
 };
 
 /** Respuesta paginada de la API pública (RAD-36) */
-type ApiPage<T> = { items: T[]; total: number; pagina: number; porPagina: number };
+type ApiPage<T> = { items: T[]; total: number; page: number; perPage: number };
 const query = (params: Record<string, string | number | undefined>) =>
   new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString();
 
 /** Una página de noticias, de la más reciente a la más antigua (con búsqueda o sección opcionales) */
-export async function getNewsPage(params: { pagina: number; porPagina: number; categoria?: string; q?: string }) {
-  const r = await get<ApiPage<Publico<'noticias'>>>(`/noticias?${query(params)}`);
+export async function getNewsPage(params: { page: number; perPage: number; category?: string; q?: string }) {
+  const r = await get<ApiPage<Public<'news'>>>(`/news?${query({ ...params, category: params.category && categoryValue(params.category) })}`);
   return { items: (r?.items ?? []).map(toNewsEntry), total: r?.total ?? 0 };
 }
 
 /** Una página de eventos pasados (antes de una fecha), del más reciente al más antiguo */
-export async function getPastEventsPage(params: { pagina: number; porPagina: number; antes: string }) {
-  const r = await get<ApiPage<Publico<'eventos'>>>(`/eventos?${query(params)}`);
+export async function getPastEventsPage(params: { page: number; perPage: number; before: string }) {
+  const r = await get<ApiPage<Public<'events'>>>(`/events?${query(params)}`);
   return { items: (r?.items ?? []).map(toEventEntry), total: r?.total ?? 0 };
 }
 
-export const getPages = async () => ((await get<Publico<'paginas'>[]>('/paginas')) ?? []).map(toPageEntry);
+export const getPages = async () => ((await get<Public<'pages'>[]>('/pages')) ?? []).map(toPageEntry);
 
 // ---------- La radio y publicidad ----------
 
-export type TeamMember = Publico<'equipo'>;
-export type Milestone = Publico<'historia'>;
-export type Rate = Publico<'tarifas'>;
-export type AdFormat = Publico<'formatos'>;
+export type TeamMember = Public<'team'>;
+export type Milestone = Public<'history'>;
+export type Rate = Public<'rates'>;
+export type AdFormat = Public<'formats'>;
 
-export const getTeam = async () => (await get<TeamMember[]>('/equipo')) ?? [];
-export const getHistory = async () => (await get<Milestone[]>('/historia')) ?? [];
-export const getRates = async () => (await get<Rate[]>('/tarifas')) ?? [];
-export const getAdFormats = async () => (await get<AdFormat[]>('/formatos')) ?? [];
+export const getTeam = async () => (await get<TeamMember[]>('/team')) ?? [];
+export const getHistory = async () => (await get<Milestone[]>('/history')) ?? [];
+export const getRates = async () => (await get<Rate[]>('/rates')) ?? [];
+export const getAdFormats = async () => (await get<AdFormat[]>('/formats')) ?? [];
 
 // ---------- Vista previa de borradores (RAD-17) ----------
 
 /** En qué estado está lo que se ve en una vista previa */
-export type PreviewInfo = { estado: 'borrador' | 'programado' | 'publicado'; publicarEl: string | null };
-type Preview<T> = T & { vistaPrevia: PreviewInfo };
-type PreviewResource = 'noticias' | 'eventos' | 'programas' | 'paginas';
+export type PreviewInfo = { status: 'draft' | 'scheduled' | 'published'; publishAt: string | null };
+type Preview<T> = T & { preview: PreviewInfo };
+type PreviewResource = 'news' | 'events' | 'programs' | 'pages';
 
 /** Token de vista previa de la dirección (?vista-previa=…), si lo hay */
 export const previewToken = (url: URL) => url.searchParams.get('vista-previa');
 
 const getPreview = <T>(resource: PreviewResource, id: string, token: string) =>
-  getFresh<Preview<T>>(`/vista-previa/${resource}/${encodeURIComponent(id)}?token=${encodeURIComponent(token)}`);
+  getFresh<Preview<T>>(`/preview/${resource}/${encodeURIComponent(id)}?token=${encodeURIComponent(token)}`);
 
 /**
  * Un contenido para su página: el publicado o, con un token de vista previa válido, el guardado aunque sea
@@ -154,24 +162,24 @@ const getPreview = <T>(resource: PreviewResource, id: string, token: string) =>
  */
 export async function getNewsForPage(id: string, token: string | null) {
   if (!token) return { item: await getNewsItem(id), preview: null };
-  const r = await getPreview<Publico<'noticias'>>('noticias', id, token);
-  return r ? { item: toNewsEntry(r), preview: r.vistaPrevia } : { item: null, preview: null };
+  const r = await getPreview<Public<'news'>>('news', id, token);
+  return r ? { item: toNewsEntry(r), preview: r.preview } : { item: null, preview: null };
 }
 
 export async function getEventForPage(id: string, token: string | null) {
   if (!token) return { item: await getEvent(id), preview: null };
-  const r = await getPreview<Publico<'eventos'>>('eventos', id, token);
-  return r ? { item: toEventEntry(r), preview: r.vistaPrevia } : { item: null, preview: null };
+  const r = await getPreview<Public<'events'>>('events', id, token);
+  return r ? { item: toEventEntry(r), preview: r.preview } : { item: null, preview: null };
 }
 
 export async function getProgramPreview(id: string, token: string) {
-  const r = await getPreview<Program>('programas', id, token);
-  return r ? { item: r as Program, preview: r.vistaPrevia } : { item: null, preview: null };
+  const r = await getPreview<Program>('programs', id, token);
+  return r ? { item: withCategoryName(r as Program), preview: r.preview } : { item: null, preview: null };
 }
 
 export async function getPagePreview(id: string, token: string) {
-  const r = await getPreview<Publico<'paginas'>>('paginas', id, token);
-  return r ? { item: toPageEntry(r), preview: r.vistaPrevia } : { item: null, preview: null };
+  const r = await getPreview<Public<'pages'>>('pages', id, token);
+  return r ? { item: toPageEntry(r), preview: r.preview } : { item: null, preview: null };
 }
 
 /** Respuesta de una vista previa: que no la guarde nadie (ni nginx) ni la indexen los buscadores */

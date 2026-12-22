@@ -9,6 +9,6 @@ Lo que comparten la API, el panel y la web de Mínima FM:
 La **fuente** está en `minimafm-api/api/src/contract/`. La API y el panel la usan desde ahí.
 La web (repositorio `minimafm`) tiene una **copia** en `src/contract/`: no se edita a mano, se actualiza con
 
-    cd minimafm-api && npm run contrato
+    cd minimafm-api && npm run contract
 
 y después `npm run check` en la web avisa de lo que haya que cambiar.

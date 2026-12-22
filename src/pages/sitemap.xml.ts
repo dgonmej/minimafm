@@ -10,9 +10,9 @@ export async function GET({ site }: { site: URL }) {
   const urls: { path: string; date?: string }[] = [
     ...staticRoutes.map((path) => ({ path })),
     ...programs.map((p) => ({ path: `/programas/${p.id}/` })),
-    ...news.map((n) => ({ path: `/noticias/${n.id}/`, date: isoDay(n.data.fecha) })),
+    ...news.map((n) => ({ path: `/noticias/${n.id}/`, date: isoDay(n.data.date) })),
     ...events.map((e) => ({ path: `/eventos/${e.id}/` })),
-    ...pages.map((p) => ({ path: `/legal/${p.id}/`, date: isoDay(p.data.actualizado) })),
+    ...pages.map((p) => ({ path: `/legal/${p.id}/`, date: isoDay(p.data.updated) })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

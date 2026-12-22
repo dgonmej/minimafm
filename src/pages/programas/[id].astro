@@ -24,43 +24,43 @@ const previous = programs[(Math.max(i, 0) - 1 + programs.length) % programs.leng
 const following = programs[(i + 1) % programs.length];
 const url = new URL(`/programas/${program.id}/`, Astro.site).href;
 const base = import.meta.env.BASE_URL;
-const airDays = new Set(program.franjas.flatMap((f) => f.dias));
+const airDays = new Set(program.slots.flatMap((f) => f.days));
 const INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const digits = (n: string) => n.replace(/\s/g, '');
-const sameCategory = programs.filter((p) => p.categoria === program.categoria && p.id !== program.id);
+const sameCategory = programs.filter((p) => p.category === program.category && p.id !== program.id);
 // Textos opcionales (RAD-78): sin ellos (o con una API anterior) su apartado no sale
-const about = program.cuerpo?.trim() ? renderMarkdown(program.cuerpo).html : '';
-const sameHost = programs.filter((p) => p.presentador === program.presentador && p.id !== program.id);
+const about = program.body?.trim() ? renderMarkdown(program.body).html : '';
+const sameHost = programs.filter((p) => p.host === program.host && p.id !== program.id);
 // La presentación de quien conduce varios programas basta con escribirla en uno
-const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)?.presentadorBio || '';
+const hostBio = program.hostBio || sameHost.find((p) => p.hostBio)?.hostBio || '';
 ---
 
-<Layout title={program.nombre} description={program.descripcion} image={program.imagen} preview={preview}>
+<Layout title={program.name} description={program.description} image={program.image} preview={preview}>
   <!-- Cabecera a todo lo ancho con el color del tipo de programa -->
-  <header class:list={['band', PROGRAM_TONES[program.categoria]]}>
-    <div class:list={['container band-inner', { 'with-photo': program.imagen }]}>
+  <header class:list={['band', PROGRAM_TONES[program.category]]}>
+    <div class:list={['container band-inner', { 'with-photo': program.image }]}>
       <div class="band-text">
       <a class="back" href={`${base}programas/`}>
         <dgonmej-ui-icon name="chevron-left" size="16"></dgonmej-ui-icon>Programas
       </a>
       <p class="category">
-        <Icon name={PROGRAM_ICONS[program.categoria]} size={18} />
-        {program.categoria}
+        <Icon name={PROGRAM_ICONS[program.category]} size={18} />
+        {program.category}
         <span class="on-air" data-on-air hidden>En antena</span>
       </p>
-      <h1>{program.nombre}</h1>
-      <p class="lead">{program.descripcion}</p>
+      <h1>{program.name}</h1>
+      <p class="lead">{program.description}</p>
       <div class="host">
-        <dgonmej-ui-avatar size="lg" name={program.presentador}></dgonmej-ui-avatar>
+        <dgonmej-ui-avatar size="lg" name={program.host}></dgonmej-ui-avatar>
         <span>
           <span class="host-label">Presenta</span>
-          <strong>{program.presentador}</strong>
+          <strong>{program.host}</strong>
         </span>
       </div>
-      <div class="band-share"><ShareButton title={program.nombre} text={program.descripcion} url={url} variant="secondary" size="small" /></div>
+      <div class="band-share"><ShareButton title={program.name} text={program.description} url={url} variant="secondary" size="small" /></div>
       </div>
-      {program.imagen && <Photo class="band-photo" image={program.imagen} ratio="1 / 1" priority sizes="(min-width: 900px) 280px, 200px" />}
-      <Icon name={PROGRAM_ICONS[program.categoria]} size={220} />
+      {program.image && <Photo class="band-photo" image={program.image} ratio="1 / 1" priority sizes="(min-width: 900px) 280px, 200px" />}
+      <Icon name={PROGRAM_ICONS[program.category]} size={220} />
     </div>
   </header>
 
@@ -79,7 +79,7 @@ const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)
       </ol>
       <ul class="slots">
         {
-          program.franjas.map((f) => (
+          program.slots.map((f) => (
             <li>
               <Icon name="clock" size={16} />
               {describeSlot(f)}
@@ -108,11 +108,11 @@ const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)
       }
 
       {
-        program.secciones.length > 0 && (
+        program.sections.length > 0 && (
           <section aria-labelledby="sections-title">
             <h2 id="sections-title" class="title">En el programa</h2>
             <ol class="sections">
-              {program.secciones.map((s, i) => (
+              {program.sections.map((s, i) => (
                 <li>
                   <span class="num" aria-hidden="true">{i + 1}</span>
                   <span>{s}</span>
@@ -128,16 +128,16 @@ const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)
           <section aria-labelledby="host-title">
             <h2 id="host-title" class="title">Quién lo presenta</h2>
             <div class="presenter">
-              <dgonmej-ui-avatar size="lg" name={program.presentador} />
+              <dgonmej-ui-avatar size="lg" name={program.host} />
               <div>
-                <h3>{program.presentador}</h3>
+                <h3>{program.host}</h3>
                 {hostBio && <p>{hostBio}</p>}
                 {sameHost.length > 0 && (
                   <p class="also">
                     También presenta{' '}
                     {sameHost.map((p, i) => (
                       <>
-                        <a href={`${base}programas/${p.id}/`}>{p.nombre}</a>
+                        <a href={`${base}programas/${p.id}/`}>{p.name}</a>
                         {i < sameHost.length - 2 ? ', ' : i === sameHost.length - 2 ? ' y ' : '.'}
                       </>
                     ))}
@@ -152,15 +152,15 @@ const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)
       <section class="join" aria-labelledby="join-title">
         <h2 id="join-title" class="title">Participa en directo</h2>
         <p>
-          Llama o escribe mientras suena {program.nombre}: preguntas, saludos, avisos del barrio o la canción que quieres
+          Llama o escribe mientras suena {program.name}: preguntas, saludos, avisos del barrio o la canción que quieres
           escuchar.
         </p>
         <div class="join-actions">
           <dgonmej-ui-button variant="primary" href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank">
             <Icon name="message-circle" size={18} />Escribir por WhatsApp
           </dgonmej-ui-button>
-          <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.telefono)}`}>
-            <Icon name="phone" size={18} />Llamar al {radio.telefono}
+          <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.phone)}`}>
+            <Icon name="phone" size={18} />Llamar al {radio.phone}
           </dgonmej-ui-button>
         </div>
       </section>
@@ -171,10 +171,10 @@ const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)
     {
       sameCategory.length > 0 && (
         <p class="same">
-          Más de {program.categoria.toLowerCase()}:{' '}
+          Más de {program.category.toLowerCase()}:{' '}
           {sameCategory.map((p, i) => (
             <>
-              <a href={`${base}programas/${p.id}/`}>{p.nombre}</a>
+              <a href={`${base}programas/${p.id}/`}>{p.name}</a>
               {i < sameCategory.length - 2 ? ', ' : i === sameCategory.length - 2 ? ' y ' : ''}
             </>
           ))}
@@ -184,11 +184,11 @@ const hostBio = program.presentadorBio || sameHost.find((p) => p.presentadorBio)
     <div class="pager">
       <a href={`${base}programas/${previous.id}/`} class="prev">
         <span>Anterior</span>
-        <strong>{previous.nombre}</strong>
+        <strong>{previous.name}</strong>
       </a>
       <a href={`${base}programas/${following.id}/`} class="next-link">
         <span>Siguiente</span>
-        <strong>{following.nombre}</strong>
+        <strong>{following.name}</strong>
       </a>
     </div>
   </nav>

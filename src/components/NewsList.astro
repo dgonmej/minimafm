@@ -21,18 +21,18 @@ const H = `h${headingLevel}`;
   {
     items.map((n) => (
       <article class="story">
-        {n.data.imagen && (
+        {n.data.image && (
           <a class="photo-link" href={url(n.id)} tabindex="-1" aria-hidden="true">
-            <Photo class="story-photo" image={n.data.imagen} sizes="(min-width: 1000px) 340px, (min-width: 640px) 45vw, 100vw" />
+            <Photo class="story-photo" image={n.data.image} sizes="(min-width: 1000px) 340px, (min-width: 640px) 45vw, 100vw" />
           </a>
         )}
-        {showSection && <p class="kicker">{n.data.categoria}</p>}
+        {showSection && <p class="kicker">{n.data.category}</p>}
         <H>
-          <a href={url(n.id)}>{n.data.titulo}</a>
+          <a href={url(n.id)}>{n.data.title}</a>
         </H>
-        <p>{n.data.resumen}</p>
+        <p>{n.data.summary}</p>
         <p class="byline">
-          {n.data.autor}, <time datetime={iso(n.data.fecha)}>{formatDate(n.data.fecha)}</time>
+          {n.data.author}, <time datetime={iso(n.data.date)}>{formatDate(n.data.date)}</time>
         </p>
       </article>
     ))

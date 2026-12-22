@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL;
   <div class="container inner">
     <div class="intro">
       <div class="logo-plate">
-        <Image src={logoFull} alt={`${radio.nombre} ${radio.frecuencia}, ${radio.lema}`} width={480} loading="eager" />
+        <Image src={logoFull} alt={`${radio.name} ${radio.frequency}, ${radio.slogan}`} width={480} loading="eager" />
       </div>
       <h1 id="hero-title">Desde el Valle de Güímar, para toda la isla</h1>
       <p class="lead">Música, la actualidad de Tenerife, Canarias y España, y las voces de nuestros vecinos, las 24 horas del día.</p>
@@ -33,10 +33,10 @@ const base = import.meta.env.BASE_URL;
       <div class="on-air-head">
         <span class="live-dot" aria-hidden="true"></span>
         <h2 id="on-air-title">Ahora en antena</h2>
-        <span class="frequency">{radio.frecuencia} FM</span>
+        <span class="frequency">{radio.frequency} FM</span>
       </div>
       <p class="program" data-now-name>Música continua</p>
-      <p class="host" data-now-host>{radio.nombre}</p>
+      <p class="host" data-now-host>{radio.name}</p>
       <div class="progress" data-now-progress hidden>
         <dgonmej-ui-progress size="thin" tone="danger" label="Tiempo emitido"></dgonmej-ui-progress>
         <span class="range" data-now-range></span>
@@ -71,21 +71,21 @@ const base = import.meta.env.BASE_URL;
     const update = () => {
       const { current, next: upNext, day, fallback } = onAirNow(scheduleFromPage());
       if (current) {
-        name.textContent = current.program.nombre;
-        host.textContent = `Con ${current.program.presentador}`;
+        name.textContent = current.program.name;
+        host.textContent = `Con ${current.program.host}`;
         const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Canary', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
         const total = minutesOf(current.end) - minutesOf(current.start);
         progress.value = Math.round(((minutesOf(now) - minutesOf(current.start)) / total) * 100);
         range.textContent = `De ${current.start} a ${current.end}`;
         progressBox.hidden = false;
       } else {
-        name.textContent = fallback.nombre;
-        host.textContent = fallback.descripcion;
+        name.textContent = fallback.name;
+        host.textContent = fallback.description;
         progressBox.hidden = true;
       }
       if (upNext) {
         const when = upNext.day === day ? `a las ${upNext.start}` : `el ${DAY_NAMES[upNext.day].toLowerCase()} a las ${upNext.start}`;
-        next.textContent = `${upNext.program.nombre}, ${when}`;
+        next.textContent = `${upNext.program.name}, ${when}`;
       }
     };
     update();

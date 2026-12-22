@@ -15,7 +15,7 @@ const STEPS = [
   { title: 'Suena en el Valle', text: 'Programamos las cuñas en las franjas elegidas y te mandamos el plan de emisión.' },
 ];
 
-const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no lo sé'].map((o) => ({ value: o, label: o }));
+const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no lo sé'].map((o) => ({ value: o, label: o }));
 ---
 
 <Layout title="Anúnciate" description="Tarifas de publicidad en Mínima FM: cuñas, patrocinios y menciones en directo para negocios de Tenerife.">
@@ -28,8 +28,8 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
     </p>
     <div class="head-actions">
       <dgonmej-ui-button variant="primary" href="#contacto">Pedir presupuesto</dgonmej-ui-button>
-      <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.telefono)}`}>
-        <Icon name="phone" size={18} />Llamar al {radio.telefono}
+      <dgonmej-ui-button variant="secondary" href={`tel:${digits(radio.phone)}`}>
+        <Icon name="phone" size={18} />Llamar al {radio.phone}
       </dgonmej-ui-button>
     </div>
   </header>
@@ -52,20 +52,20 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
         <tbody>
           {
             rates.map((f) => (
-              <tr class:list={{ top: f.destacada }}>
+              <tr class:list={{ top: f.featured }}>
                 <th scope="row">
                   <span class="slot">
-                    {f.nombre}
-                    {f.destacada && (
+                    {f.name}
+                    {f.featured && (
                       <dgonmej-ui-badge variant="accent" size="small">
                         La más escuchada
                       </dgonmej-ui-badge>
                     )}
                   </span>
-                  <span class="hours">{f.horario}</span>
+                  <span class="hours">{f.schedule}</span>
                 </th>
-                <td class="num">{f.precio20} €</td>
-                <td class="num">{f.precio30} €</td>
+                <td class="num">{f.price20} €</td>
+                <td class="num">{f.price30} €</td>
               </tr>
             ))
           }
@@ -85,15 +85,15 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
         formats.map((f) => (
           <li>
             <span class="format-icon" aria-hidden="true">
-              <Icon name={f.icono} size={22} />
+              <Icon name={f.icon} size={22} />
             </span>
             <div>
-              <h3>{f.nombre}</h3>
-              <p>{f.texto}</p>
+              <h3>{f.name}</h3>
+              <p>{f.text}</p>
             </div>
             <p class="price">
-              <strong>{f.precio}</strong>
-              <span>{f.unidad}</span>
+              <strong>{f.price}</strong>
+              <span>{f.unit}</span>
             </p>
           </li>
         ))
@@ -127,24 +127,24 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
         Cuéntanos qué quieres anunciar y te respondemos en un día laborable con una propuesta.
       </p>
       <ul class="direct">
-        <li><Icon name="phone" /><a href={`tel:${digits(radio.telefono)}`}>{radio.telefono}</a></li>
+        <li><Icon name="phone" /><a href={`tel:${digits(radio.phone)}`}>{radio.phone}</a></li>
         <li>
           <Icon name="message-circle" />
           <a href={`https://wa.me/34${digits(radio.whatsapp)}`} target="_blank" rel="noopener noreferrer">WhatsApp {radio.whatsapp}</a>
         </li>
-        <li><Icon name="mail" /><a href={`mailto:${radio.correo}`}>{radio.correo}</a></li>
+        <li><Icon name="mail" /><a href={`mailto:${radio.email}`}>{radio.email}</a></li>
       </ul>
     </div>
 
-    <form class="form" id="ad-form" action="/api/mensajes" method="post" novalidate>
+    <form class="form" id="ad-form" action="/api/messages" method="post" novalidate>
       <div class="form-fields">
-        <dgonmej-ui-text-field name="nombre" label="Tu nombre" autocomplete="name" required></dgonmej-ui-text-field>
-        <dgonmej-ui-text-field name="negocio" label="Negocio o entidad" autocomplete="organization"></dgonmej-ui-text-field>
-        <dgonmej-ui-text-field name="correo" type="email" label="Correo" autocomplete="email" helper="Para responderte. Si prefieres que te llamemos, deja solo el teléfono."></dgonmej-ui-text-field>
-        <dgonmej-ui-text-field name="telefono" type="tel" label="Teléfono" autocomplete="tel"></dgonmej-ui-text-field>
-        <dgonmej-ui-select name="tipo" label="Qué te interesa" value="Todavía no lo sé" data-options={JSON.stringify(options)}></dgonmej-ui-select>
+        <dgonmej-ui-text-field name="name" label="Tu nombre" autocomplete="name" required></dgonmej-ui-text-field>
+        <dgonmej-ui-text-field name="business" label="Negocio o entidad" autocomplete="organization"></dgonmej-ui-text-field>
+        <dgonmej-ui-text-field name="email" type="email" label="Correo" autocomplete="email" helper="Para responderte. Si prefieres que te llamemos, deja solo el teléfono."></dgonmej-ui-text-field>
+        <dgonmej-ui-text-field name="phone" type="tel" label="Teléfono" autocomplete="tel"></dgonmej-ui-text-field>
+        <dgonmej-ui-select name="kind" label="Qué te interesa" value="Todavía no lo sé" data-options={JSON.stringify(options)}></dgonmej-ui-select>
         <dgonmej-ui-textarea
-          name="texto"
+          name="text"
           label="Cuéntanos tu idea"
           placeholder="Qué quieres anunciar y en qué fechas"
           rows="4"
@@ -164,7 +164,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
       <div class="form-done" tabindex="-1" hidden>
         <span class="done-icon" aria-hidden="true"><dgonmej-ui-icon name="check" size="28"></dgonmej-ui-icon></span>
         <h3>Mensaje enviado</h3>
-        <p>Gracias. Te respondemos en un día laborable. Si es urgente, llámanos al <a href={`tel:${digits(radio.telefono)}`}>{radio.telefono}</a>.</p>
+        <p>Gracias. Te respondemos en un día laborable. Si es urgente, llámanos al <a href={`tel:${digits(radio.phone)}`}>{radio.phone}</a>.</p>
         <dgonmej-ui-button id="ad-again" variant="secondary" size="small">Enviar otro</dgonmej-ui-button>
       </div>
     </form>
@@ -199,18 +199,18 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
     };
 
     const check = () => {
-      const nombre = get('nombre');
-      const texto = get('texto');
-      const correo = get('correo');
-      nombre.error = value('nombre') ? '' : 'Escribe tu nombre para saber a quién responder.';
-      texto.error = value('texto') ? '' : 'Cuéntanos qué quieres anunciar.';
-      correo.error =
-        !value('correo') && !value('telefono')
+      const name = get('name');
+      const text = get('text');
+      const email = get('email');
+      name.error = value('name') ? '' : 'Escribe tu nombre para saber a quién responder.';
+      text.error = value('text') ? '' : 'Cuéntanos qué quieres anunciar.';
+      email.error =
+        !value('email') && !value('phone')
           ? 'Déjanos un correo o un teléfono para poder responderte.'
-          : value('correo') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('correo'))
+          : value('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))
             ? 'Revisa el correo: parece que falta algo.'
             : '';
-      const first = [nombre, correo, texto].find((f) => f.error);
+      const first = [name, email, text].find((f) => f.error);
       first?.focus();
       return !first;
     };
@@ -224,14 +224,14 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            nombre: value('nombre'),
-            negocio: value('negocio'),
-            correo: value('correo'),
-            telefono: value('telefono'),
-            tipo: select.value ?? '',
-            texto: value('texto'),
+            name: value('name'),
+            business: value('business'),
+            email: value('email'),
+            phone: value('phone'),
+            kind: select.value ?? '',
+            text: value('text'),
             web: (form.querySelector('#ad-web') as HTMLInputElement).value,
-            inicio: openedAt,
+            start: openedAt,
           }),
         });
         if (res.ok) {
@@ -242,12 +242,12 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
         }
         const data = await res.json().catch(() => ({}));
         // Errores de un campo, en su campo; el resto, encima del botón
-        const campos: Record<string, string> = data.campos ?? {};
-        for (const [name, message] of Object.entries(campos)) {
+        const errors: Record<string, string> = data.fields ?? {};
+        for (const [name, message] of Object.entries(errors)) {
           const field = form.querySelector(`[name="${name}"]`) as Field | null;
           if (field) field.error = message;
         }
-        if (!Object.keys(campos).length) {
+        if (!Object.keys(errors).length) {
           showError(res.status === 429 ? 'Has enviado varios mensajes seguidos. Espera unos minutos o llámanos.' : (data.error ?? 'No se ha podido enviar. Inténtalo de nuevo.'));
         }
       } catch {
@@ -261,7 +261,7 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
     form.addEventListener('ui-input', (e) => {
       const field = e.target as Field;
       if (field.error) field.error = '';
-      if ((field as HTMLElement).getAttribute('name') === 'telefono') get('correo').error = '';
+      if ((field as HTMLElement).getAttribute('name') === 'phone') get('email').error = '';
     });
 
     button.addEventListener('ui-click', send);
@@ -270,10 +270,10 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.nombre), 'Todavía no
       send();
     });
     form.querySelector('#ad-again')!.addEventListener('ui-click', () => {
-      for (const name of ['texto']) get(name).value = '';
+      for (const name of ['text']) get(name).value = '';
       done.hidden = true;
       fields.hidden = false;
-      get('texto').focus();
+      get('text').focus();
     });
   };
   document.addEventListener('astro:page-load', setup);

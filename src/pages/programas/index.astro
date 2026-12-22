@@ -6,7 +6,7 @@ import { getPrograms } from '../../lib/api';
 
 const programs = await getPrograms();
 
-const categories = [...new Set(programs.map((p) => p.categoria))];
+const categories = [...new Set(programs.map((p) => p.category))];
 ---
 
 <Layout title="Programas" description="Todos los programas de Mínima FM: actualidad, música, tradición, deporte y comunidad.">
@@ -25,7 +25,7 @@ const categories = [...new Set(programs.map((p) => p.categoria))];
     <ul class="programs">
       {
         programs.map((p) => (
-          <li data-category={p.categoria}>
+          <li data-category={p.category}>
             <ProgramFeature program={p} />
           </li>
         ))

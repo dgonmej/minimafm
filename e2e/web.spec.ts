@@ -9,7 +9,7 @@ const THEMES = ['light', 'dark'] as const;
 
 /** Un elemento publicado de cada tipo, para probar las páginas de detalle */
 async function firstId(request: import('@playwright/test').APIRequestContext, type: string) {
-  const res = await request.get(`/api/${type}?limite=1`);
+  const res = await request.get(`/api/${type}?limit=1`);
   expect(res.ok(), `La API no responde en /api/${type}`).toBeTruthy();
   const [row] = await res.json();
   expect(row, `No hay ${type} publicados para probar`).toBeTruthy();
@@ -30,7 +30,7 @@ async function overflow(page: Page) {
 
 let pages: string[] = [];
 test.beforeAll(async ({ request }) => {
-  const [program, event, newsItem, legal] = await Promise.all(['programas', 'eventos', 'noticias', 'paginas'].map((t) => firstId(request, t)));
+  const [program, event, newsItem, legal] = await Promise.all(['programs', 'events', 'news', 'pages'].map((t) => firstId(request, t)));
   pages = ['/', '/programas/', `/programas/${program}/`, '/horarios/', '/noticias/', `/noticias/${newsItem}/`, '/eventos/', `/eventos/${event}/`, '/la-radio/', '/anunciate/', `/legal/${legal}/`];
 });
 
@@ -76,20 +76,20 @@ test('la comprobación de desbordes detecta uno puesto a propósito', async ({ p
 });
 
 test('sin foto, eventos y noticias se comparten con su propia tarjeta (RAD-83)', async ({ page, request }) => {
-  for (const type of ['eventos', 'noticias']) {
-    const res = await request.get(`/api/${type}?limite=50`);
-    const item = (await res.json()).find((r: { imagen: unknown }) => !r.imagen);
+  for (const [type, path] of [['events', 'eventos'], ['news', 'noticias']]) {
+    const res = await request.get(`/api/${type}?limit=50`);
+    const item = (await res.json()).find((r: { image: unknown }) => !r.image);
     if (!item) continue;
-    await page.goto(`/${type}/${item.id}/`);
+    await page.goto(`/${path}/${item.id}/`);
     const og = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(og, `og:image de /${type}/${item.id}/`).toMatch(new RegExp(`/og/${type}/${item.id}\\.png\\?v=[0-9a-f]{10}$`));
+    expect(og, `og:image de /${path}/${item.id}/`).toMatch(new RegExp(`/og/${path}/${item.id}\\.png\\?v=[0-9a-f]{10}$`));
     const image = await request.get(new URL(og!).pathname + new URL(og!).search);
     expect(image.headers()['content-type']).toBe('image/png');
     // Ancho y alto, de la cabecera del PNG
     const png = await image.body();
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
-    expect(JSON.stringify(data)).toContain(`/og/${type}/${item.id}.png`);
+    expect(JSON.stringify(data)).toContain(`/og/${path}/${item.id}.png`);
   }
   expect((await request.get('/og/noticias/no-existe.png')).status()).toBe(404);
 });

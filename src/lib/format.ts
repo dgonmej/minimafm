@@ -1,4 +1,4 @@
-import { DAY_NAMES, type Franja } from '../data/radio';
+import { DAY_NAMES, type Slot } from '../data/radio';
 
 const longDateFormat = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Atlantic/Canary' });
 const shortDateFormat = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Atlantic/Canary' });
@@ -28,7 +28,7 @@ export function describeDays(days: number[]) {
 }
 
 /** "De lunes a viernes, de 07:00 a 10:00" */
-export const describeSlot = (f: Franja) => `${describeDays(f.dias)}, de ${f.inicio} a ${f.fin}`;
+export const describeSlot = (f: Slot) => `${describeDays(f.days)}, de ${f.start} a ${f.end}`;
 
 /** Icono (de Icon.astro) para cada categoria de evento */
 export const EVENT_ICONS = {

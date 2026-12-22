@@ -11,28 +11,28 @@ interface Props {
 }
 
 const { item, featured = false, priority = false } = Astro.props;
-const { titulo, fecha, categoria, resumen, autor, imagen } = item.data;
+const { title, date, category, summary, author, image } = item.data;
 const href = `${import.meta.env.BASE_URL}noticias/${item.id}/`;
 ---
 
 <dgonmej-ui-card class:list={['news', { featured }]} href={href} interactive padding={featured ? 'spacious' : 'regular'}>
   {
-    imagen && (
+    image && (
       <Photo
         slot="media"
-        image={imagen}
+        image={image}
         priority={priority}
         sizes={featured ? '(min-width: 1100px) 640px, (min-width: 760px) 60vw, 100vw' : '(min-width: 1100px) 360px, (min-width: 760px) 45vw, 100vw'}
       />
     )
   }
   <div slot="header" class="head">
-    <dgonmej-ui-badge variant="accent" size="small">{categoria}</dgonmej-ui-badge>
-    <time datetime={iso(fecha)}>{formatDate(fecha)}</time>
+    <dgonmej-ui-badge variant="accent" size="small">{category}</dgonmej-ui-badge>
+    <time datetime={iso(date)}>{formatDate(date)}</time>
   </div>
-  <h3>{titulo}</h3>
-  <p class="text">{resumen}</p>
-  <p slot="footer" class="author">{autor}</p>
+  <h3>{title}</h3>
+  <p class="text">{summary}</p>
+  <p slot="footer" class="author">{author}</p>
 </dgonmej-ui-card>
 
 <style>

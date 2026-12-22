@@ -7,9 +7,9 @@ import { iso } from '../../../lib/format';
 export async function GET({ params, site }: APIContext) {
   const [event, radio] = await Promise.all([getEvent(params.id!), getRadio()]);
   if (!event) return new Response('No existe ese evento', { status: 404 });
-  const { titulo, fecha, hora, lugar, resumen } = event.data;
+  const { title, date, hour, place, summary } = event.data;
   const url = new URL(`/eventos/${event.id}/`, site).href;
-  const body = ics({ id: event.id, title: titulo, day: iso(fecha), time: hora, place: lugar, summary: resumen, url }, radio.nombre);
+  const body = ics({ id: event.id, title: title, day: iso(date), time: hour, place: place, summary: summary, url }, radio.name);
   return new Response(body, {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
