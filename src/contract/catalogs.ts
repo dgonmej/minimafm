@@ -1,16 +1,16 @@
 // Copia de minimafm-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en minimafm-api.
 /*
- * Listas cerradas que comparten la API, el panel y la web: categorías, redes, iconos, roles…
- * Sin dependencias, para poder usarse también en el navegador. Parte del contrato (ver README.md).
+ * Closed lists shared by the API, the panel and the website: categories, networks, icons, roles…
+ * No dependencies, so they can also be used in the browser. Part of the contract (see README.md).
  */
 
 export const roles = ['admin', 'editor'] as const;
 
-/** Redes sociales y plataformas de audio que se pueden enlazar desde la web */
+/** Social networks and audio platforms that can be linked from the website */
 export const socialNetworks = ['facebook', 'instagram', 'youtube', 'tiktok', 'x', 'threads', 'bluesky', 'spotify', 'ivoox', 'apple-podcasts', 'soundcloud', 'twitch'] as const;
 export type SocialNetwork = (typeof socialNetworks)[number];
 
-/** Nombre visible de cada red */
+/** Visible name of each network */
 export const networkNames = {
   facebook: 'Facebook',
   instagram: 'Instagram',
@@ -26,7 +26,7 @@ export const networkNames = {
   twitch: 'Twitch',
 } as const satisfies Record<SocialNetwork, string>;
 
-/** Categorías: el valor que guarda la API y, en categoryNames, el nombre que se ve en el panel y en la web */
+/** Categories: the value the API stores and, in categoryNames, the name shown in the panel and on the website */
 export const programCategories = ['current-affairs', 'music', 'sports', 'tradition', 'community'] as const;
 export const eventCategories = ['festivities', 'music', 'market', 'nature', 'charity', 'culture', 'sports', 'workshops', 'religion'] as const;
 export const newsCategories = ['station', 'town', 'sports', 'culture', 'solidarity'] as const;
@@ -50,9 +50,9 @@ export const categoryNames = {
   solidarity: 'Solidaridad',
 } as const satisfies Record<Category, string>;
 
-/** Nombre visible de una categoría (el propio valor si no se conoce) */
+/** Visible name of a category (the value itself if unknown) */
 export const categoryName = (value: string): string => (categoryNames as Record<string, string>)[value] ?? value;
 export const formatIcons = ['shopping-basket', 'mic', 'message-circle', 'party-popper'] as const;
 
-/** Anchos en los que se guarda cada imagen subida (/media/{id}-{ancho}.webp) */
+/** Widths each uploaded image is stored at (/media/{id}-{width}.webp) */
 export const imageWidths = [480, 960, 1600] as const;
