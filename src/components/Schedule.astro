@@ -1,6 +1,6 @@
 ---
 import { DAY_NAMES } from '../data/radio';
-import { airingsOfDay } from '../lib/schedule';
+import { airingsOfDay, nowInCanaries, onAirNow } from '../lib/schedule';
 import { getPrograms } from '../lib/api';
 
 interface Props {
@@ -13,32 +13,64 @@ const base = import.meta.env.BASE_URL;
 const programs = await getPrograms();
 const week = DAY_NAMES.map((name, i) => ({ name, i, airings: airingsOfDay(i, programs) }));
 const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slice(0, 3) }));
+// The server already paints what the script leaves (today's day, what's on and what's next), so the
+// page does not jump when the script runs on mobile (RAD-98). The script keeps it up to date afterwards.
+const { current, next, day: today } = onAirNow(programs);
+const { minute } = nowInCanaries();
+const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+type Entry = (typeof week)[number]['airings'][number];
+const same = (day: number, e: Entry, other: typeof current) =>
+  other !== null && other.day === day && other.program.id === e.program.id && other.start === e.start;
+const progressOf = (e: Entry) => Math.round(((minute - minutesOf(e.start)) / (minutesOf(e.end) - minutesOf(e.start))) * 100);
+const whenIs = (e: NonNullable<typeof next>) =>
+  e.day === today ? `a las ${e.start}` : e.day === (today + 1) % 7 ? `mañana a las ${e.start}` : `el ${DAY_NAMES[e.day].toLowerCase()} a las ${e.start}`;
+const fillerOf = (day: number) =>
+  day === today && !current && next
+    ? `Ahora suena música continua. A continuación, ${next.program.name}, ${whenIs(next)}.`
+    : 'El resto del día, música continua.';
+// Day headings: h3 under the home page section, h2 on the schedule page (heading order)
+const Heading = todayOnly ? 'h3' : 'h2';
 ---
 
-<div class="schedule" data-schedule data-today-only={todayOnly ? 'true' : undefined}>
+<div class:list={['schedule', { 'today-only': todayOnly }]} data-schedule data-today-only={todayOnly ? 'true' : undefined}>
   {
     !todayOnly && (
       <dgonmej-ui-segmented-control
         class="days"
         label="Día de la semana"
-        value="0"
+        value={String(today)}
         data-options={JSON.stringify(options)}
       />
     )
   }
 
+  {/* Without JavaScript every day shows; with it, only the chosen one */}
+  <noscript>
+    <style is:inline>
+      .schedule .day[hidden] {
+        display: block;
+      }
+    </style>
+  </noscript>
+
   {
     week.map((d) => (
-      <section class="day" data-day={d.i} aria-labelledby={`day-${d.i}`}>
-        <h3 id={`day-${d.i}`} class="day-title">
+      <section class="day" data-day={d.i} aria-labelledby={`day-${d.i}`} hidden={d.i !== today}>
+        <Heading id={`day-${d.i}`} class="day-title">
           {d.name}
-          <span class="today-badge" hidden>
+          <span class="today-badge" hidden={d.i !== today}>
             Hoy
           </span>
-        </h3>
+        </Heading>
         <ol class="slots">
           {d.airings.map((e) => (
-            <li class="slot" data-program={e.program.id} data-start={e.start} data-end={e.end}>
+            <li
+              class:list={['slot', { 'on-air': same(d.i, e, current), 'up-next': same(d.i, e, next) }]}
+              aria-current={same(d.i, e, current) ? 'true' : undefined}
+              data-program={e.program.id}
+              data-start={e.start}
+              data-end={e.end}
+            >
               <time class="time">
                 {e.start}
                 <span class="end">{e.end}</span>
@@ -48,20 +80,20 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
                   {e.program.name}
                 </a>
                 <span class="host">{e.program.host}</span>
-                <dgonmej-ui-badge class="next" variant="accent" size="small" hidden>
+                <dgonmej-ui-badge class="next" variant="accent" size="small" hidden={same(d.i, e, next) ? undefined : true}>
                   A continuación
                 </dgonmej-ui-badge>
-                <div class="live" hidden>
+                <div class="live" hidden={!same(d.i, e, current)}>
                   <dgonmej-ui-badge variant="danger" dot size="small">
                     En antena
                   </dgonmej-ui-badge>
-                  <dgonmej-ui-progress size="thin" tone="danger" label="Tiempo emitido" />
+                  <dgonmej-ui-progress size="thin" tone="danger" label="Tiempo emitido" value={same(d.i, e, current) ? progressOf(e) : undefined} />
                 </div>
               </div>
             </li>
           ))}
         </ol>
-        <p class="filler">El resto del día, música continua.</p>
+        <p class="filler">{fillerOf(d.i)}</p>
       </section>
     ))
   }
@@ -156,11 +188,8 @@ const options = DAY_NAMES.map((name, i) => ({ value: String(i), label: name.slic
   .days {
     justify-self: start;
     max-width: 100%;
-  }
-
-  /* Without JavaScript every day shows; with JavaScript, only the chosen one */
-  .schedule:not(.enhanced) .day[hidden] {
-    display: block;
+    /* Its height with the days in it: the options arrive just after it loads (RAD-98) */
+    min-height: 40px;
   }
 
   .day-title {

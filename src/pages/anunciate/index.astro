@@ -386,6 +386,17 @@ const options = ['Cuñas sueltas', ...formats.map((f) => f.name), 'Todavía no l
     background: var(--ui-color-primary-tint);
   }
 
+  /* Dark theme: over the tinted row the badge's indigo stays at 4.0:1; the lighter one reaches 5.4:1 (RAD-98) */
+  :global([data-theme='dark']) tbody tr.top dgonmej-ui-badge {
+    --ui-color-primary-text: var(--ui-color-primary-hover);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) tbody tr.top dgonmej-ui-badge {
+      --ui-color-primary-text: var(--ui-color-primary-hover);
+    }
+  }
+
   tbody th {
     display: grid;
     gap: 2px;

@@ -17,7 +17,8 @@ const isCurrent = (href: string) => (href === base ? path === base : path.starts
 const menuItems = links.map((l) => ({ value: l.href, label: l.label, icon: l.icon }));
 ---
 
-<dgonmej-ui-nav-bar class="site-nav" style="--ui-nav-bar-max-width: var(--site-max)">
+<!-- role=banner: the page header landmark; a <header> around it would stop the bar being sticky (RAD-98) -->
+<dgonmej-ui-nav-bar class="site-nav" role="banner" style="--ui-nav-bar-max-width: var(--site-max)">
   <a slot="leading" class="brand" href={base} aria-label="Mínima FM, inicio">
     <Image src={logo} alt="" height={88} loading="eager" />
   </a>

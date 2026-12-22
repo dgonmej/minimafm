@@ -12,6 +12,8 @@ export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   trailingSlash: 'always',
+  // CSS inside each page (about 5 KB compressed): it does not hold back the first paint on mobile (RAD-98)
+  build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
   // /legal/ has no page of its own (DG-68): it leads to the legal notice
   redirects: { '/legal': '/legal/aviso-legal/' },
