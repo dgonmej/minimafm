@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test:e2e": "playwright test",
-    "check": "astro check",
+    "check": "astro check && npm run check:error-page",
+    "check:error-page": "node scripts/check-error-page.mjs",
     "check-lock": "scripts/check-lock.sh"
   },
   "dependencies": {
