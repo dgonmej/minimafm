@@ -120,15 +120,9 @@ const digits = (n: string) => n.replace(/\s/g, '');
     </div>
   </section>
 
-  <!-- Visit us -->
-  <section class="container visit" aria-labelledby="visit-title">
-    <div>
-      <h2 id="visit-title" class="title">Ven a vernos</h2>
-      <p>
-        El estudio está en la plaza de San Pedro, en pleno casco de Güímar. Si pasas por delante y estamos en directo,
-        saluda por el cristal.
-      </p>
-    </div>
+  <!-- Contact -->
+  <section class="container contact-section" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="title">Contacto</h2>
     <ul class="contact">
       <li><Icon name="map-pin" /><span>{radio.address}</span></li>
       <li><Icon name="phone" /><a href={`tel:${digits(radio.phone)}`}>{radio.phone}</a></li>
@@ -422,24 +416,18 @@ const digits = (n: string) => n.replace(/\s/g, '');
     margin-top: var(--ui-space-3);
   }
 
-  /* ---------- Visit us ---------- */
-  .visit {
+  /* ---------- Contact ---------- */
+  .contact-section {
     display: grid;
     gap: var(--ui-space-6);
     padding-block: var(--ui-space-8);
   }
 
   @media (min-width: 760px) {
-    .visit {
+    .contact-section {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: start;
     }
-  }
-
-  .visit p {
-    max-width: 32em;
-    margin: 0;
-    color: var(--ui-color-text-muted);
   }
 
   .contact {
