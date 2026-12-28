@@ -54,7 +54,7 @@ export type PublicComment = PublicReply & { replies: PublicReply[] };
 export type PublicComments = { open: boolean; items: PublicComment[]; total: number; page: number; perPage: number };
 
 /** A comment in the panel inbox */
-export type InboxComment = PublicComment & { newsId: string; newsTitle: string; email: string; status: CommentStatus; suspicious: boolean };
+export type InboxComment = PublicComment & { newsId: string; newsTitle: string; email: string; status: CommentStatus; suspicious: boolean; reported: boolean };
 /** A page of the inbox (/api/admin/comments), with how many there are of each status and the general switch */
 export type CommentInbox = { open: boolean; items: InboxComment[]; total: number; page: number; perPage: number; counts: Record<CommentStatus, number> };
 

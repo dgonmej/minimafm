@@ -119,6 +119,12 @@ export const getNewsItem = async (id: string) => {
 export const getComments = (id: string, page = 1) =>
   get<PublicComments | null>(`/news/${encodeURIComponent(id)}/comments${page > 1 ? `?page=${page}` : ''}`).catch(() => null);
 
+/** After a change in the comments of a news item, they are read again */
+export function forgetComments(id: string) {
+  const path = `/news/${encodeURIComponent(id)}/comments`;
+  for (const key of cache.keys()) if (key === path || key.startsWith(`${path}?`)) cache.delete(key);
+}
+
 /** Paginated response of the public API (RAD-36) */
 type ApiPage<T> = { items: T[]; total: number; page: number; perPage: number };
 const query = (params: Record<string, string | number | undefined>) =>

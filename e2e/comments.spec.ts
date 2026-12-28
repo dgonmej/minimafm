@@ -38,6 +38,13 @@ test.beforeAll(async ({ request }) => {
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(body));
     };
+    const reported = url.pathname.match(/^\/api\/news\/(e2e-\d+)\/comments\/(\d+)\/report$/);
+    if (reported && req.method === 'POST') {
+      received.push({ id: reported[1], forwarded: req.headers['x-forwarded-for'] as string, body: { report: reported[2] } });
+      // As the API does: the comment is no longer in the list
+      if ((answer.body as { reviewed?: boolean }).reviewed === false) lists.set(reported[1], { ...lists.get(reported[1])!, items: [], total: 0 });
+      return send(answer.status, answer.body);
+    }
     const [, id, comments] = url.pathname.match(/^\/api\/news\/(e2e-\d+)(\/comments)?$/) ?? [];
     if (id && !comments) return send(200, { ...sample, id });
     if (id && req.method === 'POST') {
@@ -110,7 +117,7 @@ test('closed: without comments nothing is shown, and with them there is no form'
   await page.goto(news({ open: false, items: [comment(1)], total: 1 }).path);
   await expect(page.getByRole('link', { name: '1 comentario' })).toBeVisible();
   await expect(page.getByText('Los comentarios de esta noticia están cerrados.')).toBeVisible();
-  await expect(page.locator('#comentarios form')).toHaveCount(0);
+  await expect(page.locator('#comentar')).toHaveCount(0);
 });
 
 test('with JavaScript it is checked, sent and another can be written', async ({ page }) => {
@@ -179,6 +186,44 @@ test('without JavaScript it is sent too, and an error keeps what was written', a
   await page.getByRole('link', { name: 'Escribir otro' }).click();
   await expect(page.getByLabel('Tu nombre')).toBeVisible();
   await context.close();
+});
+
+for (const javaScriptEnabled of [true, false])
+  test(`a comment is reported ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled, extraHTTPHeaders: { 'x-forwarded-for': '203.0.113.7' } });
+    const page = await context.newPage();
+    const { id, path } = news({ open: false, items: [comment(7)], total: 1 });
+    const report = async () => {
+      await page.getByText('Denunciar', { exact: true }).click();
+      await page.getByRole('button', { name: 'Denunciar comentario' }).click();
+    };
+    await page.goto(path);
+    answer = { status: 200, body: { ok: true, reviewed: true } };
+    await report();
+    await expect(page.getByText('Ya habíamos revisado ese comentario')).toBeInViewport();
+    answer = { status: 500, body: {} };
+    await report();
+    await expect(page.getByText('No se ha podido enviar la denuncia')).toBeInViewport();
+    answer = { status: 200, body: { ok: true, reviewed: false } };
+    await report();
+    await expect(page.getByText('Gracias por avisar')).toBeInViewport();
+    expect((await fetch(`${path}?denuncia=recibida`)).headers.get('cache-control')).toContain('no-store');
+    if (javaScriptEnabled) {
+      // The player, fixed at the bottom, does not cover it
+      const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+      await expect.poll(async () => (await box('#report-notice')).y + (await box('#report-notice')).height < (await box('.player')).y).toBe(true);
+    }
+    await expect(page.getByText('Comentario 7')).toHaveCount(0);
+    expect(received.map((r) => [r.id, r.forwarded, r.body.report])).toEqual(Array(3).fill([id, '203.0.113.7', '7']));
+    await context.close();
+  });
+
+test('the form says the rules, the minimum age and how to have a comment deleted', async ({ page }) => {
+  await page.goto(news({}).path);
+  await expect(page.getByText('al menos 14 años')).toBeVisible();
+  await page.getByText('Normas de participación').click();
+  await expect(page.getByText('Habla con respeto')).toBeVisible();
+  await expect(page.locator('.rules a')).toHaveAttribute('href', /^mailto:.+@/);
 });
 
 test('a form from another website is not accepted', async () => {

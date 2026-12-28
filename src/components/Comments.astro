@@ -5,7 +5,7 @@
  */
 import type { PublicComments } from '../contract/types';
 import { formatDate } from '../lib/format';
-import type { CommentAttempt } from '../lib/comments';
+import { REPORT_NOTICES, type CommentAttempt, type ReportResult } from '../lib/comments';
 import CommentForm from './CommentForm.astro';
 import Pagination from './Pagination.astro';
 
@@ -16,14 +16,18 @@ interface Props {
   comments: PublicComments;
   attempt?: CommentAttempt | null;
   sent?: boolean;
+  /** A comment has just been reported */
+  report?: ReportResult | null;
 }
 
-const { newsId, path, comments, attempt, sent } = Astro.props;
+const { newsId, path, comments, attempt, sent, report } = Astro.props;
 const { open, items, total, page, perPage } = comments;
 ---
 
 <section class="comments" id="comentarios" aria-labelledby="comments-title">
   <h2 id="comments-title">Comentarios{total > 0 && <span class="count"> ({total})</span>}</h2>
+
+  {report && <p class="notice" id="report-notice" role="status" tabindex="-1">{REPORT_NOTICES[report]}</p>}
 
   {total === 0 && <p class="empty">Todavía no hay comentarios.{open && ' Puedes ser la primera persona en escribir uno.'}</p>}
 
@@ -41,6 +45,14 @@ const { open, items, total, page, perPage } = comments;
                 </div>
               </header>
               <p class="text">{c.text}</p>
+              <details class="report">
+                <summary aria-label={`Denunciar el comentario de ${c.name}`}>Denunciar</summary>
+                <form action={path} method="post">
+                  <p>Si no cumple las normas, lo quitamos de la web hasta revisarlo.</p>
+                  <input type="hidden" name="report" value={c.id} />
+                  <button type="submit">Denunciar comentario</button>
+                </form>
+              </details>
             </article>
             {c.replies.map((r) => (
               <article class="reply" aria-label={`Respuesta de ${r.name} a ${c.name}`}>
@@ -64,6 +76,16 @@ const { open, items, total, page, perPage } = comments;
 
   {open || attempt || sent ? <CommentForm newsId={newsId} action={path} attempt={attempt} sent={sent} /> : <p class="closed">Los comentarios de esta noticia están cerrados.</p>}
 </section>
+
+<script>
+  // Navigation without reload drops the #… of the redirect: whoever reports a comment is taken to the answer
+  // (in the middle of the screen, since the player covers the bottom)
+  document.addEventListener('astro:page-load', () => {
+    const notice = document.getElementById('report-notice');
+    notice?.focus({ preventScroll: true });
+    notice?.scrollIntoView({ block: 'center' });
+  });
+</script>
 
 <style>
   .comments {
@@ -128,6 +150,50 @@ const { open, items, total, page, perPage } = comments;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .notice {
+    margin: 0 0 var(--ui-space-5);
+    padding: var(--ui-space-4);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-fill);
+    scroll-margin-top: var(--ui-space-8);
+    outline: none;
+  }
+
+  .report {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .report summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .report summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .report p {
+    margin: 0 0 var(--ui-space-3);
+  }
+
+  .report button {
+    min-height: 44px;
+    padding: 0 var(--ui-space-4);
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-fill);
+    color: var(--ui-color-danger);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   .reply {
