@@ -17,7 +17,8 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // /legal/ has no page of its own (DG-68): it leads to the legal notice
   redirects: { '/legal': '/legal/aviso-legal/' },
-  security: { checkOrigin: true },
+  // The origin of the forms is checked in src/middleware.ts, which knows the website is behind nginx
+  security: { checkOrigin: false },
   // Development only: the «Anúnciate» form posts to /api/messages (RAD-21), which on the server
   // is the API on the same domain (nginx); here it is proxied to the local API
   vite: { plugins: [devApiProxy()] },

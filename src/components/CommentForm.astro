@@ -1,0 +1,300 @@
+---
+/*
+ * Form to comment on a news item (RAD-85). Without JavaScript it is a normal form that the page itself
+ * receives (see lib/comments.ts). With it, the fields become dgonmej-ui ones (each component hides the native
+ * field it has inside) and it is sent without leaving the page.
+ */
+import { COMMENT_ERRORS, type CommentAttempt } from '../lib/comments';
+
+interface Props {
+  newsId: string;
+  /** Address of the news item, which receives the form */
+  action: string;
+  /** What was sent, if it could not be saved */
+  attempt?: CommentAttempt | null;
+  /** It has just been sent (without JavaScript) */
+  sent?: boolean;
+}
+
+const { newsId, action, attempt, sent = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const { name = '', email = '', text = '' } = attempt?.values ?? {};
+const errors = attempt?.errors ?? {};
+const EMAIL_HELP = 'Opcional. Nunca se publica: solo lo ve la radio.';
+---
+
+<div class="comment-form" id="comentar">
+  <form
+    action={`${action}#comentar`}
+    method="post"
+    hidden={sent}
+    data-api={`/api/news/${encodeURIComponent(newsId)}/comments`}
+    data-messages={JSON.stringify(COMMENT_ERRORS)}
+  >
+    <h3>Escribe un comentario</h3>
+    <p class="note">Lo publicaremos cuando lo revisemos.</p>
+    <p class="form-error" role="alert" hidden={!attempt?.error}>{attempt?.error}</p>
+    <dgonmej-ui-text-field name="name" label="Tu nombre" autocomplete="name" maxlength="80" required value={name} error={errors.name}>
+      <label for="comment-name">Tu nombre</label>
+      <input id="comment-name" name="name" autocomplete="name" maxlength="80" required value={name} aria-invalid={errors.name ? 'true' : undefined} aria-describedby={errors.name ? 'comment-name-error' : undefined} />
+      {errors.name && <p class="form-error" id="comment-name-error">{errors.name}</p>}
+    </dgonmej-ui-text-field>
+    <dgonmej-ui-text-field name="email" type="email" label="Correo" autocomplete="email" helper={EMAIL_HELP} value={email} error={errors.email}>
+      <label for="comment-email">Correo</label>
+      <input id="comment-email" name="email" type="email" autocomplete="email" value={email} aria-invalid={errors.email ? 'true' : undefined} aria-describedby="comment-email-help" />
+      <p class:list={[errors.email ? 'form-error' : 'note']} id="comment-email-help">{errors.email ?? EMAIL_HELP}</p>
+    </dgonmej-ui-text-field>
+    <dgonmej-ui-textarea name="text" label="Comentario" rows="4" autoresize maxlength="2000" required value={text} error={errors.text}>
+      <label for="comment-text">Comentario</label>
+      <textarea id="comment-text" name="text" rows="4" maxlength="2000" required aria-invalid={errors.text ? 'true' : undefined} aria-describedby={errors.text ? 'comment-text-error' : undefined}>{text}</textarea>
+      {errors.text && <p class="form-error" id="comment-text-error">{errors.text}</p>}
+    </dgonmej-ui-textarea>
+    <!-- Against spam: a field a person neither sees nor fills in, and when the form was opened -->
+    <div class="trap" aria-hidden="true">
+      <label for="comment-web">No rellenes este campo</label>
+      <input id="comment-web" name="web" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="start" value={attempt?.start ?? Date.now()} />
+    <p class="note">Más información sobre tus datos en la <a href={`${base}legal/privacidad/`}>política de privacidad</a>.</p>
+    <button type="submit" class="native-send">Enviar comentario</button>
+    <dgonmej-ui-button class="send" variant="primary" hidden>Enviar comentario</dgonmej-ui-button>
+  </form>
+  <div class="done" role="status" tabindex="-1" hidden={!sent}>
+    <h3>Gracias por tu comentario</h3>
+    <p>Lo publicaremos cuando lo revisemos.</p>
+    <a class="again" href={`${action}#comentar`}>Escribir otro</a>
+  </div>
+</div>
+
+<script>
+  type Field = HTMLElement & { value: string; error: string };
+
+  const setup = async () => {
+    const root = document.getElementById('comentar');
+    const form = root?.querySelector('form');
+    if (!root || !form || form.dataset.ready) return;
+    form.dataset.ready = 'true';
+
+    await Promise.all(['dgonmej-ui-text-field', 'dgonmej-ui-textarea', 'dgonmej-ui-button'].map((tag) => customElements.whenDefined(tag)));
+    const NAMES = ['name', 'email', 'text'];
+    const field = (name: string) => form.querySelector<Field>(`[name="${name}"]`)!;
+    // The native fields give way to the components, which keep what was already written
+    for (const name of NAMES) {
+      const component = field(name);
+      const native = component.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
+      if (!native) continue;
+      const focused = document.activeElement === native;
+      component.value = native.value;
+      component.replaceChildren();
+      if (focused) component.focus();
+    }
+    // The errors come from here, not from the browser's own bubbles
+    form.noValidate = true;
+    form.querySelector('.native-send')?.remove();
+    const button = form.querySelector<HTMLElement & { disabled: boolean }>('.send')!;
+    button.hidden = false;
+
+    const done = root.querySelector<HTMLElement>('.done')!;
+    const formError = form.querySelector<HTMLElement>('.form-error')!;
+    const messages = JSON.parse(form.dataset.messages!) as Record<'limit' | 'failed' | 'offline', string>;
+    const value = (name: string) => (field(name).value ?? '').trim();
+    const showError = (message: string) => {
+      formError.textContent = message;
+      formError.hidden = !message;
+    };
+    const showFieldErrors = (errors: Record<string, string>) => {
+      for (const name of NAMES) field(name).error = errors[name] ?? '';
+      const first = NAMES.find((name) => errors[name]);
+      if (first) field(first).focus();
+      return Boolean(first);
+    };
+    const check = () => {
+      const errors: Record<string, string> = {};
+      if (!value('name')) errors.name = 'Escribe tu nombre.';
+      if (value('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))) errors.email = 'Revisa el correo: parece que falta algo.';
+      if (!value('text')) errors.text = 'Escribe tu comentario.';
+      return !showFieldErrors(errors);
+    };
+
+    let sending = false;
+    const send = async () => {
+      if (sending) return;
+      showError('');
+      if (!check()) return;
+      sending = true;
+      button.disabled = true;
+      try {
+        const res = await fetch(form.dataset.api!, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            name: value('name'),
+            email: value('email'),
+            text: value('text'),
+            web: form.querySelector<HTMLInputElement>('[name="web"]')!.value,
+            start: Number(form.querySelector<HTMLInputElement>('[name="start"]')!.value),
+          }),
+        });
+        if (res.ok) {
+          field('text').value = '';
+          form.hidden = true;
+          done.hidden = false;
+          done.focus();
+          return;
+        }
+        const data = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> };
+        if (data.fields && showFieldErrors(data.fields)) return;
+        showError(res.status === 429 ? messages.limit : res.status >= 500 ? messages.failed : (data.error ?? messages.failed));
+      } catch {
+        showError(messages.offline);
+      } finally {
+        sending = false;
+        button.disabled = false;
+      }
+    };
+
+    // The error message disappears as soon as typing starts
+    form.addEventListener('ui-input', (e) => {
+      const target = e.target as Field;
+      if (target.error) target.error = '';
+    });
+    button.addEventListener('ui-click', send);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      send();
+    });
+    root.querySelector('.again')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      done.hidden = true;
+      form.hidden = false;
+      field('text').focus();
+    });
+  };
+  document.addEventListener('astro:page-load', setup);
+</script>
+
+<style>
+  .comment-form {
+    margin-top: var(--ui-space-6);
+    padding: var(--ui-space-5);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-color-border),
+      var(--ui-shadow-sm);
+    scroll-margin-top: var(--ui-space-8);
+  }
+
+  form,
+  .done {
+    display: grid;
+    gap: var(--ui-space-4);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-title3);
+    font-weight: 700;
+    letter-spacing: var(--ui-letter-spacing-tight);
+  }
+
+  h3 + .note {
+    margin-top: calc(var(--ui-space-3) * -1);
+  }
+
+  .note,
+  .done p {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .note a,
+  .again {
+    color: var(--ui-color-primary-text);
+    text-underline-offset: 3px;
+  }
+
+  .again {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .form-error {
+    margin: 0;
+    color: var(--ui-color-danger);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .done {
+    gap: var(--ui-space-2);
+    outline: none;
+  }
+
+  /* Native fields: what is seen without JavaScript, with the look of the components */
+  dgonmej-ui-text-field:not(:defined),
+  dgonmej-ui-textarea:not(:defined) {
+    display: grid;
+    gap: var(--ui-space-2);
+  }
+
+  label {
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: var(--ui-space-2) var(--ui-space-4);
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text);
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  [aria-invalid='true'] {
+    box-shadow: inset 0 0 0 1px var(--ui-color-danger);
+  }
+
+  .native-send {
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 var(--ui-space-5);
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-primary);
+    color: var(--ui-color-primary-contrast);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .send {
+    justify-self: start;
+  }
+
+  /* Out of sight, without display:none (some spam bots skip those) */
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>
