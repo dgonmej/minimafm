@@ -4,6 +4,7 @@
  * receives (see lib/comments.ts). With it, the fields become dgonmej-ui ones (each component hides the native
  * field it has inside) and it is sent without leaving the page.
  */
+import { getRadio } from '../lib/api';
 import { COMMENT_ERRORS, type CommentAttempt } from '../lib/comments';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { newsId, action, attempt, sent = false } = Astro.props;
+const { email: contact } = await getRadio();
 const base = import.meta.env.BASE_URL;
 const { name = '', email = '', text = '' } = attempt?.values ?? {};
 const errors = attempt?.errors ?? {};
@@ -32,7 +34,17 @@ const EMAIL_HELP = 'Opcional. Nunca se publica: solo lo ve la radio.';
     data-messages={JSON.stringify(COMMENT_ERRORS)}
   >
     <h3>Escribe un comentario</h3>
-    <p class="note">Lo publicaremos cuando lo revisemos.</p>
+    <p class="note">Lo publicaremos cuando lo revisemos. Para comentar tienes que tener al menos 14 años.</p>
+    <details class="rules">
+      <summary>Normas de participación</summary>
+      <ul>
+        <li>Habla con respeto: sin insultos, amenazas ni discriminación.</li>
+        <li>No des datos de otras personas, como su teléfono o su dirección.</li>
+        <li>No hagas publicidad.</li>
+        <li>Comenta sobre la noticia.</li>
+      </ul>
+      <p>No publicamos los comentarios que no las cumplen y quitamos los que se nos hayan pasado. Si quieres que borremos uno tuyo, escríbenos a <a href={`mailto:${contact}`}>{contact}</a>.</p>
+    </details>
     <p class="form-error" role="alert" hidden={!attempt?.error}>{attempt?.error}</p>
     <dgonmej-ui-text-field name="name" label="Tu nombre" autocomplete="name" maxlength="80" required value={name} error={errors.name}>
       <label for="comment-name">Tu nombre</label>
@@ -214,6 +226,33 @@ const EMAIL_HELP = 'Opcional. Nunca se publica: solo lo ve la radio.';
     font-size: var(--ui-font-size-subhead);
   }
 
+  .rules {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+    overflow-wrap: anywhere;
+  }
+
+  .rules summary {
+    padding-block: var(--ui-space-3);
+    color: var(--ui-color-text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .rules ul {
+    margin: 0 0 var(--ui-space-3);
+    padding-left: var(--ui-space-5);
+  }
+
+  .rules li {
+    margin-bottom: var(--ui-space-1);
+  }
+
+  .rules p {
+    margin: 0;
+  }
+
+  .rules a,
   .note a,
   .again {
     color: var(--ui-color-primary-text);

@@ -4,7 +4,7 @@ import { renderMarkdown } from '../../lib/markdown';
 import Layout from '../../layouts/Layout.astro';
 import { formatLongDate, iso } from '../../lib/format';
 import Comments from '../../components/Comments.astro';
-import { sendComment } from '../../lib/comments';
+import { receiveForm, REPORT_NOTICES, type ReportResult } from '../../lib/comments';
 import Photo from '../../components/Photo.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { sectionPath } from '../../lib/news';
@@ -19,17 +19,22 @@ if (!newsItem) return Astro.rewrite('/404/');
 
 // Comments (RAD-85); a preview has none. Closed and without any, nothing is shown
 const path = `${import.meta.env.BASE_URL}noticias/${newsItem.id}/`;
-const attempt = Astro.request.method === 'POST' && !preview ? await sendComment(Astro.request, newsItem.id) : null;
-if (Astro.request.method === 'POST' && !preview && !attempt) return Astro.redirect(`${path}?comentario=enviado#comentar`, 303);
+const received = Astro.request.method === 'POST' && !preview ? await receiveForm(Astro.request, newsItem.id) : null;
+if (received && 'query' in received) return Astro.redirect(`${path}?${received.query}`, 303);
+const attempt = received && 'attempt' in received ? received.attempt : null;
 if (attempt) Astro.response.status = attempt.status;
 const sent = Astro.url.searchParams.get('comentario') === 'enviado';
+const reportResult = Astro.url.searchParams.get('denuncia') ?? '';
+const report = Object.hasOwn(REPORT_NOTICES, reportResult) ? (reportResult as ReportResult) : null;
+// The same address for every report: nginx must not keep it, or the next one would see the previous list
+if (report) Astro.response.headers.set('Cache-Control', 'private, no-store');
 const commentsPage = Math.min(Math.max(Math.trunc(Number(Astro.url.searchParams.get('comentarios'))) || 1, 1), 1000);
 let comments = preview ? null : await getComments(newsItem.id, commentsPage);
 // A page that no longer exists: the first one
 if (comments && !comments.items.length && commentsPage > 1) comments = await getComments(newsItem.id);
 // They cannot be read, but someone has just written: the form keeps the text
 if (!comments && attempt) comments = { open: true, items: [], total: 0, page: 1, perPage: 20 };
-const showComments = comments && (comments.open || comments.total > 0 || attempt || sent);
+const showComments = comments && (comments.open || comments.total > 0 || attempt || sent || report);
 
 const { html } = renderMarkdown(newsItem.body);
 const { title, date, category, author, summary, image, source, sourceUrl } = newsItem.data;
@@ -87,7 +92,7 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
       <ShareButton title={title} text={summary} url={url} label="Compartir la noticia" variant="secondary" placement="top-start" />
     </footer>
 
-    {showComments && <Comments newsId={newsItem.id} path={path} comments={comments!} attempt={attempt} sent={sent} />}
+    {showComments && <Comments newsId={newsItem.id} path={path} comments={comments!} attempt={attempt} sent={sent} report={report} />}
   </article>
 </Layout>
 
