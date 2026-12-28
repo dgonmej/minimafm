@@ -1,0 +1,139 @@
+---
+/*
+ * Comments on a news item (RAD-85): the approved ones, with the radio's replies, and the form while they are
+ * open. The text is plain: links and HTML are seen as written.
+ */
+import type { PublicComments } from '../contract/types';
+import { formatDate } from '../lib/format';
+import type { CommentAttempt } from '../lib/comments';
+import CommentForm from './CommentForm.astro';
+import Pagination from './Pagination.astro';
+
+interface Props {
+  newsId: string;
+  /** Address of the news item */
+  path: string;
+  comments: PublicComments;
+  attempt?: CommentAttempt | null;
+  sent?: boolean;
+}
+
+const { newsId, path, comments, attempt, sent } = Astro.props;
+const { open, items, total, page, perPage } = comments;
+---
+
+<section class="comments" id="comentarios" aria-labelledby="comments-title">
+  <h2 id="comments-title">Comentarios{total > 0 && <span class="count"> ({total})</span>}</h2>
+
+  {total === 0 && <p class="empty">Todavía no hay comentarios.{open && ' Puedes ser la primera persona en escribir uno.'}</p>}
+
+  {
+    items.length > 0 && (
+      <ol class="list">
+        {items.map((c) => (
+          <li>
+            <article aria-label={`Comentario de ${c.name}`}>
+              <header>
+                <dgonmej-ui-avatar size="sm" name={c.name} aria-hidden="true" />
+                <div>
+                  <strong>{c.name}</strong>
+                  <time datetime={c.created}>{formatDate(new Date(c.created))}</time>
+                </div>
+              </header>
+              <p class="text">{c.text}</p>
+            </article>
+            {c.replies.map((r) => (
+              <article class="reply" aria-label={`Respuesta de ${r.name} a ${c.name}`}>
+                <header>
+                  <div>
+                    <strong>{r.name}</strong>
+                    <time datetime={r.created}>{formatDate(new Date(r.created))}</time>
+                  </div>
+                  <dgonmej-ui-badge size="small" variant="accent">La radio</dgonmej-ui-badge>
+                </header>
+                <p class="text">{r.text}</p>
+              </article>
+            ))}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  <Pagination page={page} pages={Math.ceil(total / perPage)} href={(n) => `${path}${n > 1 ? `?comentarios=${n}` : ''}#comentarios`} label="Páginas de comentarios" />
+
+  {open || attempt || sent ? <CommentForm newsId={newsId} action={path} attempt={attempt} sent={sent} /> : <p class="closed">Los comentarios de esta noticia están cerrados.</p>}
+</section>
+
+<style>
+  .comments {
+    margin-top: var(--ui-space-8);
+    scroll-margin-top: var(--ui-space-8);
+  }
+
+  h2 {
+    margin: 0 0 var(--ui-space-5);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-title2);
+    font-weight: 700;
+    letter-spacing: var(--ui-letter-spacing-tight);
+  }
+
+  .count {
+    color: var(--ui-color-text-muted);
+    font-weight: 400;
+  }
+
+  .empty,
+  .closed {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+  }
+
+  .closed {
+    margin-top: var(--ui-space-6);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-block: var(--ui-space-5);
+    border-top: 1px solid var(--ui-color-separator);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+  }
+
+  header > div {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-size: var(--ui-font-size-subhead);
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    color: var(--ui-color-text-muted);
+  }
+
+  .text {
+    margin: var(--ui-space-3) 0 0;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .reply {
+    margin: var(--ui-space-4) 0 0 var(--ui-space-5);
+    padding: var(--ui-space-4);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-primary-tint);
+  }
+</style>

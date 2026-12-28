@@ -62,3 +62,6 @@ export const adPicks = ['all', 'one'] as const;
 export const adModes = ['times', 'interval', 'songs'] as const;
 export const adEntries = ['after_song', 'cut'] as const;
 export const adLogStatuses = ['pending', 'queued', 'played', 'missed'] as const;
+
+/** Status of a comment on a news item (RAD-85): only the approved ones are seen on the website */
+export const commentStatuses = ['pending', 'approved', 'rejected', 'spam'] as const;

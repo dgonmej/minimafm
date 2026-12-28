@@ -4,7 +4,7 @@
  * (resources.ts), and the panel and website types come from here (types.ts). Part of the contract (see README.md).
  */
 import { z } from 'zod';
-import { eventCategories, newsCategories, programCategories, formatIcons, socialNetworks, adPicks, adModes, adEntries } from './catalogs.ts';
+import { commentStatuses, eventCategories, newsCategories, programCategories, formatIcons, socialNetworks, adPicks, adModes, adEntries } from './catalogs.ts';
 
 const text = (max: number) => z.string().trim().min(1, 'Este campo es obligatorio').max(max, `Máximo ${max} caracteres`);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha con formato AAAA-MM-DD');
@@ -93,6 +93,8 @@ export const schemas = {
     image,
     published,
     publishAt,
+    /** Takes comments (RAD-85) */
+    commentsOpen: z.boolean().default(true),
   }),
   pages: z.object({
     id: slug.optional(),
@@ -238,3 +240,20 @@ export const messageSchema = z
     origin: z.enum(['anunciate']).default('anunciate'),
   })
   .refine((m) => m.email || m.phone, { message: 'Déjanos un correo o un teléfono para poder responderte', path: ['email'] });
+
+// ---------- Comments on the news (RAD-85) ----------
+
+/** Comment sent from the website (POST /api/news/{id}/comments). Plain text; the email is optional and never published */
+export const commentSchema = z.object({
+  name: text(80),
+  email: z.union([z.literal(''), z.email('Correo no válido').max(191)]).default(''),
+  text: z.string().trim().min(1, 'Escribe tu comentario').max(2000, 'Máximo 2000 caracteres'),
+});
+
+/** The radio's reply, from the panel */
+export const commentReplySchema = z.object({ text: z.string().trim().min(1, 'Escribe la respuesta').max(2000, 'Máximo 2000 caracteres') });
+
+export const commentStatusSchema = z.object({ status: z.enum(commentStatuses) });
+
+/** General switch: closed, no news item takes comments */
+export const commentSettingsSchema = z.object({ open: z.boolean() });

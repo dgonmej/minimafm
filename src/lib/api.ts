@@ -7,9 +7,9 @@
  */
 import type { Program } from '../data/radio';
 import { categoryName, categoryNames, networkNames, type SocialNetwork } from '../contract/catalogs';
-import type { Public, Radio as CurrentRadioApi } from '../contract/types';
+import type { Public, PublicComments, Radio as CurrentRadioApi } from '../contract/types';
 
-const API_URL = (process.env.API_URL ?? import.meta.env.API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+export const API_URL = (process.env.API_URL ?? import.meta.env.API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const TTL = 15_000;
 const cache = new Map<string, { at: number; value: Promise<unknown> }>();
 
@@ -111,6 +111,13 @@ export const getNewsItem = async (id: string) => {
   const r = await get<Public<'news'> | null>(`/news/${encodeURIComponent(id)}`);
   return r ? toNewsEntry(r) : null;
 };
+
+/**
+ * A page of the approved comments on a news item (RAD-85). Null if they cannot be read: the news item is shown
+ * without them, also with an API that does not have them yet.
+ */
+export const getComments = (id: string, page = 1) =>
+  get<PublicComments | null>(`/news/${encodeURIComponent(id)}/comments${page > 1 ? `?page=${page}` : ''}`).catch(() => null);
 
 /** Paginated response of the public API (RAD-36) */
 type ApiPage<T> = { items: T[]; total: number; page: number; perPage: number };
