@@ -93,3 +93,18 @@ test('without a photo, events and news are shared with their own card (RAD-83)',
   }
   expect((await request.get('/og/noticias/no-existe.png')).status()).toBe(404);
 });
+
+test('in the news header, «Compartir» sits apart from the byline (RAD-110)', async ({ page, request }) => {
+  const newsItem = await firstId(request, 'news');
+  for (const width of [320, 375, 660, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/noticias/${newsItem}/`);
+    const byline = (await page.locator('.byline').boundingBox())!;
+    const author = (await page.locator('.byline-author').boundingBox())!;
+    const share = (await page.locator('.byline-share').boundingBox())!;
+    expect(share.x + share.width, `right edge at ${width} px`).toBeCloseTo(byline.x + byline.width, 0);
+    const beside = share.x >= author.x + author.width + 12;
+    const below = share.y >= author.y + author.height + 12;
+    expect(beside || below, `gap at ${width} px`).toBe(true);
+  }
+});
