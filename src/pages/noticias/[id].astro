@@ -55,21 +55,24 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
       <a class="section-link" href={sectionPath(category)}><dgonmej-ui-badge variant="accent">{category}</dgonmej-ui-badge></a>
       <h1>{title}</h1>
       <p class="lead">{summary}</p>
-      <p class="byline">
-        <dgonmej-ui-avatar size="sm" name={author}></dgonmej-ui-avatar>
-        <span>
-          <strong>{author}</strong>
-          <time datetime={iso(date)}>{formatLongDate(date)}</time>
-          {
-            showComments && (
-              <a class="comments-link" href="#comentarios">
-                {comments!.total === 0 ? 'Comentar' : comments!.total === 1 ? '1 comentario' : `${comments!.total} comentarios`}
-              </a>
-            )
-          }
-        </span>
-        <span class="byline-share"><ShareButton title={title} text={summary} url={url} variant="secondary" size="small" placement="bottom-end" /></span>
-      </p>
+      {/* A div, not a p: ShareButton is a div and would close the paragraph early (RAD-110) */}
+      <div class="byline">
+        <div class="byline-author">
+          <dgonmej-ui-avatar size="sm" name={author}></dgonmej-ui-avatar>
+          <span class="byline-text">
+            <strong>{author}</strong>
+            <time datetime={iso(date)}>{formatLongDate(date)}</time>
+            {
+              showComments && (
+                <a class="comments-link" href="#comentarios">
+                  {comments!.total === 0 ? 'Comentar' : comments!.total === 1 ? '1 comentario' : `${comments!.total} comentarios`}
+                </a>
+              )
+            }
+          </span>
+        </div>
+        <div class="byline-share"><ShareButton title={title} text={summary} url={url} variant="secondary" size="small" placement="bottom-end" /></div>
+      </div>
     </header>
 
     {image && <Photo class="cover" image={image} priority sizes="(min-width: 760px) 720px, 100vw" />}
@@ -125,14 +128,23 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
     line-height: 1.45;
   }
 
+  /* The button goes on the right; when it doesn't fit, on its own line */
   .byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
+    margin-top: var(--ui-space-5);
+  }
+
+  .byline-author {
     display: flex;
     align-items: center;
     gap: var(--ui-space-3);
-    margin: var(--ui-space-5) 0 0;
   }
 
-  .byline > span:not(.byline-share) {
+  .byline-text {
     display: grid;
     font-size: var(--ui-font-size-subhead);
   }
@@ -144,7 +156,20 @@ const structuredData = newsData(newsItem, await getRadio(), Astro.site!, card);
   }
 
   .byline-share {
+    display: flex;
     margin-left: auto;
+  }
+
+  /* «Enlace copiado» hangs below the button, so showing it doesn't move anything */
+  .byline-share :global(.share) {
+    position: relative;
+  }
+
+  .byline-share :global(.share-notice) {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    white-space: nowrap;
   }
 
   .section-link {
